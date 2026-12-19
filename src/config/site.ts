@@ -1,7 +1,9 @@
 // Every value Karm needs to fill in lives here. Empty values hide their feature.
 export const SITE_URL = 'https://vantispos.vercel.app'
-// Client portal address. Empty hides the "Client login" links.
-export const PORTAL_URL: string = ''
+// Client portal login link. Set PUBLIC_PORTAL_URL (e.g. https://portal.example.com) in the Vercel
+// project env once the portal is deployed. Empty hides the "Client login" links.
+const PORTAL_BASE = ((import.meta.env.PUBLIC_PORTAL_URL as string | undefined) ?? '').trim().replace(/\/+$/, '')
+export const PORTAL_URL: string = PORTAL_BASE ? `${PORTAL_BASE}/login` : ''
 export const CONTACT_EMAIL = 'vantispos@gmail.com'
 export const PHONE: string = ''
 // Booking page (Cal.com, Calendly, etc.). Empty shows the contact form only.
