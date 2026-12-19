@@ -15,9 +15,9 @@ import { YOUTUBE_VIDEO_ID } from '../config/site'
 
 const hero = await getImage({ src: screen('checkout-cart'), format: 'avif', width: 1200 })
 const steps = [
-  { n: '1', h: 'Before go-live', p: 'I load your catalogue and check your hardware, so nothing is a surprise on the day.' },
-  { n: '2', h: 'Go-live day', p: 'I set everything up in your store and train your staff for two hours at the register.' },
-  { n: '3', h: 'The first weeks', p: 'I stay close while your team settles in. You call, and I pick up.' },
+  { n: '1', h: 'Before go-live', p: 'We load your catalogue and check your hardware, so nothing is a surprise on the day.' },
+  { n: '2', h: 'Go-live day', p: 'We set everything up in your store and train your staff for two hours at the register.' },
+  { n: '3', h: 'The first weeks', p: 'We stay close while your team settles in. You call, and we pick up.' },
 ]
 const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does switching take?', 'Do I need to buy new hardware?', 'Where is my data stored?', 'What does it cost?'].includes(i.q))
 ---

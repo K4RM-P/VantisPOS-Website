@@ -1,4 +1,4 @@
-// Every value Karm needs to fill in lives here. Empty values hide their feature.
+// Every value the team needs to fill in lives here. Empty values hide their feature.
 export const SITE_URL = 'https://vantispos.vercel.app'
 // Client portal login link. Set PUBLIC_PORTAL_URL (e.g. https://portal.example.com) in the Vercel
 // project env once the portal is deployed. Empty hides the "Client login" links.

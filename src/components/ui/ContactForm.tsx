@@ -27,7 +27,7 @@ export default function ContactForm() {
     return (
       <div role="status" className="rounded-xl border border-teal bg-teal-light p-6">
         <p className="font-display text-xl font-semibold text-ink">Thanks, your message is sent</p>
-        <p className="mt-2 text-slate-700">I will reply as soon as I can to set up your demo.</p>
+        <p className="mt-2 text-slate-700">We will reply as soon as we can to set up your demo.</p>
       </div>
     )
   }
@@ -55,7 +55,7 @@ export default function ContactForm() {
       </button>
       {status === 'error' && (
         <p role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-red-900">
-          Your message did not send. {err} Please try again, or email me at <a className="font-semibold underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+          Your message did not send. {err} Please try again, or email us at <a className="font-semibold underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
         </p>
       )}
     </form>

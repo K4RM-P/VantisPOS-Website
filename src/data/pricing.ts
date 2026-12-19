@@ -22,7 +22,7 @@ const core = [
 export const plans: Plan[] = [
   { id: 'unlimited', name: 'Unlimited Terminals', monthly: 70, annual: 50, blurb: 'For stores with more than one register.', features: [...core, 'Unlimited terminals'] },
   { id: 'subscription', name: 'Subscription', monthly: 50, annual: 30, blurb: 'For a single register.', features: [...core, '1 terminal'], popular: true },
-  { id: 'onetime', name: 'One-Time Purchase', custom: true, blurb: 'Own your licence outright, with no subscription.', features: ['Same core features as the subscription', 'Priced to your pharmacy\'s setup', 'Talk to me for a quote'] },
+  { id: 'onetime', name: 'One-Time Purchase', custom: true, blurb: 'Own your licence outright, with no subscription.', features: ['Same core features as the subscription', 'Priced to your pharmacy\'s setup', 'Talk to us for a quote'] },
 ]
 
 export const savings = (p: Plan) => {

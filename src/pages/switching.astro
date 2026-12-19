@@ -4,18 +4,18 @@ import PageHeader from '../components/PageHeader.astro'
 import Cta from '../components/Cta.astro'
 const phases = [
   { when: 'Before go-live', title: 'We get your data and hardware ready', items: [
-    { h: 'Catalogue import', p: 'You send me your McKesson file. I load it, and we look at the preview together before anything is saved.' },
-    { h: 'Hardware check', p: 'I check your scanner, receipt printer, payment terminal and PC, so I know it all works together before I arrive.' },
+    { h: 'Catalogue import', p: 'You send us your McKesson file. We load it, and we look at the preview together before anything is saved.' },
+    { h: 'Hardware check', p: 'We check your scanner, receipt printer, payment terminal and PC, so we know it all works together before we arrive.' },
     { h: 'Your prices and tabs', p: 'We agree your markup ranges, and go through any customer balances you want to carry over.' },
   ]},
-  { when: 'Go-live day', title: 'I set it up in your store', items: [
-    { h: 'In-person setup', p: 'I install Vantis, pair your hardware and run a test sale from start to finish.' },
+  { when: 'Go-live day', title: 'We set it up in your store', items: [
+    { h: 'In-person setup', p: 'We install Vantis, pair your hardware and run a test sale from start to finish.' },
     { h: '2-hour staff training', p: 'Your team practises at the register: checkout, refunds, tabs and end of day. The training is free.' },
-    { h: 'Your first sales', p: 'I stay while your first real customers are served.' },
+    { h: 'Your first sales', p: 'We stay while your first real customers are served.' },
   ]},
   { when: 'The first weeks', title: 'Support while it settles in', items: [
-    { h: 'You call, I answer', p: 'Questions and problems go straight to me, the person who built it.' },
-    { h: 'A check-in', p: 'I look at your first reports with you and make sure the numbers match your till.' },
+    { h: 'You call, we answer', p: 'Questions and problems go straight to us, the people who built it.' },
+    { h: 'A check-in', p: 'We look at your first reports with you and make sure the numbers match your till.' },
   ]},
 ]
 const ready = ['Your latest McKesson catalogue file', 'The PC (or PCs) that will run the till', 'Your barcode scanner, receipt printer and payment terminal', 'A list of customer tab balances, if you want to carry them over', 'A time on a quiet day for training your staff']
@@ -46,7 +46,7 @@ const ready = ['Your latest McKesson catalogue file', 'The PC (or PCs) that will
       <ul class="mt-6 space-y-3">
         {ready.map((r) => <li class="flex gap-3"><svg class="mt-1 h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.6 5.6 8.3 14 3.4 9.1" stroke="#085041" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>{r}</li>)}
       </ul>
-      <p class="mt-6">Not sure about any of these? Tell me what you have and I will work it out with you.</p>
+      <p class="mt-6">Not sure about any of these? Tell us what you have and we will work it out with you.</p>
     </div>
   </section>
   <Cta />
