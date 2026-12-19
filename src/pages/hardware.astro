@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import PageHeader from '../components/PageHeader.astro'
+import Cta from '../components/Cta.astro'
+const items = [
+  { h: 'Barcode scanners', p: 'Scan a product and it is on the sale. Most standard USB scanners work, and I test yours before go-live.' },
+  { h: 'Receipt printers', p: 'Vantis prints to ESC/POS receipt printers, the type most pharmacies already have at the till.' },
+  { h: 'Moneris payment terminals', p: 'Card payments go through your Moneris terminal. The amount to charge, surcharge included, is worked out for you.' },
+  { h: 'Windows PCs', p: 'Vantis runs on a Windows computer. Your existing till PC is often enough.' },
+  { h: 'Customer-facing second screen', p: 'A second display shows the customer their items and the exact total, updating as each tender is added.' },
+]
+---
+<BaseLayout title="Hardware" description="Vantis works with the hardware you already have: barcode scanners, ESC/POS receipt printers, Moneris terminals, Windows PCs and a customer-facing second screen." ogImage="hardware">
+  <PageHeader eyebrow="Hardware" title="Works with the hardware you already have" lead="Before go-live, I check what is at your till. Most of the time, nothing needs replacing." />
+  <section class="mx-auto max-w-4xl px-5 py-14 md:py-20">
+    <ul class="divide-y divide-slate-200 border-y border-slate-200">
+      {items.map((i) => (
+        <li class="grid gap-2 py-6 md:grid-cols-[1fr_2fr] md:gap-8"><h2 class="text-xl font-semibold text-ink">{i.h}</h2><p>{i.p}</p></li>
+      ))}
+    </ul>
+    <p class="mt-8 rounded-xl bg-teal-wash p-5">Using something else? Send me the make and model. I will tell you straight whether it works, and what to do if it does not.</p>
+  </section>
+  <Cta />
+</BaseLayout>

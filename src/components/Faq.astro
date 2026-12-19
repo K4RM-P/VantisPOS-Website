@@ -1,0 +1,16 @@
+---
+import type { QA } from '../data/faq'
+export interface Props { items: QA[] }
+const { items } = Astro.props
+---
+<div class="divide-y divide-slate-200 border-y border-slate-200">
+  {items.map((i) => (
+    <details class="group py-1">
+      <summary class="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden">
+        {i.q}
+        <svg class="h-5 w-5 shrink-0 transition-transform group-open:rotate-45" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="#085041" stroke-width="2" stroke-linecap="round" /></svg>
+      </summary>
+      <p class="pb-4 pr-8 max-w-2xl text-slate-600">{i.a}</p>
+    </details>
+  ))}
+</div>

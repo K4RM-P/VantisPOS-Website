@@ -1,0 +1,13 @@
+---
+export interface Props { title?: string; text?: string }
+const { title = 'Book a 20-minute demo', text = 'I will show you Vantis on a real till, with your questions in mind. No pressure and no slide deck.' } = Astro.props
+---
+<section class="bg-teal-dark text-white on-dark">
+  <div class="mx-auto max-w-6xl px-5 py-14 md:py-20 grid md:grid-cols-[1fr_auto] gap-8 items-center">
+    <div class="max-w-xl">
+      <h2 class="text-3xl md:text-4xl font-semibold text-white">{title}</h2>
+      <p class="mt-3 text-lg text-white/90">{text}</p>
+    </div>
+    <a href="/contact" class="btn bg-white text-teal-dark hover:bg-teal-light">Book a demo</a>
+  </div>
+</section>

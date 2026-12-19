@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import PageHeader from '../../components/PageHeader.astro'
+import Screen from '../../components/Screen.astro'
+import Cta from '../../components/Cta.astro'
+import SplitTender from '../../components/ui/SplitTender'
+import { features } from '../../data/features'
+
+export function getStaticPaths() {
+  return features.map((f) => ({ params: { slug: f.slug }, props: { f } }))
+}
+const { f } = Astro.props
+const others = features.filter((x) => x.slug !== f.slug).slice(0, 3)
+---
+<BaseLayout title={f.nav} description={f.seo} ogImage={f.slug}>
+  <PageHeader eyebrow={`Features / ${f.nav}`} title={f.title} lead={f.lead} />
+
+  <section class="mx-auto max-w-6xl px-5 py-14 md:py-20">
+    <div class="grid gap-10 md:grid-cols-[1fr_2fr]">
+      <h2 class="text-2xl md:text-3xl font-semibold text-ink">Sound familiar?</h2>
+      <blockquote class="border-l-4 border-teal pl-5 font-display text-xl md:text-2xl leading-snug text-ink">{f.problem}</blockquote>
+    </div>
+  </section>
+
+  <section class="border-y border-slate-200 bg-slate-50">
+    <div class="mx-auto max-w-6xl px-5 py-14 md:py-20">
+      <h2 class="text-2xl md:text-3xl font-semibold text-ink">How Vantis handles it</h2>
+      <ol class="mt-8 grid gap-6 md:grid-cols-3">
+        {f.how.map((h, i) => (
+          <li class="rounded-xl border border-slate-200 bg-white p-6">
+            <span class="eyebrow num">Step {i + 1}</span>
+            <h3 class="mt-2 text-xl font-semibold text-ink">{h.h}</h3>
+            <p class="mt-2">{h.p}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-14 md:py-20">
+    <h2 class="sr-only">Screenshots</h2>
+    <div class:list={['grid gap-8', f.shots.length > 1 && 'md:grid-cols-2']}>
+      {f.shots.map((s) => (
+        <figure>
+          <Screen file={s.file} alt={s.alt} sizes={f.shots.length > 1 ? '(min-width: 1024px) 560px, 92vw' : '(min-width: 1152px) 1100px, 92vw'} />
+          <figcaption class="mt-3 text-sm text-slate-600">{s.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  {f.slug === 'checkout' && (
+    <section class="border-y border-slate-200 bg-slate-50">
+      <div class="mx-auto grid max-w-6xl items-start gap-10 px-5 py-14 md:grid-cols-[1fr_1.1fr] md:py-20">
+        <div>
+          <h2 class="text-2xl md:text-3xl font-semibold text-ink">Try a split sale</h2>
+          <p class="mt-3 text-lg text-slate-600">Change an amount, add a second card, and watch each card's surcharge and the total charged update.</p>
+        </div>
+        <SplitTender client:visible />
+      </div>
+    </section>
+  )}
+
+  <section class="mx-auto max-w-4xl px-5 py-14 md:py-20">
+    <h2 class="text-2xl md:text-3xl font-semibold text-ink">The details</h2>
+    <p class="mt-2 text-slate-600">For the owner who wants to know exactly how it works.</p>
+    <dl class="mt-8 divide-y divide-slate-200 border-y border-slate-200">
+      {f.details.map((d) => (
+        <div class="grid gap-2 py-5 md:grid-cols-[1fr_2fr] md:gap-8">
+          <dt class="font-semibold text-ink">{d.h}</dt>
+          <dd>{d.p}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 pb-14 md:pb-20">
+    <h2 class="text-xl font-semibold text-ink">More from Vantis</h2>
+    <ul class="mt-4 grid gap-3 md:grid-cols-3">
+      {others.map((o) => <li><a href={`/features/${o.slug}`} class="block rounded-lg border border-slate-300 p-4 font-semibold text-ink hover:border-teal-dark">{o.nav}<span class="mt-1 block text-sm font-normal text-slate-600">{o.title}</span></a></li>)}
+    </ul>
+  </section>
+  <Cta />
+</BaseLayout>

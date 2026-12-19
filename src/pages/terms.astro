@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Legal from '../components/Legal.astro'
+import { CONTACT_EMAIL } from '../config/site'
+---
+<BaseLayout title="Terms of use" description="Plain-language terms for using this website and Vantis point-of-sale software. Draft, pending legal review." ogImage="home" noindex>
+  <Legal title="Terms of use">
+    <h2>About these terms</h2>
+    <p>These terms cover your use of this website. Your use of the Vantis software is covered by the agreement we sign when you become a customer.</p>
+    <h2>Using this website</h2>
+    <p>You may read and share this website for ordinary, lawful purposes. Please do not try to break it, copy it to pass it off as your own, or use it to send spam.</p>
+    <h2>Information on this website</h2>
+    <p>I work to keep prices and descriptions accurate. If something is out of date, the agreement you sign is the final word on what you are buying.</p>
+    <h2>Vantis software</h2>
+    <p>Vantis covers the front store and customer credit in a pharmacy. It does not handle prescription dispensing.</p>
+    <h2>Liability</h2>
+    <p>This website is provided as it is. To the extent the law allows, I am not responsible for losses that come from using it.</p>
+    <h2>Governing law</h2>
+    <p>These terms are governed by the laws of Ontario, Canada.</p>
+    <h2>Contact</h2>
+    <p>Questions about these terms: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+  </Legal>
+</BaseLayout>

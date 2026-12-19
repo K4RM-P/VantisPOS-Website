@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import PageHeader from '../components/PageHeader.astro'
+import ContactForm from '../components/ui/ContactForm'
+import { BOOKING_URL, CONTACT_EMAIL, PHONE } from '../config/site'
+---
+<BaseLayout title="Book a demo" description="Book a 20-minute demo of Vantis, or send a message to Karm in Markham, Ontario." ogImage="contact" mobileBar={false}>
+  <PageHeader eyebrow="Contact" title="Book a 20-minute demo" lead="I will show you Vantis on a real till and answer your questions." />
+  <section class="mx-auto grid max-w-6xl gap-12 px-5 py-14 md:grid-cols-[1.4fr_1fr] md:py-20">
+    <div>
+      {BOOKING_URL && (
+        <div class="mb-12">
+          <h2 class="text-2xl font-semibold text-ink">Pick a time</h2>
+          <iframe src={BOOKING_URL} title="Book a demo" class="mt-4 h-[700px] w-full rounded-xl border border-slate-300" loading="lazy"></iframe>
+        </div>
+      )}
+      <h2 class="text-2xl font-semibold text-ink">{BOOKING_URL ? 'Or send a message' : 'Send a message'}</h2>
+      <div class="mt-5 max-w-xl"><ContactForm client:load /></div>
+    </div>
+    <aside>
+      <h2 class="text-2xl font-semibold text-ink">Reach me directly</h2>
+      <ul class="mt-4 space-y-1">
+        <li><a class="tap link text-lg" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+        {PHONE && <li><a class="tap link text-lg" href={`tel:${PHONE.replace(/[^+\d]/g, '')}`}>{PHONE}</a></li>}
+      </ul>
+      <p class="mt-4">Based in Markham, Ontario. I reply as soon as I can.</p>
+    </aside>
+  </section>
+</BaseLayout>

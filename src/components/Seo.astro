@@ -1,0 +1,24 @@
+---
+import { SITE_URL, SITE_NAME } from '../config/site'
+export interface Props { title: string; description: string; ogImage?: string; noindex?: boolean }
+const { title, description, ogImage = 'home', noindex = false } = Astro.props
+const path = Astro.url.pathname
+const canonical = new URL(path, SITE_URL).href
+const image = new URL(`/og/${ogImage}.png`, SITE_URL).href
+const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`
+---
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:locale" content="en_CA" />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content={image} />

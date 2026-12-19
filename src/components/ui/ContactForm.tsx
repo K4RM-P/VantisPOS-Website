@@ -1,76 +1,63 @@
-import { useForm, ValidationError } from "@formspree/react";
+import { useState, type ComponentProps } from 'react'
+import { FORMSPREE_ID, CONTACT_EMAIL } from '../../config/site'
 
-const inputClass =
-  "mt-1 block w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal";
+type Status = 'idle' | 'sending' | 'ok' | 'error'
+const input = 'mt-1.5 block min-h-[48px] w-full rounded border border-slate-400 bg-white px-3 text-base text-ink focus:border-teal-dark'
 
-export function ContactForm() {
-  const [state, handleSubmit] = useForm("xppzparb");
+export default function ContactForm() {
+  const [status, setStatus] = useState<Status>('idle')
+  const [err, setErr] = useState('')
 
-  if (state.succeeded) {
+  const onSubmit: ComponentProps<'form'>['onSubmit'] = async (e) => {
+    e.preventDefault()
+    const form = e.currentTarget as HTMLFormElement
+    const data = new FormData(form)
+    if (data.get('_gotcha')) return // honeypot
+    setStatus('sending'); setErr('')
+    try {
+      const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
+      if (res.ok) { setStatus('ok'); form.reset() } else {
+        const j = await res.json().catch(() => null)
+        setErr(j?.errors?.map((x: { message: string }) => x.message).join(' ') || ''); setStatus('error')
+      }
+    } catch { setStatus('error') }
+  }
+
+  if (status === 'ok') {
     return (
-      <div className="mt-8 max-w-lg rounded border border-teal/30 bg-teal-light px-5 py-6 text-center">
-        <p className="font-display text-lg font-semibold text-ink">Thanks — message sent.</p>
-        <p className="mt-2 text-sm text-slate-600">
-          We'll get back to you shortly to set up a walkthrough.
-        </p>
+      <div role="status" className="rounded-xl border border-teal bg-teal-light p-6">
+        <p className="font-display text-xl font-semibold text-ink">Thanks, your message is sent</p>
+        <p className="mt-2 text-slate-700">I will reply as soon as I can to set up your demo.</p>
       </div>
-    );
+    )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-8 grid gap-4 max-w-lg">
-      <div>
-        <label htmlFor="name" className="block text-sm font-medium text-ink">
-          Name
-        </label>
-        <input id="name" name="name" type="text" required className={inputClass} />
-        <ValidationError prefix="Name" field="name" errors={state.errors} className="mt-1 text-xs text-red-600" />
+    <form onSubmit={onSubmit} className="grid gap-5" noValidate={false}>
+      <div><label htmlFor="cf-name" className="font-semibold text-ink">Name</label>
+        <input id="cf-name" name="name" type="text" autoComplete="name" required className={input} /></div>
+      <div><label htmlFor="cf-pharmacy" className="font-semibold text-ink">Pharmacy name</label>
+        <input id="cf-pharmacy" name="pharmacy" type="text" autoComplete="organization" required className={input} /></div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div><label htmlFor="cf-email" className="font-semibold text-ink">Email</label>
+          <input id="cf-email" name="email" type="email" autoComplete="email" required className={input} /></div>
+        <div><label htmlFor="cf-phone" className="font-semibold text-ink">Phone <span className="font-normal text-slate-600">(optional)</span></label>
+          <input id="cf-phone" name="phone" type="tel" autoComplete="tel" className={input} /></div>
       </div>
-      <div>
-        <label htmlFor="pharmacy" className="block text-sm font-medium text-ink">
-          Pharmacy name
-        </label>
-        <input id="pharmacy" name="pharmacy" type="text" required className={inputClass} />
-        <ValidationError
-          prefix="Pharmacy name"
-          field="pharmacy"
-          errors={state.errors}
-          className="mt-1 text-xs text-red-600"
-        />
+      <div><label htmlFor="cf-msg" className="font-semibold text-ink">What are you using now?</label>
+        <textarea id="cf-msg" name="message" rows={4} className={`${input} py-2`} /></div>
+      {/* Honeypot: hidden from people, bots fill it in */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label>Leave this empty<input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" /></label>
       </div>
-      <div>
-        <label htmlFor="email" className="block text-sm font-medium text-ink">
-          Email
-        </label>
-        <input id="email" name="email" type="email" required className={inputClass} />
-        <ValidationError prefix="Email" field="email" errors={state.errors} className="mt-1 text-xs text-red-600" />
-      </div>
-      <div>
-        <label htmlFor="phone" className="block text-sm font-medium text-ink">
-          Phone (optional)
-        </label>
-        <input id="phone" name="phone" type="tel" className={inputClass} />
-        <ValidationError prefix="Phone" field="phone" errors={state.errors} className="mt-1 text-xs text-red-600" />
-      </div>
-      <div>
-        <label htmlFor="message" className="block text-sm font-medium text-ink">
-          Message
-        </label>
-        <textarea id="message" name="message" rows={4} className={inputClass} />
-        <ValidationError
-          prefix="Message"
-          field="message"
-          errors={state.errors}
-          className="mt-1 text-xs text-red-600"
-        />
-      </div>
-      <button
-        type="submit"
-        disabled={state.submitting}
-        className="mt-2 inline-flex items-center justify-center rounded bg-teal-dark px-6 py-3 font-semibold text-white transition hover:bg-teal hover:-translate-y-0.5 active:scale-95 disabled:opacity-60 disabled:pointer-events-none"
-      >
-        {state.submitting ? "Sending…" : "Send"}
+      <button type="submit" disabled={status === 'sending'} className="btn btn-primary w-full sm:w-auto disabled:opacity-60">
+        {status === 'sending' ? 'Sending' : 'Send message'}
       </button>
+      {status === 'error' && (
+        <p role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-red-900">
+          Your message did not send. {err} Please try again, or email me at <a className="font-semibold underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        </p>
+      )}
     </form>
-  );
+  )
 }

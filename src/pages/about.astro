@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import PageHeader from '../components/PageHeader.astro'
+import Cta from '../components/Cta.astro'
+---
+<BaseLayout title="About" description="Vantis is built in Markham, Ontario by Karm Patel, who installs it in person and trains your staff himself." ogImage="about">
+  <PageHeader eyebrow="About" title="Built in Markham for the pharmacy down the street" />
+  <section class="mx-auto grid max-w-5xl gap-10 px-5 py-14 md:grid-cols-[1fr_16rem] md:py-20">
+    <div class="max-w-2xl space-y-5 text-lg">
+      <p>I'm Karm Patel. I built Vantis after watching independent pharmacies fight their POS every day: tabs nobody could explain, catalogue updates that wiped out hand-set prices, reports that didn't match the till.</p>
+      <p>I'm one person, so I keep the work simple. I install Vantis in your store myself. I train your staff myself. When you call, you get me.</p>
+      <p>I'm based in Markham and I work with independent pharmacies across Ontario. Tell me where you are and we'll work out how to get me in your store.</p>
+      <p>Vantis covers the front store and customer credit. It does not handle prescription dispensing, and I will tell you that up front.</p>
+      <p><a href="/contact" class="btn btn-primary">Book a demo</a></p>
+    </div>
+    <aside class="md:pt-2" aria-label="Photo">
+      <div class="flex aspect-[4/5] items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center text-sm text-slate-600">Photo of Karm to come</div>
+    </aside>
+  </section>
+  <Cta />
+</BaseLayout>

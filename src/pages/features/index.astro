@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import PageHeader from '../../components/PageHeader.astro'
+import Screen from '../../components/Screen.astro'
+import Cta from '../../components/Cta.astro'
+import { features } from '../../data/features'
+---
+<BaseLayout title="Features" description="Checkout, customer tabs, catalogue, pricing, reports and backups, built for the front store of an independent pharmacy." ogImage="features">
+  <PageHeader eyebrow="Features" title="Everything the front store needs" lead="Six areas, each built around a problem owners tell me about. Pick one to see it in detail." />
+  <section class="mx-auto max-w-6xl px-5 py-14 md:py-20">
+    <ul class="grid gap-6 md:grid-cols-2">
+      {features.map((f) => (
+        <li class="flex flex-col rounded-xl border border-slate-200 p-5 transition-colors hover:border-teal-dark">
+          <Screen file={f.cardShot} alt={f.cardAlt} sizes="(min-width: 768px) 520px, 90vw" />
+          <h2 class="mt-5 text-2xl font-semibold text-ink"><a href={`/features/${f.slug}`} class="hover:underline">{f.nav}</a></h2>
+          <p class="mt-2 flex-1">{f.lead}</p>
+          <a href={`/features/${f.slug}`} class="tap link mt-2 font-semibold">Read about {f.nav.toLowerCase()}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <Cta />
+</BaseLayout>

@@ -1,35 +1,34 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}'],
+  content: ['./src/**/*.{astro,html,js,jsx,md,mdx,ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        ink: '#1A1F1D',        // near-black text
+        ink: '#161B19',
         slate: {
           50: '#F7F8F7',
-          100: '#EEF0EF',
-          200: '#DDE1DF',
+          100: '#EEF1EF',
+          200: '#DCE1DE',
           300: '#C3C9C6',
-          400: '#9BA39F',
-          500: '#6E766F',
-          600: '#4E564F',
-          700: '#373D38',
+          400: '#8F9893',
+          500: '#566058',
+          600: '#434B45',
+          700: '#333A35',
           800: '#252A26',
         },
         teal: {
           DEFAULT: '#1D9E75',
+          mid: '#0B6B55',
           dark: '#085041',
           light: '#E6F5EF',
+          wash: '#F2FAF7',
         },
       },
       fontFamily: {
-        display: ['"Fraunces"', 'ui-serif', 'Georgia', 'serif'],
-        body: ['"Public Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        display: ['"Fraunces Variable"', 'Georgia', 'serif'],
+        body: ['"Public Sans Variable"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
       },
-      borderRadius: {
-        DEFAULT: '8px',
-      },
+      borderRadius: { DEFAULT: '8px' },
     },
   },
-  plugins: [],
 }

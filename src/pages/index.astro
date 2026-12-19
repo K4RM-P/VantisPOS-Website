@@ -1,38 +1,123 @@
 ---
+import { getImage } from 'astro:assets'
 import BaseLayout from '../layouts/BaseLayout.astro'
-import Header from '../components/Header.astro'
-import Footer from '../components/Footer.astro'
-import Hero from '../components/sections/Hero.astro'
-import About from '../components/sections/About.astro'
-import Checkout from '../components/sections/Checkout.astro'
-import CustomerCredit from '../components/sections/CustomerCredit.astro'
-import Catalog from '../components/sections/Catalog.astro'
-import TieredPricing from '../components/sections/TieredPricing.astro'
-import Reports from '../components/sections/Reports.astro'
-import BackupStaff from '../components/sections/BackupStaff.astro'
-import HowSwitching from '../components/sections/HowSwitching.astro'
-import Testimonials from '../components/sections/Testimonials.astro'
-import Pricing from '../components/sections/Pricing.astro'
-import Contact from '../components/sections/Contact.astro'
+import Screen from '../components/Screen.astro'
+import Cta from '../components/Cta.astro'
+import Faq from '../components/Faq.astro'
+import Testimonials from '../components/Testimonials.astro'
+import VideoFacade from '../components/VideoFacade.astro'
+import SplitTender from '../components/ui/SplitTender'
+import { features } from '../data/features'
+import { faqGroups } from '../data/faq'
+import { plans, savings } from '../data/pricing'
+import { screen } from '../lib/screens'
+import { YOUTUBE_VIDEO_ID } from '../config/site'
+
+const hero = await getImage({ src: screen('checkout-cart'), format: 'avif', width: 1200 })
+const steps = [
+  { n: '1', h: 'Before go-live', p: 'I load your catalogue and check your hardware, so nothing is a surprise on the day.' },
+  { n: '2', h: 'Go-live day', p: 'I set everything up in your store and train your staff for two hours at the register.' },
+  { n: '3', h: 'The first weeks', p: 'I stay close while your team settles in. You call, and I pick up.' },
+]
+const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does switching take?', 'Do I need to buy new hardware?', 'Where is my data stored?', 'What does it cost?'].includes(i.q))
 ---
-<BaseLayout
-  title="Vantis: Pharmacy POS built for the register"
-  description="Vantis is a pharmacy point-of-sale system with real split-tender checkout, an auditable customer credit ledger, byte-exact McKesson catalogue import, and reporting that actually nets out refunds. Built to replace legacy systems like Fillware."
->
-  <Header />
-  <main id="main">
-    <Hero />
-    <About />
-    <Checkout />
-    <CustomerCredit />
-    <Catalog />
-    <TieredPricing />
-    <Reports />
-    <BackupStaff />
-    <HowSwitching />
-    <Testimonials />
-    <Pricing />
-    <Contact />
-  </main>
-  <Footer />
+<BaseLayout title="Vantis | Point of sale for independent pharmacies" description="Faster checkout, customer tabs you can explain, and a catalogue that keeps itself up to date. Installed in person for independent pharmacies in Ontario." ogImage="home" preload={hero.src}>
+  <section class="bg-gradient-to-b from-teal-wash to-white">
+    <div class="mx-auto max-w-6xl px-5 pt-10 md:pt-16">
+      <h1 class="max-w-3xl text-4xl md:text-6xl font-semibold text-ink leading-[1.05]">Point of sale for independent pharmacies</h1>
+      <p class="mt-5 max-w-2xl text-lg md:text-xl text-slate-600">Faster checkout, customer tabs you can explain, and a catalogue that keeps itself up to date. Installed in person, on the hardware you already have.</p>
+      <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+        <a href="/contact" class="btn btn-primary">Book a demo</a>
+        <a href="#how" class="btn btn-secondary">See how it works</a>
+      </div>
+      <div class="mt-10 md:mt-12">
+        {YOUTUBE_VIDEO_ID
+          ? <VideoFacade id={YOUTUBE_VIDEO_ID} title="Vantis in a working pharmacy" />
+          : <Screen file="checkout-cart" eager sizes="(min-width: 1152px) 1100px, 92vw" alt="Vantis checkout screen with four front-store items in the cart and the running total" />}
+      </div>
+    </div>
+  </section>
+
+  <section class="border-y border-slate-200 bg-white" aria-label="Why Vantis">
+    <ul class="mx-auto grid max-w-6xl gap-x-8 px-5 py-5 md:grid-cols-3 font-medium text-ink">
+      <li class="flex items-center gap-2 py-1">Built in Markham, Ontario</li>
+      <li class="flex items-center gap-2 py-1">Installed in person</li>
+      <li class="flex items-center gap-2 py-1">Runs on the hardware you already have</li>
+    </ul>
+  </section>
+
+  <section id="features" class="mx-auto max-w-6xl px-5 py-16 md:py-24">
+    <p class="eyebrow">What you get</p>
+    <h2 class="mt-2 max-w-2xl text-3xl md:text-4xl font-semibold text-ink">Built around the problems that cost you time at the counter</h2>
+    <div class="mt-12 space-y-16 md:space-y-24">
+      {features.map((f, i) => (
+        <article class="grid items-center gap-8 md:grid-cols-2 md:gap-14" data-reveal>
+          <div class:list={[i % 2 === 1 && 'md:order-2']}>
+            <h3 class="text-2xl md:text-3xl font-semibold text-ink">{f.title}</h3>
+            <p class="mt-3 text-lg text-slate-600">{f.lead}</p>
+            <a href={`/features/${f.slug}`} class="tap link mt-3 font-semibold">See how {f.nav.toLowerCase()} works<span class="sr-only">: {f.title}</span></a>
+          </div>
+          <Screen file={f.cardShot} alt={f.cardAlt} class:list={[i % 2 === 1 && 'md:order-1']} />
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="bg-slate-50 border-y border-slate-200">
+    <div class="mx-auto grid max-w-6xl items-start gap-10 px-5 py-16 md:grid-cols-[1fr_1.1fr] md:py-24">
+      <div>
+        <p class="eyebrow">Try it</p>
+        <h2 class="mt-2 text-3xl md:text-4xl font-semibold text-ink">Split a sale any way you like</h2>
+        <p class="mt-4 text-lg text-slate-600">Change the amounts, add a second card, and watch the 2% credit surcharge follow each card.</p>
+        <a href="/features/checkout" class="tap link mt-3 font-semibold">More about checkout</a>
+      </div>
+      <SplitTender client:visible />
+    </div>
+  </section>
+
+  <section id="how" class="mx-auto max-w-6xl px-5 py-16 md:py-24">
+    <h2 class="max-w-2xl text-3xl md:text-4xl font-semibold text-ink">How switching works</h2>
+    <p class="mt-3 max-w-2xl text-lg text-slate-600">We set it up with you, in the store, before your first sale.</p>
+    <ol class="mt-10 grid gap-6 md:grid-cols-3">
+      {steps.map((s) => (
+        <li class="rounded-xl border border-slate-200 p-6">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-teal-light font-bold text-teal-dark num" aria-hidden="true">{s.n}</span>
+          <h3 class="mt-4 text-xl font-semibold text-ink">{s.h}</h3>
+          <p class="mt-2">{s.p}</p>
+        </li>
+      ))}
+    </ol>
+    <a href="/switching" class="tap link mt-6 font-semibold">The full switching timeline</a>
+  </section>
+
+  <Testimonials />
+
+  <section class="bg-slate-50 border-y border-slate-200">
+    <div class="mx-auto max-w-6xl px-5 py-16 md:py-24">
+      <h2 class="text-3xl md:text-4xl font-semibold text-ink">Simple pricing</h2>
+      <p class="mt-3 max-w-2xl text-lg text-slate-600">Setup and training are included. Prices are in CAD, and annual billing saves you money.</p>
+      <div class="mt-8 grid gap-4 md:grid-cols-3">
+        {plans.map((p) => (
+          <div class="rounded-xl border border-slate-300 bg-white p-6">
+            <h3 class="text-lg font-semibold text-ink">{p.name}</h3>
+            {p.custom
+              ? <p class="mt-3 font-display text-3xl font-semibold text-ink">Custom</p>
+              : <>
+                  <p class="mt-3 font-display text-3xl font-semibold text-ink num">${p.annual}<span class="ml-1 font-body text-base font-normal text-slate-600">per month, billed annually</span></p>
+                  <p class="mt-1 text-sm num">or ${p.monthly} billed monthly. Save {savings(p).pct}% by paying annually.</p>
+                </>}
+          </div>
+        ))}
+      </div>
+      <a href="/pricing" class="btn btn-secondary mt-8">See all plans</a>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-4xl px-5 py-16 md:py-24">
+    <h2 class="text-3xl md:text-4xl font-semibold text-ink">Questions owners ask first</h2>
+    <div class="mt-8"><Faq items={faq} /></div>
+    <a href="/faq" class="tap link mt-4 font-semibold">Read all the questions</a>
+  </section>
+
+  <Cta />
 </BaseLayout>

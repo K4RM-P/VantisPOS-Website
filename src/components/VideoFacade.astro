@@ -1,0 +1,25 @@
+---
+export interface Props { id: string; title: string }
+const { id, title } = Astro.props
+---
+<div class="video-facade relative aspect-video overflow-hidden rounded-xl border border-slate-300 bg-ink" data-id={id} data-title={title}>
+  <button type="button" class="group absolute inset-0 flex items-center justify-center" aria-label={`Play video: ${title}`}>
+    <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" class="absolute inset-0 h-full w-full object-cover" loading="eager" width="480" height="360" />
+    <span class="relative flex h-16 w-16 items-center justify-center rounded-full bg-white text-teal-dark shadow-lg transition-transform group-hover:scale-105">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+    </span>
+  </button>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('.video-facade').forEach((el) => {
+    el.querySelector('button')?.addEventListener('click', () => {
+      const f = document.createElement('iframe')
+      f.src = `https://www.youtube-nocookie.com/embed/${el.dataset.id}?autoplay=1&rel=0`
+      f.title = el.dataset.title ?? 'Video'
+      f.allow = 'autoplay; encrypted-media; picture-in-picture'
+      f.allowFullscreen = true
+      f.className = 'absolute inset-0 h-full w-full'
+      el.replaceChildren(f)
+    })
+  })
+</script>

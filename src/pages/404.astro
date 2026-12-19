@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { features } from '../data/features'
+---
+<BaseLayout title="Page not found" description="This page could not be found. Head back to the Vantis home page or browse the features." noindex>
+  <section class="mx-auto max-w-3xl px-5 py-20 md:py-28">
+    <p class="eyebrow">Error 404</p>
+    <h1 class="mt-2 text-4xl md:text-5xl font-semibold text-ink">We couldn't find that page</h1>
+    <p class="mt-4 text-lg">The link may be old, or the address may have a typo. Here are a few good places to go instead.</p>
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <a href="/" class="btn btn-primary">Go to the home page</a>
+      <a href="/features" class="btn btn-secondary">Browse features</a>
+    </div>
+    <ul class="mt-8 flex flex-wrap gap-x-6">
+      {features.map((f) => <li><a class="tap link" href={`/features/${f.slug}`}>{f.nav}</a></li>)}
+    </ul>
+  </section>
+</BaseLayout>

@@ -108,8 +108,8 @@ export default function Testimonials() {
           heading.inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
         }`}
       >
-        <h2 className="font-display text-2xl md:text-3xl font-semibold text-ink">
-          What independent pharmacies are saying.
+        <h2 id="t-h" className="font-display text-2xl md:text-3xl font-semibold text-ink">
+          What independent pharmacies are saying
         </h2>
         <p className="mt-4 text-slate-600">
           Feedback from pharmacists and owners who moved off legacy systems
