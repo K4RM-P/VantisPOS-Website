@@ -16,7 +16,7 @@ const active = (h: string) => path === h || path.startsWith(h + '/')
     <a href="/" aria-label="Vantis home" class="logo-wrap tap"><Logo gradientId="vgH" /></a>
     <nav class="hidden lg:flex items-center gap-1 text-[0.9375rem] font-medium" aria-label="Primary">
       {nav.map((n) => (
-        <a href={n.href} class:list={['tap px-3 rounded text-slate-700 hover:text-ink', active(n.href) && 'text-ink underline decoration-teal decoration-2 underline-offset-8']} aria-current={active(n.href) ? 'page' : undefined}>{n.label}</a>
+        <a href={n.href} class="nav-link tap px-3 rounded text-slate-700 hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-teal aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8" data-href={n.href} aria-current={active(n.href) ? 'page' : undefined}>{n.label}</a>
       ))}
     </nav>
     <div class="hidden lg:flex items-center gap-3">
@@ -30,7 +30,7 @@ const active = (h: string) => path === h || path.startsWith(h + '/')
   </div>
   <nav id="mobile-menu" hidden class="lg:hidden absolute left-0 right-0 top-16 bg-white border-b border-slate-200 px-5 pb-4 pt-2 shadow-lg" aria-label="Mobile">
     <ul class="flex flex-col">
-      {nav.map((n) => <li><a href={n.href} class="tap w-full border-b border-slate-100 text-base font-medium" aria-current={active(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
+      {nav.map((n) => <li><a href={n.href} data-href={n.href} class="nav-link tap w-full border-b border-slate-100 text-base font-medium" aria-current={active(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
       <li><a href="/faq" class="tap w-full border-b border-slate-100 text-base font-medium">FAQ</a></li>
       {PORTAL_URL && <li><a href={PORTAL_URL} class="tap w-full border-b border-slate-100 text-base font-medium">Client login</a></li>}
     </ul>

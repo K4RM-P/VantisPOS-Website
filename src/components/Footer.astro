@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro'
-import { PORTAL_URL, CONTACT_EMAIL, PHONE, LOCATION } from '../config/site'
+import { PORTAL_URL, CONTACT_EMAIL, PHONE } from '../config/site'
 import { features } from '../data/features'
 const year = new Date().getFullYear()
 const cols = [
@@ -13,7 +13,7 @@ const legal = [{ href: '/privacy', label: 'Privacy' }, { href: '/terms', label: 
   <div class="mx-auto max-w-6xl px-5 py-12 grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
     <div>
       <Logo size="sm" gradientId="vgF" />
-      <p class="mt-4 max-w-xs text-slate-600">Point of sale for independent pharmacies. Built in {LOCATION}.</p>
+      <p class="mt-4 max-w-xs text-slate-600">Point of sale for independent pharmacies. Built in Canada.</p>
       <p class="mt-3"><a href={`mailto:${CONTACT_EMAIL}`} class="tap link">{CONTACT_EMAIL}</a></p>
       {PHONE && <p><a href={`tel:${PHONE.replace(/[^+\d]/g, '')}`} class="tap link">{PHONE}</a></p>}
     </div>

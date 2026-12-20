@@ -1,0 +1,28 @@
+---
+import { Picture } from 'astro:assets'
+import { ArrowRight } from 'lucide-react'
+import FeatureIcon from './FeatureIcon.astro'
+import { features } from '../data/features'
+import { screen } from '../lib/screens'
+const spans = ['md:col-span-2 md:row-span-2', '', '', '', '', '']
+---
+<ul class="grid gap-5 md:grid-cols-3" data-reveal="stagger">
+  {features.map((f, i) => {
+    const big = i === 0
+    const img = screen(f.cardShot)
+    return (
+      <li class={spans[i]}>
+        <a href={`/features/${f.slug}`} class="card group flex h-full flex-col overflow-hidden p-5 md:p-6 focus-visible:outline-offset-4">
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-light text-teal-dark"><FeatureIcon name={f.icon} /></span>
+          <h3 class:list={['mt-4 font-semibold text-ink', big ? 'text-3xl' : 'text-xl']}>{f.headline}</h3>
+          <p class:list={['mt-2', big ? 'text-lg max-w-md' : '']}>{f.sentence}</p>
+          <div class:list={['mt-5 flex-1 overflow-hidden rounded-lg border border-slate-200 bg-slate-100', big ? 'min-h-64 md:min-h-80' : 'min-h-40']}>
+            <Picture src={img} alt={f.cardAlt} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes={big ? '(min-width: 768px) 620px, 90vw' : '(min-width: 768px) 320px, 90vw'}
+              loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" style={`object-position:${f.crop}`} width={img.width} height={img.height} />
+          </div>
+          <span class="mt-4 inline-flex items-center gap-1 font-semibold text-teal-dark">See how it works<span class="sr-only">: {f.headline}</span><ArrowRight size={18} aria-hidden="true" className="transition-transform group-hover:translate-x-1" /></span>
+        </a>
+      </li>
+    )
+  })}
+</ul>

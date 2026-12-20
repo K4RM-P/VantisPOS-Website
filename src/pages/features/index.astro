@@ -1,20 +1,23 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import PageHeader from '../../components/PageHeader.astro'
-import Screen from '../../components/Screen.astro'
+import FeatureIcon from '../../components/FeatureIcon.astro'
 import Cta from '../../components/Cta.astro'
+import { ArrowRight } from 'lucide-react'
 import { features } from '../../data/features'
 ---
 <BaseLayout title="Features" description="Checkout, customer tabs, catalogue, pricing, reports and backups, built for the front store of an independent pharmacy." ogImage="features">
-  <PageHeader eyebrow="Features" title="Everything the front store needs" lead="Six areas, each built around a problem owners tell us about. Pick one to see it in detail." />
+  <PageHeader eyebrow="Features" title="Everything the front store needs" lead="Six things that save time at the counter. Pick one to see how it works." />
   <section class="mx-auto max-w-6xl px-5 py-14 md:py-20">
-    <ul class="grid gap-6 md:grid-cols-2">
+    <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
       {features.map((f) => (
-        <li class="flex flex-col rounded-xl border border-slate-200 p-5 transition-colors hover:border-teal-dark">
-          <Screen file={f.cardShot} alt={f.cardAlt} sizes="(min-width: 768px) 520px, 90vw" />
-          <h2 class="mt-5 text-2xl font-semibold text-ink"><a href={`/features/${f.slug}`} class="hover:underline">{f.nav}</a></h2>
-          <p class="mt-2 flex-1">{f.lead}</p>
-          <a href={`/features/${f.slug}`} class="tap link mt-2 font-semibold">Read about {f.nav.toLowerCase()}</a>
+        <li>
+          <a href={`/features/${f.slug}`} class="card group flex h-full flex-col p-6">
+            <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-light text-teal-dark"><FeatureIcon name={f.icon} size={24} /></span>
+            <h2 class="mt-5 text-2xl font-semibold text-ink">{f.headline}</h2>
+            <p class="mt-2 flex-1 text-lg">{f.sentence}</p>
+            <span class="mt-4 inline-flex items-center gap-1 font-semibold text-teal-dark">See how it works<span class="sr-only">: {f.nav}</span><ArrowRight size={18} aria-hidden="true" className="transition-transform group-hover:translate-x-1" /></span>
+          </a>
         </li>
       ))}
     </ul>

@@ -1,0 +1,22 @@
+---
+import Screen from './Screen.astro'
+import type { Feature } from '../data/features'
+export interface Props { f: Feature }
+const { f } = Astro.props
+---
+<div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-start" data-annot data-reveal>
+  <ol class="space-y-3">
+    {f.steps.map((s, i) => (
+      <li class="step-li flex gap-4 rounded-xl border border-slate-200 bg-white p-4" data-n={i + 1}>
+        <span class="num flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-dark font-bold text-white" aria-hidden="true">{i + 1}</span>
+        <p class="text-lg text-ink"><span class="sr-only">Step {i + 1}: </span>{s}</p>
+      </li>
+    ))}
+  </ol>
+  <div class="relative">
+    <Screen file={f.shot.file} alt={f.shot.alt} sizes="(min-width: 1152px) 720px, 92vw" />
+    {f.shot.markers.map((m, i) => (
+      <span class="marker" style={`left:${m.x}%;top:calc(${m.y}% + ${(32 * (1 - m.y / 100)).toFixed(1)}px)`} data-n={i + 1} aria-hidden="true">{i + 1}</span>
+    ))}
+  </div>
+</div>

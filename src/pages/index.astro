@@ -7,12 +7,15 @@ import Faq from '../components/Faq.astro'
 import Testimonials from '../components/Testimonials.astro'
 import VideoFacade from '../components/VideoFacade.astro'
 import SplitTender from '../components/ui/SplitTender'
-import { features } from '../data/features'
+import Bento from '../components/Bento.astro'
+import Curve from '../components/Curve.astro'
+import { Check } from 'lucide-react'
 import { faqGroups } from '../data/faq'
 import { plans, savings } from '../data/pricing'
 import { screen } from '../lib/screens'
 import { YOUTUBE_VIDEO_ID } from '../config/site'
 
+const words = 'Point of sale for independent pharmacies'.split(' ')
 const hero = await getImage({ src: screen('checkout-cart'), format: 'avif', width: 1200 })
 const steps = [
   { n: '1', h: 'Before go-live', p: 'We load your catalogue and check your hardware, so nothing is a surprise on the day.' },
@@ -22,88 +25,112 @@ const steps = [
 const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does switching take?', 'Do I need to buy new hardware?', 'Where is my data stored?', 'What does it cost?'].includes(i.q))
 ---
 <BaseLayout title="Vantis | Point of sale for independent pharmacies" description="Faster checkout, customer tabs you can explain, and a catalogue that keeps itself up to date. Installed in person for independent pharmacies in Ontario." ogImage="home" preload={hero.src}>
-  <section class="bg-gradient-to-b from-teal-wash to-white">
-    <div class="mx-auto max-w-6xl px-5 pt-10 md:pt-16">
-      <h1 class="max-w-3xl text-4xl md:text-6xl font-semibold text-ink leading-[1.05]">Point of sale for independent pharmacies</h1>
-      <p class="mt-5 max-w-2xl text-lg md:text-xl text-slate-600">Faster checkout, customer tabs you can explain, and a catalogue that keeps itself up to date. Installed in person, on the hardware you already have.</p>
+  <section class="hero-bg relative overflow-hidden">
+    <div class="blob left-[-10%] top-[-20%] h-[28rem] w-[28rem] bg-teal/30" aria-hidden="true"></div>
+    <div class="blob right-[-8%] top-[10%] h-[24rem] w-[24rem] bg-[#6FE3BC]/40" style="animation-delay:-6s" aria-hidden="true"></div>
+    <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="relative mx-auto max-w-6xl px-5 pt-10 pb-6 md:pt-16">
+      <h1 class="words max-w-3xl text-4xl md:text-6xl font-semibold text-ink leading-[1.05]" aria-label="Point of sale for independent pharmacies">
+        {words.map((w, i) => <><span style={`--w:${i}`} aria-hidden="true">{w}</span>{' '}</>)}
+      </h1>
+      <p class="mt-5 max-w-2xl text-lg md:text-xl text-slate-700">Faster checkout, customer tabs you can explain, and a catalogue that keeps itself up to date. Installed in person, on the hardware you already have.</p>
       <div class="mt-7 flex flex-col gap-3 sm:flex-row">
         <a href="/contact" class="btn btn-primary">Book a demo</a>
         <a href="#how" class="btn btn-secondary">See how it works</a>
       </div>
-      <div class="mt-10 md:mt-12">
+      <div class="relative mt-12 md:mt-14">
         {YOUTUBE_VIDEO_ID
           ? <VideoFacade id={YOUTUBE_VIDEO_ID} title="Vantis in a working pharmacy" />
-          : <Screen file="checkout-cart" eager sizes="(min-width: 1152px) 1100px, 92vw" alt="Vantis checkout screen with four front-store items in the cart and the running total" />}
+          : <>
+              <div data-tilt style="transform: perspective(1400px) rotateX(12deg) scale(.96); transform-origin: 50% 100%;">
+                <Screen file="checkout-cart" eager sizes="(min-width: 1152px) 1100px, 92vw" alt="Vantis checkout screen with four front-store items in the cart and the running total" />
+              </div>
+              <ul class="pointer-events-none hidden md:block" aria-label="Highlights">
+                <li class="chip glass absolute -top-5 left-[4%] rounded-full px-4 py-2 text-sm font-semibold text-ink" style="--d:0s">Split across 3 tenders</li>
+                <li class="chip glass absolute top-[36%] -right-3 rounded-full px-4 py-2 text-sm font-semibold text-ink" style="--d:-2s">2% only on credit</li>
+                <li class="chip glass absolute bottom-6 left-[-1%] rounded-full px-4 py-2 text-sm font-semibold text-ink" style="--d:-4s">Tab balance <span class="num" data-count>$42.00</span></li>
+              </ul>
+            </>}
       </div>
     </div>
-  </section>
-
-  <section class="border-y border-slate-200 bg-white" aria-label="Why Vantis">
-    <ul class="mx-auto grid max-w-6xl gap-x-8 px-5 py-5 md:grid-cols-3 font-medium text-ink">
-      <li class="flex items-center gap-2 py-1">Built in Markham, Ontario</li>
-      <li class="flex items-center gap-2 py-1">Installed in person</li>
-      <li class="flex items-center gap-2 py-1">Runs on the hardware you already have</li>
+    <ul class="relative mx-auto grid max-w-6xl gap-x-8 px-5 pb-8 pt-4 md:grid-cols-3 font-medium text-ink" aria-label="Why Vantis">
+      {['Built in Canada', 'Installed in person', 'Runs on the hardware you already have'].map((t) => (
+        <li class="flex items-center gap-2 py-1"><Check size={18} className="text-teal-dark" aria-hidden="true" />{t}</li>
+      ))}
     </ul>
+  </section>
+  <Curve from="bg-teal-wash" to="text-white" />
+
+  <section class="bg-white" aria-label="In numbers">
+    <dl class="mx-auto grid max-w-6xl gap-6 px-5 pb-6 text-center md:grid-cols-3">
+      {[
+        { n: '52,000+', l: 'products ready to search and scan' },
+        { n: '2%', l: 'credit fee, only on the card being charged' },
+        { n: '$42.00', l: 'tab balance, explained line by line' },
+      ].map((x) => (
+        <div class="card px-6 py-7" data-reveal="scale">
+          <dt class="mt-1 text-slate-700">{x.l}</dt>
+          <dd class="font-display text-5xl font-semibold text-teal-dark num" data-count>{x.n}</dd>
+        </div>
+      ))}
+    </dl>
   </section>
 
   <section id="features" class="mx-auto max-w-6xl px-5 py-16 md:py-24">
     <p class="eyebrow">What you get</p>
-    <h2 class="mt-2 max-w-2xl text-3xl md:text-4xl font-semibold text-ink">Built around the problems that cost you time at the counter</h2>
-    <div class="mt-12 space-y-16 md:space-y-24">
-      {features.map((f, i) => (
-        <article class="grid items-center gap-8 md:grid-cols-2 md:gap-14" data-reveal>
-          <div class:list={[i % 2 === 1 && 'md:order-2']}>
-            <h3 class="text-2xl md:text-3xl font-semibold text-ink">{f.title}</h3>
-            <p class="mt-3 text-lg text-slate-600">{f.lead}</p>
-            <a href={`/features/${f.slug}`} class="tap link mt-3 font-semibold">See how {f.nav.toLowerCase()} works<span class="sr-only">: {f.title}</span></a>
-          </div>
-          <Screen file={f.cardShot} alt={f.cardAlt} class:list={[i % 2 === 1 && 'md:order-1']} />
-        </article>
-      ))}
-    </div>
+    <h2 class="mt-2 max-w-2xl text-3xl md:text-4xl font-semibold text-ink" data-reveal>Built around what slows you down at the counter</h2>
+    <div class="mt-10"><Bento /></div>
+    <a href="/features" class="btn btn-secondary mt-8">See every feature</a>
   </section>
 
-  <section class="bg-slate-50 border-y border-slate-200">
-    <div class="mx-auto grid max-w-6xl items-start gap-10 px-5 py-16 md:grid-cols-[1fr_1.1fr] md:py-24">
-      <div>
-        <p class="eyebrow">Try it</p>
-        <h2 class="mt-2 text-3xl md:text-4xl font-semibold text-ink">Split a sale any way you like</h2>
-        <p class="mt-4 text-lg text-slate-600">Change the amounts, add a second card, and watch the 2% credit surcharge follow each card.</p>
-        <a href="/features/checkout" class="tap link mt-3 font-semibold">More about checkout</a>
+  <Curve from="bg-white" to="text-ink" />
+  <section class="on-dark relative overflow-hidden bg-ink text-white">
+    <div class="blob left-[-10%] top-[10%] h-[26rem] w-[26rem] bg-teal/40" aria-hidden="true"></div>
+    <div class="blob bottom-[-10%] right-[-5%] h-[22rem] w-[22rem] bg-[#6FE3BC]/25" style="animation-delay:-8s" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-6xl items-start gap-10 px-5 py-12 md:grid-cols-[1fr_1.1fr] md:py-20">
+      <div data-reveal>
+        <p class="text-[0.8125rem] font-bold uppercase tracking-[.08em] text-[#6FE3BC]">Try it</p>
+        <h2 class="mt-2 text-3xl md:text-4xl font-semibold text-white">Split a sale any way you like</h2>
+        <p class="mt-4 text-lg text-white/85">Change the amounts, add a second card, and watch the 2% credit fee follow each card.</p>
+        <a href="/features/checkout" class="tap mt-3 font-semibold text-[#6FE3BC] underline underline-offset-4">More about checkout</a>
       </div>
       <SplitTender client:visible />
     </div>
   </section>
+  <Curve from="bg-ink" to="text-white" flip />
 
-  <section id="how" class="mx-auto max-w-6xl px-5 py-16 md:py-24">
-    <h2 class="max-w-2xl text-3xl md:text-4xl font-semibold text-ink">How switching works</h2>
-    <p class="mt-3 max-w-2xl text-lg text-slate-600">We set it up with you, in the store, before your first sale.</p>
-    <ol class="mt-10 grid gap-6 md:grid-cols-3">
-      {steps.map((s) => (
-        <li class="rounded-xl border border-slate-200 p-6">
-          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-teal-light font-bold text-teal-dark num" aria-hidden="true">{s.n}</span>
-          <h3 class="mt-4 text-xl font-semibold text-ink">{s.h}</h3>
-          <p class="mt-2">{s.p}</p>
-        </li>
-      ))}
-    </ol>
+  <section id="how" class="mx-auto max-w-6xl px-5 py-12 md:py-20">
+    <h2 class="max-w-2xl text-3xl md:text-4xl font-semibold text-ink" data-reveal>How switching works</h2>
+    <p class="mt-3 max-w-2xl text-lg text-slate-700">We set it up with you, in the store, before your first sale.</p>
+    <div class="relative mt-10">
+      <div class="absolute left-[16%] right-[16%] top-[2.9rem] hidden h-0.5 rounded bg-teal md:block" data-draw aria-hidden="true"></div>
+      <ol class="relative grid gap-6 md:grid-cols-3" data-reveal="stagger">
+        {steps.map((s) => (
+          <li class="card p-6">
+            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-teal-dark font-bold text-white num" aria-hidden="true">{s.n}</span>
+            <h3 class="mt-4 text-xl font-semibold text-ink">{s.h}</h3>
+            <p class="mt-2">{s.p}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
     <a href="/switching" class="tap link mt-6 font-semibold">The full switching timeline</a>
   </section>
 
   <Testimonials />
 
-  <section class="bg-slate-50 border-y border-slate-200">
+  <section class="bg-teal-wash">
     <div class="mx-auto max-w-6xl px-5 py-16 md:py-24">
       <h2 class="text-3xl md:text-4xl font-semibold text-ink">Simple pricing</h2>
-      <p class="mt-3 max-w-2xl text-lg text-slate-600">Setup and training are included. Prices are in CAD, and annual billing saves you money.</p>
-      <div class="mt-8 grid gap-4 md:grid-cols-3">
+      <p class="mt-3 max-w-2xl text-lg text-slate-700">Setup and training are included. Prices are in CAD, and annual billing saves you money.</p>
+      <div class="mt-8 grid gap-4 md:grid-cols-3" data-reveal="stagger">
         {plans.map((p) => (
-          <div class="rounded-xl border border-slate-300 bg-white p-6">
+          <div class="card p-6">
             <h3 class="text-lg font-semibold text-ink">{p.name}</h3>
             {p.custom
               ? <p class="mt-3 font-display text-3xl font-semibold text-ink">Custom</p>
               : <>
-                  <p class="mt-3 font-display text-3xl font-semibold text-ink num">${p.annual}<span class="ml-1 font-body text-base font-normal text-slate-600">per month, billed annually</span></p>
+                  <p class="mt-3 font-display text-3xl font-semibold text-ink num">${p.annual}<span class="ml-1 font-body text-base font-normal text-slate-700">per month, billed annually</span></p>
                   <p class="mt-1 text-sm num">or ${p.monthly} billed monthly. Save {savings(p).pct}% by paying annually.</p>
                 </>}
           </div>
@@ -120,4 +147,12 @@ const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does swit
   </section>
 
   <Cta />
+  <script>
+    document.addEventListener('astro:page-load', () => {
+      if (!document.getElementById('hero-canvas')) return
+      const go = () => import('../scripts/hero-shader.js').then((m) => m.default())
+      const later = () => setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(go) : go()), 3500)
+      document.readyState === 'complete' ? later() : window.addEventListener('load', later, { once: true })
+    })
+  </script>
 </BaseLayout>

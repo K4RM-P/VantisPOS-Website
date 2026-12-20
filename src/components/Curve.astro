@@ -1,0 +1,9 @@
+---
+export interface Props { from: string; to: string; flip?: boolean }
+const { from, to, flip = false } = Astro.props
+---
+<div class={`${from} leading-[0]`} aria-hidden="true">
+  <svg viewBox="0 0 1440 80" preserveAspectRatio="none" class={`block w-full h-10 md:h-20 ${to} ${flip ? 'scale-y-[-1]' : ''}`} fill="currentColor">
+    <path d="M0 80V40C180 0 360 0 540 28s360 52 540 28c150-20 270-34 360-30v54z" />
+  </svg>
+</div>

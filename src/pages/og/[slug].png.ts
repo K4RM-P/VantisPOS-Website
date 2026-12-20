@@ -17,10 +17,10 @@ const pages: Record<string, { title: string; shot: string }> = {
   switching: { title: 'How switching works', shot: 'checkout-cart' },
   hardware: { title: 'Works with the hardware you already have', shot: 'checkout-cart' },
   security: { title: 'Your data stays in your store', shot: 'backups' },
-  about: { title: 'Built in Markham for the pharmacy down the street', shot: 'checkout-cart' },
+  about: { title: 'Built in Canada for the pharmacy down the street', shot: 'checkout-cart' },
   faq: { title: 'Questions owners ask', shot: 'checkout-cart' },
   contact: { title: 'Book a 20-minute demo', shot: 'checkout-cart' },
-  ...Object.fromEntries(features.map((f) => [f.slug, { title: f.title, shot: f.cardShot }])),
+  ...Object.fromEntries(features.map((f) => [f.slug, { title: f.headline, shot: f.cardShot }])),
 }
 
 export function getStaticPaths() {
@@ -42,7 +42,7 @@ export const GET: APIRoute = async ({ params }) => {
         h('div', { style: { position: 'relative', width: 48, height: 48, display: 'flex' } }, ...bars),
         h('div', { style: { fontFamily: 'Fraunces', fontSize: 40, color: '#161B19' } }, 'Vantis')),
       h('div', { style: { fontFamily: 'Fraunces', fontSize: p.title.length > 40 ? 52 : 64, lineHeight: 1.08, color: '#161B19', display: 'flex' } }, p.title),
-      h('div', { style: { fontSize: 26, color: '#434B45', display: 'flex' } }, 'Built in Markham, Ontario. Installed in person.')),
+      h('div', { style: { fontSize: 26, color: '#434B45', display: 'flex' } }, 'Built in Canada. Installed in person.')),
     h('div', { style: { position: 'absolute', left: 640, top: 96, width: 640, display: 'flex', borderRadius: 14, border: '2px solid #C3C9C6', overflow: 'hidden', background: '#fff' } },
       h('img', { src: shot, width: 640, style: { width: 640 } })),
     h('div', { style: { position: 'absolute', left: 0, bottom: 0, width: 1200, height: 12, background: '#085041', display: 'flex' } }, ''))
