@@ -36,16 +36,14 @@ p { text-wrap: pretty; }
 .js-reveal [data-draw] { transform: scaleX(0); transform-origin: left center; transition: transform 1.1s cubic-bezier(.22,1,.36,1) .15s; }
 .js-reveal [data-draw].is-visible { transform: scaleX(1); }
 
-/* Hero */
-.hero-bg { background:
-  radial-gradient(60% 50% at 18% 20%, rgba(29,158,117,.28), transparent 70%),
-  radial-gradient(50% 45% at 82% 30%, rgba(111,227,188,.30), transparent 70%),
-  radial-gradient(60% 50% at 60% 90%, rgba(8,80,65,.14), transparent 70%),
-  #F2FAF7; }
-.hero-canvas { position:absolute; inset:0; width:100%; height:100%; opacity:0; transition: opacity 1s ease; }
-.hero-canvas.on { opacity:1; }
-@keyframes drift { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(3%,-4%,0) scale(1.08); } }
-.blob { position:absolute; border-radius:9999px; filter: blur(60px); animation: drift 18s ease-in-out infinite; will-change: transform; }
+/* Hero: column lines in Vantis teal over a soft wash */
+.colhero { background:
+  radial-gradient(60% 55% at 50% 0%, rgba(111,227,188,.35), transparent 70%),
+  radial-gradient(50% 45% at 90% 40%, rgba(29,158,117,.12), transparent 70%),
+  #F5F8F7; }
+.colhero-lines { background-image: repeating-linear-gradient(90deg, rgba(8,80,65,.16) 0 1px, transparent 1px var(--cw)); background-position: center top; }
+.colhero-sweep { background: linear-gradient(90deg, transparent, rgba(29,158,117,.22), transparent); animation: sweep 14s ease-in-out infinite; will-change: transform; }
+@keyframes sweep { 0% { transform: translateX(-60%); } 100% { transform: translateX(260%); } }
 @keyframes rise { from { opacity:0; transform: translateY(.6em); } to { opacity:1; transform:none; } }
 .words > span { display:inline-block; opacity:0; animation: rise .7s cubic-bezier(.22,1,.36,1) forwards; animation-delay: calc(var(--w) * 70ms + 80ms); }
 @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -85,6 +83,7 @@ details.tech[open] .chev { transform: rotate(180deg); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
   .js-reveal [data-reveal], .js-reveal [data-reveal] > *, .js-reveal [data-draw] { opacity: 1 !important; transform: none !important; }
+  .colhero-sweep { display: none; }
   .blob, .chip, .words > span { animation: none !important; opacity: 1 !important; transform: none !important; }
   .marker.pulse::after { display: none; }
   .card:hover { transform: none; }

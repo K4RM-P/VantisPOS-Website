@@ -8,6 +8,7 @@ import Testimonials from '../components/Testimonials.astro'
 import VideoFacade from '../components/VideoFacade.astro'
 import SplitTender from '../components/ui/SplitTender'
 import Bento from '../components/Bento.astro'
+import ColumnLines from '../components/ColumnLines.astro'
 import Curve from '../components/Curve.astro'
 import { Check } from 'lucide-react'
 import { faqGroups } from '../data/faq'
@@ -25,10 +26,7 @@ const steps = [
 const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does switching take?', 'Do I need to buy new hardware?', 'Where is my data stored?', 'What does it cost?'].includes(i.q))
 ---
 <BaseLayout title="Vantis | Point of sale for independent pharmacies" description="Faster checkout, customer tabs you can explain, and a catalogue that keeps itself up to date. Installed in person for independent pharmacies in Ontario." ogImage="home" preload={hero.src}>
-  <section class="hero-bg relative overflow-hidden">
-    <div class="blob left-[-10%] top-[-20%] h-[28rem] w-[28rem] bg-teal/30" aria-hidden="true"></div>
-    <div class="blob right-[-8%] top-[10%] h-[24rem] w-[24rem] bg-[#6FE3BC]/40" style="animation-delay:-6s" aria-hidden="true"></div>
-    <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+  <ColumnLines>
     <div class="relative mx-auto max-w-6xl px-5 pt-10 pb-6 md:pt-16">
       <h1 class="words max-w-3xl text-4xl md:text-6xl font-semibold text-ink leading-[1.05]" aria-label="Point of sale for independent pharmacies">
         {words.map((w, i) => <><span style={`--w:${i}`} aria-hidden="true">{w}</span>{' '}</>)}
@@ -58,8 +56,8 @@ const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does swit
         <li class="flex items-center gap-2 py-1"><Check size={18} className="text-teal-dark" aria-hidden="true" />{t}</li>
       ))}
     </ul>
-  </section>
-  <Curve from="bg-teal-wash" to="text-white" />
+  </ColumnLines>
+  <Curve from="bg-[#F5F8F7]" to="text-white" />
 
   <section class="bg-white" aria-label="In numbers">
     <dl class="mx-auto grid max-w-6xl gap-6 px-5 pb-6 text-center md:grid-cols-3">
@@ -147,12 +145,4 @@ const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does swit
   </section>
 
   <Cta />
-  <script>
-    document.addEventListener('astro:page-load', () => {
-      if (!document.getElementById('hero-canvas')) return
-      const go = () => import('../scripts/hero-shader.js').then((m) => m.default())
-      const later = () => setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(go) : go()), 3500)
-      document.readyState === 'complete' ? later() : window.addEventListener('load', later, { once: true })
-    })
-  </script>
 </BaseLayout>
