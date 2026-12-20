@@ -10,7 +10,6 @@ import SplitTender from '../components/ui/SplitTender'
 import Bento from '../components/Bento.astro'
 import ColumnLines from '../components/ColumnLines.astro'
 import Curve from '../components/Curve.astro'
-import { Check } from 'lucide-react'
 import { faqGroups } from '../data/faq'
 import { plans, savings } from '../data/pricing'
 import { screen } from '../lib/screens'
@@ -19,22 +18,30 @@ import { YOUTUBE_VIDEO_ID } from '../config/site'
 const words = 'Point of sale for independent pharmacies'.split(' ')
 const hero = await getImage({ src: screen('checkout-cart'), format: 'avif', width: 1200 })
 const steps = [
-  { n: '1', h: 'Before go-live', p: 'We load your catalogue and check your hardware, so nothing is a surprise on the day.' },
-  { n: '2', h: 'Go-live day', p: 'We set everything up in your store and train your staff for two hours at the register.' },
-  { n: '3', h: 'The first weeks', p: 'We stay close while your team settles in. You call, and we pick up.' },
+  { n: '1', h: 'Step 1', t: 'Before go-live', p: 'We load your catalogue and check your hardware, so nothing is a surprise on the day.' },
+  { n: '2', h: 'Step 2', t: 'Go-live day', p: 'We set everything up in your store and train your staff for two hours at the register.' },
+  { n: '3', h: 'Step 3', t: 'The first weeks', p: 'We stay close while your team settles in. You call, and we pick up.' },
 ]
 const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does switching take?', 'Do I need to buy new hardware?', 'Where is my data stored?', 'What does it cost?'].includes(i.q))
 ---
 <BaseLayout title="Vantis | Point of sale for independent pharmacies" description="Faster checkout, customer tabs you can explain, and a catalogue that keeps itself up to date. Installed in person for independent pharmacies in Ontario." ogImage="home" preload={hero.src}>
   <ColumnLines>
     <div class="relative mx-auto max-w-6xl px-5 pt-10 pb-6 md:pt-16">
-      <h1 class="words max-w-3xl text-4xl md:text-6xl font-semibold text-ink leading-[1.05]" aria-label="Point of sale for independent pharmacies">
-        {words.map((w, i) => <><span style={`--w:${i}`} aria-hidden="true">{w}</span>{' '}</>)}
+      <div class="flex justify-center">
+        <p class="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-slate-200 bg-white/80 px-4 py-1.5 text-sm text-slate-700 shadow-sm backdrop-blur">
+          <span class="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-teal-dark"><span class="h-2 w-2 rounded-full bg-teal" aria-hidden="true"></span>Built in Canada</span>
+          <span class="hidden h-4 w-px bg-slate-300 sm:block" aria-hidden="true"></span>
+          <span>Setup and training included</span>
+          <a href="/features" class="font-semibold text-ink underline decoration-teal underline-offset-4">See the features &rarr;</a>
+        </p>
+      </div>
+      <h1 class="words mx-auto mt-6 max-w-5xl text-center text-4xl sm:text-5xl md:text-6xl font-semibold text-ink leading-[1.02] tracking-tight" aria-label="Point of sale for independent pharmacies">
+        {words.map((w, i) => <><span style={`--w:${i}`} aria-hidden="true" class:list={[w === 'pharmacies' && 'rounded-lg bg-teal-light px-2']}>{w}</span>{i < words.length - 1 ? ' ' : ''}</>)}<span class="orb" aria-hidden="true"></span>
       </h1>
-      <p class="mt-5 max-w-2xl text-lg md:text-xl text-slate-700">Faster checkout, customer tabs you can explain, and a catalogue that keeps itself up to date. Installed in person, on the hardware you already have.</p>
-      <div class="mt-7 flex flex-col gap-3 sm:flex-row">
-        <a href="/contact" class="btn btn-primary">Book a demo</a>
-        <a href="#how" class="btn btn-secondary">See how it works</a>
+      <p class="mx-auto mt-6 max-w-2xl text-center text-lg md:text-xl text-slate-700">Faster checkout, customer tabs you can explain, and a catalogue that keeps itself up to date. Installed in person, on the hardware you already have.</p>
+      <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="/contact" class="btn btn-pill btn-primary">Book a demo<span aria-hidden="true">&rarr;</span></a>
+        <a href="#how" class="btn btn-pill btn-secondary">See how it works</a>
       </div>
       <div class="relative mt-12 md:mt-14">
         {YOUTUBE_VIDEO_ID
@@ -51,11 +58,18 @@ const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does swit
             </>}
       </div>
     </div>
-    <ul class="relative mx-auto grid max-w-6xl gap-x-8 px-5 pb-8 pt-4 md:grid-cols-3 font-medium text-ink" aria-label="Why Vantis">
-      {['Built in Canada', 'Installed in person', 'Runs on the hardware you already have'].map((t) => (
-        <li class="flex items-center gap-2 py-1"><Check size={18} className="text-teal-dark" aria-hidden="true" />{t}</li>
-      ))}
-    </ul>
+    <div class="relative mx-auto max-w-6xl px-5 pb-10 pt-6">
+      <div class="strip relative border-y border-slate-300/80 bg-white/50">
+        <span class="plus left-0 top-0" aria-hidden="true">+</span><span class="plus right-0 top-0" aria-hidden="true">+</span>
+        <span class="plus left-0 bottom-0" aria-hidden="true">+</span><span class="plus right-0 bottom-0" aria-hidden="true">+</span>
+        <ul class="grid md:grid-cols-[auto_repeat(4,1fr)] md:divide-x md:divide-slate-300/80" aria-label="Why Vantis">
+          <li class="flex items-center px-6 py-4 font-mono text-xs uppercase tracking-widest text-slate-600">What's included</li>
+          {['Built in Canada', 'Installed in person', 'Setup and training included', 'Runs on the hardware you already have'].map((t) => (
+            <li class="px-6 py-4 font-display text-lg font-semibold leading-snug text-slate-700">{t}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
   </ColumnLines>
   <Curve from="bg-[#F5F8F7]" to="text-white" />
 
@@ -76,7 +90,7 @@ const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does swit
 
   <section id="features" class="mx-auto max-w-6xl px-5 py-16 md:py-24">
     <p class="eyebrow">What you get</p>
-    <h2 class="mt-2 max-w-2xl text-3xl md:text-4xl font-semibold text-ink" data-reveal>Built around what slows you down at the counter</h2>
+    <h2 class="mt-2 max-w-2xl text-3xl md:text-4xl font-semibold text-ink" data-reveal>Built around what slows you down <span class="text-slate-500">at the counter.</span></h2>
     <div class="mt-10"><Bento /></div>
     <a href="/features" class="btn btn-secondary mt-8">See every feature</a>
   </section>
@@ -95,18 +109,26 @@ const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does swit
       <SplitTender client:visible />
     </div>
   </section>
-  <Curve from="bg-ink" to="text-white" flip />
+  <Curve from="bg-ink" to="text-white" />
 
   <section id="how" class="mx-auto max-w-6xl px-5 py-12 md:py-20">
-    <h2 class="max-w-2xl text-3xl md:text-4xl font-semibold text-ink" data-reveal>How switching works</h2>
+    <p class="eyebrow">The switch</p>
+    <h2 class="mt-2 max-w-3xl text-3xl md:text-5xl font-semibold text-ink tracking-tight" data-reveal>Three steps. <span class="text-slate-500">We do them with you.</span></h2>
     <p class="mt-3 max-w-2xl text-lg text-slate-700">We set it up with you, in the store, before your first sale.</p>
-    <div class="relative mt-10">
-      <div class="absolute left-[16%] right-[16%] top-[2.9rem] hidden h-0.5 rounded bg-teal md:block" data-draw aria-hidden="true"></div>
-      <ol class="relative grid gap-6 md:grid-cols-3" data-reveal="stagger">
+    <div class="mt-12">
+      <div class="relative hidden md:block" aria-hidden="true">
+        <div class="h-px w-full bg-slate-300"></div>
+        <div class="absolute inset-x-0 top-0 h-px bg-teal" data-draw></div>
+        <div class="absolute inset-x-0 -top-[5px] grid grid-cols-3">
+          {steps.map(() => <span class="mx-auto block h-[11px] w-[11px] rounded-full bg-teal"></span>)}
+        </div>
+      </div>
+      <ol class="mt-6 grid gap-6 md:grid-cols-3" data-reveal="stagger">
         {steps.map((s) => (
-          <li class="card p-6">
-            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-teal-dark font-bold text-white num" aria-hidden="true">{s.n}</span>
-            <h3 class="mt-4 text-xl font-semibold text-ink">{s.h}</h3>
+          <li class="card step-card p-6 pb-7">
+            <p class="font-mono text-xs uppercase tracking-widest text-slate-600">{s.h}</p>
+            <p class="mt-3 font-display text-6xl font-semibold leading-none text-ink num">0{s.n}</p>
+            <h3 class="mt-5 text-xl font-semibold text-ink">{s.t}</h3>
             <p class="mt-2">{s.p}</p>
           </li>
         ))}
