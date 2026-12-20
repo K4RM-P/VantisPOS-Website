@@ -16,7 +16,7 @@ import { screen } from '../lib/screens'
 import { YOUTUBE_VIDEO_ID } from '../config/site'
 
 const words = 'Point of sale for independent pharmacies'.split(' ')
-const hero = await getImage({ src: screen('checkout-cart'), format: 'avif', width: 1200 })
+const hero = await getImage({ src: screen('checkout-split'), format: 'avif', width: 1200 })
 const steps = [
   { n: '1', h: 'Step 1', t: 'Before go-live', p: 'We load your catalogue and check your hardware, so nothing is a surprise on the day.' },
   { n: '2', h: 'Step 2', t: 'Go-live day', p: 'We set everything up in your store and train your staff for two hours at the register.' },
@@ -25,53 +25,44 @@ const steps = [
 const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does switching take?', 'Do I need to buy new hardware?', 'Where is my data stored?', 'What does it cost?'].includes(i.q))
 ---
 <BaseLayout title="Vantis | Point of sale for independent pharmacies" description="Faster checkout, customer tabs you can explain, and a catalogue that keeps itself up to date. Installed in person for independent pharmacies in Ontario." ogImage="home" preload={hero.src}>
-  <ColumnLines>
-    <div class="relative mx-auto max-w-6xl px-5 pt-10 pb-6 md:pt-16">
-      <div class="flex justify-center">
-        <p class="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-slate-200 bg-white/80 px-4 py-1.5 text-sm text-slate-700 shadow-sm backdrop-blur">
-          <span class="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-teal-dark"><span class="h-2 w-2 rounded-full bg-teal" aria-hidden="true"></span>Built in Canada</span>
-          <span class="hidden h-4 w-px bg-slate-300 sm:block" aria-hidden="true"></span>
-          <span>Setup and training included</span>
-          <a href="/features" class="font-semibold text-ink underline decoration-teal underline-offset-4">See the features &rarr;</a>
-        </p>
+  <ColumnLines dark>
+    <div class="relative mx-auto max-w-6xl px-5 pt-12 md:pt-20">
+      <div class="grid items-end gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
+        <h1 class="words text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.02] tracking-tight text-white" aria-label="Point of sale for independent pharmacies">
+          {words.map((w, i) => <><span style={`--w:${i}`} aria-hidden="true" class:list={[w === 'pharmacies' && 'text-[#6FE3BC]']}>{w}</span>{i < words.length - 1 ? ' ' : ''}</>)}
+        </h1>
+        <div class="lg:pb-2">
+          <p class="text-lg md:text-xl leading-relaxed text-white/85">Faster checkout, customer tabs you can explain, and a catalogue that keeps itself up to date. Installed in person, on the hardware you already have.</p>
+          <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+            <a href="/contact" class="btn btn-pill bg-[#6FE3BC] text-ink hover:bg-[#B9F3DF]">Book a demo<span aria-hidden="true">&rarr;</span></a>
+            <a href="#how" class="btn btn-pill border border-white/35 text-white hover:bg-white/10">See how it works</a>
+          </div>
+        </div>
       </div>
-      <h1 class="words mx-auto mt-6 max-w-5xl text-center text-4xl sm:text-5xl md:text-6xl font-semibold text-ink leading-[1.02] tracking-tight" aria-label="Point of sale for independent pharmacies">
-        {words.map((w, i) => <><span style={`--w:${i}`} aria-hidden="true" class:list={[w === 'pharmacies' && 'rounded-lg bg-teal-light px-2']}>{w}</span>{i < words.length - 1 ? ' ' : ''}</>)}<span class="orb" aria-hidden="true"></span>
-      </h1>
-      <p class="mx-auto mt-6 max-w-2xl text-center text-lg md:text-xl text-slate-700">Faster checkout, customer tabs you can explain, and a catalogue that keeps itself up to date. Installed in person, on the hardware you already have.</p>
-      <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <a href="/contact" class="btn btn-pill btn-primary">Book a demo<span aria-hidden="true">&rarr;</span></a>
-        <a href="#how" class="btn btn-pill btn-secondary">See how it works</a>
-      </div>
-      <div class="relative mt-12 md:mt-14">
+      <div class="relative mt-12 md:mt-16">
         {YOUTUBE_VIDEO_ID
           ? <VideoFacade id={YOUTUBE_VIDEO_ID} title="Vantis in a working pharmacy" />
           : <>
-              <div data-tilt style="transform: perspective(1400px) rotateX(12deg) scale(.96); transform-origin: 50% 100%;">
-                <Screen file="checkout-cart" eager sizes="(min-width: 1152px) 1100px, 92vw" alt="Vantis checkout screen with four front-store items in the cart and the running total" />
+              <div data-tilt class="hero-shot" style="transform: perspective(1400px) rotateX(12deg) scale(.96); transform-origin: 50% 100%;">
+                <Screen file="checkout-split" eager sizes="(min-width: 1152px) 1100px, 92vw" alt="Vantis payment window with 25.00 on a credit card, a 2% credit surcharge of 50 cents shown, and a Charge $25.50 button" />
               </div>
-              <ul class="pointer-events-none hidden md:block" aria-label="Highlights">
-                <li class="chip glass absolute -top-5 left-[4%] rounded-full px-4 py-2 text-sm font-semibold text-ink" style="--d:0s">Split across 3 tenders</li>
-                <li class="chip glass absolute top-[36%] -right-3 rounded-full px-4 py-2 text-sm font-semibold text-ink" style="--d:-2s">2% only on credit</li>
-                <li class="chip glass absolute bottom-6 left-[-1%] rounded-full px-4 py-2 text-sm font-semibold text-ink" style="--d:-4s">Tab balance <span class="num" data-count>$42.00</span></li>
+              <ul class="pointer-events-none hidden md:block" aria-label="What the screen shows">
+                <li class="callout callout-l" style="top:61%"><span>2% credit fee, only on this card</span><i></i></li>
+                <li class="callout callout-r" style="top:72%"><i></i><span>The exact amount the card is charged</span></li>
               </ul>
             </>}
       </div>
     </div>
-    <div class="relative mx-auto max-w-6xl px-5 pb-10 pt-6">
-      <div class="strip relative border-y border-slate-300/80 bg-white/50">
-        <span class="plus left-0 top-0" aria-hidden="true">+</span><span class="plus right-0 top-0" aria-hidden="true">+</span>
-        <span class="plus left-0 bottom-0" aria-hidden="true">+</span><span class="plus right-0 bottom-0" aria-hidden="true">+</span>
-        <ul class="grid md:grid-cols-[auto_repeat(4,1fr)] md:divide-x md:divide-slate-300/80" aria-label="Why Vantis">
-          <li class="flex items-center px-6 py-4 font-mono text-xs uppercase tracking-widest text-slate-600">What's included</li>
-          {['Built in Canada', 'Installed in person', 'Setup and training included', 'Runs on the hardware you already have'].map((t) => (
-            <li class="px-6 py-4 font-display text-lg font-semibold leading-snug text-slate-700">{t}</li>
-          ))}
-        </ul>
-      </div>
+    <div class="relative mx-auto max-w-6xl px-5">
+      <ul class="grid border-t border-white/12 sm:grid-cols-2 lg:grid-cols-[auto_repeat(4,1fr)] lg:divide-x lg:divide-white/12" aria-label="Why Vantis">
+        <li class="flex items-center py-5 pr-8 font-mono text-xs uppercase tracking-[.16em] text-white/70">What's included</li>
+        {['Built in Canada', 'Installed in person', 'Setup and training included', 'Runs on the hardware you already have'].map((t) => (
+          <li class="flex items-center py-5 font-medium text-white lg:px-6">{t}</li>
+        ))}
+      </ul>
     </div>
   </ColumnLines>
-  <Curve from="bg-[#F5F8F7]" to="text-white" />
+  <Curve from="bg-[#06110E]" to="text-white" />
 
   <section class="bg-white" aria-label="In numbers">
     <dl class="mx-auto grid max-w-6xl gap-6 px-5 pb-6 text-center md:grid-cols-3">
@@ -80,7 +71,7 @@ const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does swit
         { n: '2%', l: 'credit fee, only on the card being charged' },
         { n: '$42.00', l: 'tab balance, explained line by line' },
       ].map((x) => (
-        <div class="card px-6 py-7" data-reveal="scale">
+        <div class="card flex flex-col-reverse justify-end px-6 py-7" data-reveal="scale">
           <dt class="mt-1 text-slate-700">{x.l}</dt>
           <dd class="font-display text-5xl font-semibold text-teal-dark num" data-count>{x.n}</dd>
         </div>
@@ -97,14 +88,19 @@ const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does swit
 
   <Curve from="bg-white" to="text-ink" />
   <section class="on-dark relative overflow-hidden bg-ink text-white">
-    <div class="blob left-[-10%] top-[10%] h-[26rem] w-[26rem] bg-teal/40" aria-hidden="true"></div>
-    <div class="blob bottom-[-10%] right-[-5%] h-[22rem] w-[22rem] bg-[#6FE3BC]/25" style="animation-delay:-8s" aria-hidden="true"></div>
-    <div class="relative mx-auto grid max-w-6xl items-start gap-10 px-5 py-12 md:grid-cols-[1fr_1.1fr] md:py-20">
+    <div class="blob left-[-10%] top-[10%] h-[34rem] w-[34rem]" style="--c:29,158,117" aria-hidden="true"></div>
+    <div class="blob bottom-[4%] right-[-4%] h-[22rem] w-[22rem]" style="--c:111,227,188;animation-delay:-8s" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 md:grid-cols-[1fr_1.1fr] md:py-20">
       <div data-reveal>
         <p class="text-[0.8125rem] font-bold uppercase tracking-[.08em] text-[#6FE3BC]">Try it</p>
         <h2 class="mt-2 text-3xl md:text-4xl font-semibold text-white">Split a sale any way you like</h2>
         <p class="mt-4 text-lg text-white/85">Change the amounts, add a second card, and watch the 2% credit fee follow each card.</p>
-        <a href="/features/checkout" class="tap mt-3 font-semibold text-[#6FE3BC] underline underline-offset-4">More about checkout</a>
+        <ul class="mt-6 space-y-3 text-white">
+          {['Cash, debit, credit, e-transfer and store credit on one sale', 'The 2% credit fee only applies to the card being charged', 'The customer sees the real total on their screen'].map((t) => (
+            <li class="flex gap-3"><span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#6FE3BC]" aria-hidden="true"></span><span>{t}</span></li>
+          ))}
+        </ul>
+        <a href="/features/checkout" class="tap mt-5 font-semibold text-[#6FE3BC] underline underline-offset-4">More about checkout</a>
       </div>
       <SplitTender client:visible />
     </div>
