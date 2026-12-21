@@ -1,0 +1,20 @@
+---
+// A drawn recreation of the Windows SmartScreen dialog. Not a screenshot, and no Microsoft branding.
+---
+<div class="grid gap-4 md:grid-cols-2" role="group" aria-label="The two clicks past the Windows warning">
+  {[
+    { n: 1, cap: 'Click More info.', body: <p class="mt-3 text-sm text-white/90">Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.</p>, btns: [{ t: 'More info', hot: true }] },
+    { n: 2, cap: 'Then click Run anyway.', body: <><p class="mt-3 text-sm text-white/90">App: Vantis-Setup.exe</p><p class="text-sm text-white/90">Publisher: Unknown publisher</p></>, btns: [{ t: 'Run anyway', hot: true }, { t: "Don't run", hot: false }] },
+  ].map((s) => (
+    <figure>
+      <div class="rounded-md bg-[#0b5ca8] p-5 text-white shadow-lg" aria-hidden="true">
+        <p class="text-xl font-semibold" style="font-family:'Segoe UI',system-ui,sans-serif">Windows protected your PC</p>
+        {s.body}
+        <div class="mt-5 flex justify-end gap-2">
+          {s.btns.map((b) => <span class:list={['rounded-sm px-4 py-1.5 text-sm font-semibold', b.hot ? 'bg-white text-slate-900 outline outline-[3px] outline-offset-2 outline-[#ffd34d]' : 'bg-white/20 text-white']}>{b.t}</span>)}
+        </div>
+      </div>
+      <figcaption class="mt-2 flex items-center gap-2 font-semibold text-ink"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-teal-dark text-sm text-white">{s.n}</span>{s.cap}</figcaption>
+    </figure>
+  ))}
+</div>

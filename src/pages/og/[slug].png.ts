@@ -5,13 +5,14 @@ import sharp from 'sharp'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { features } from '../../data/features'
+import { helpPages } from '../../data/help'
 
 const font = (pkg: string, f: string) => readFileSync(join(process.cwd(), `node_modules/@fontsource/${pkg}/files/${f}.woff`))
 const fraunces = font('fraunces', 'fraunces-latin-600-normal')
 const sans = font('public-sans', 'public-sans-latin-500-normal')
 
 const pages: Record<string, { title: string; shot: string }> = {
-  home: { title: 'Point of sale for independent pharmacies', shot: 'checkout-cart' },
+  home: { title: 'Pharmacy checkout, made effortless', shot: 'checkout-cart' },
   features: { title: 'Everything the front store needs', shot: 'checkout-split' },
   pricing: { title: 'Simple pricing', shot: 'checkout-cart' },
   switching: { title: 'How switching works', shot: 'checkout-cart' },
@@ -19,7 +20,10 @@ const pages: Record<string, { title: string; shot: string }> = {
   security: { title: 'Your data stays in your store', shot: 'backups' },
   about: { title: 'Built in Canada for the pharmacy down the street', shot: 'checkout-cart' },
   faq: { title: 'Questions owners ask', shot: 'checkout-cart' },
-  contact: { title: 'Book a 20-minute demo', shot: 'checkout-cart' },
+  contact: { title: 'Book a 20-minute call', shot: 'checkout-cart' },
+  'get-started': { title: 'Get started in four steps', shot: 'checkout-cart' },
+  help: { title: 'Vantis help centre', shot: 'checkout-cart' },
+  ...Object.fromEntries(helpPages.map((h) => [`help-${h.slug}`, { title: h.title, shot: h.shot ?? 'checkout-cart' }])),
   ...Object.fromEntries(features.map((f) => [f.slug, { title: f.headline, shot: f.cardShot }])),
 }
 
@@ -42,7 +46,7 @@ export const GET: APIRoute = async ({ params }) => {
         h('div', { style: { position: 'relative', width: 48, height: 48, display: 'flex' } }, ...bars),
         h('div', { style: { fontFamily: 'Fraunces', fontSize: 40, color: '#161B19' } }, 'Vantis')),
       h('div', { style: { fontFamily: 'Fraunces', fontSize: p.title.length > 40 ? 52 : 64, lineHeight: 1.08, color: '#161B19', display: 'flex' } }, p.title),
-      h('div', { style: { fontSize: 26, color: '#434B45', display: 'flex' } }, 'Built in Canada. Installed in person.')),
+      h('div', { style: { fontSize: 26, color: '#434B45', display: 'flex' } }, 'Built in Canada. Set up in about 20 minutes.')),
     h('div', { style: { position: 'absolute', left: 640, top: 96, width: 640, display: 'flex', borderRadius: 14, border: '2px solid #C3C9C6', overflow: 'hidden', background: '#fff' } },
       h('img', { src: shot, width: 640, style: { width: 640 } })),
     h('div', { style: { position: 'absolute', left: 0, bottom: 0, width: 1200, height: 12, background: '#085041', display: 'flex' } }, ''))
