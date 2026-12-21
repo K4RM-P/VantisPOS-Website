@@ -10,7 +10,7 @@ const { items } = Astro.props
         {i.q}
         <svg class="h-5 w-5 shrink-0 transition-transform group-open:rotate-45" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="#085041" stroke-width="2" stroke-linecap="round" /></svg>
       </summary>
-      <p class="pb-4 pr-8 max-w-2xl text-slate-600">{i.a}</p>
+      <p class="pb-4 pr-8 max-w-2xl text-slate-600">{i.a}{i.help && <> <a class="link whitespace-nowrap" href={i.help.href}>{i.help.label}</a></>}</p>
     </details>
   ))}
 </div>

@@ -5,8 +5,8 @@ const path = Astro.url.pathname
 const nav = [
   { href: '/features', label: 'Features' },
   { href: '/pricing', label: 'Pricing' },
-  { href: '/switching', label: 'Switching' },
-  { href: '/security', label: 'Security' },
+  { href: '/get-started', label: 'Get started' },
+  { href: '/help', label: 'Help' },
   { href: '/about', label: 'About' },
 ]
 const active = (h: string) => path === h || path.startsWith(h + '/')
@@ -21,7 +21,7 @@ const active = (h: string) => path === h || path.startsWith(h + '/')
     </nav>
     <div class="hidden lg:flex items-center gap-3">
       {PORTAL_URL && <a href={PORTAL_URL} class="tap px-3 text-[0.9375rem] font-medium text-slate-700 hover:text-ink">Client login</a>}
-      <a href="/contact" class="btn btn-primary !min-h-[44px] !px-5 text-[0.9375rem]">Book a demo</a>
+      <a href="/contact" class="btn btn-primary !min-h-[44px] !px-5 text-[0.9375rem]">Book a call</a>
     </div>
     <button id="menu-btn" type="button" class="lg:hidden inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-3 rounded border border-slate-300 text-sm font-semibold" aria-expanded="false" aria-controls="mobile-menu">
       Menu
@@ -31,6 +31,7 @@ const active = (h: string) => path === h || path.startsWith(h + '/')
   <nav id="mobile-menu" hidden class="lg:hidden absolute left-0 right-0 top-16 bg-white border-b border-slate-200 px-5 pb-4 pt-2 shadow-lg" aria-label="Mobile">
     <ul class="flex flex-col">
       {nav.map((n) => <li><a href={n.href} data-href={n.href} class="nav-link tap w-full border-b border-slate-100 text-base font-medium" aria-current={active(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
+      <li><a href="/security" class="tap w-full border-b border-slate-100 text-base font-medium">Security</a></li>
       <li><a href="/faq" class="tap w-full border-b border-slate-100 text-base font-medium">FAQ</a></li>
       {PORTAL_URL && <li><a href={PORTAL_URL} class="tap w-full border-b border-slate-100 text-base font-medium">Client login</a></li>}
     </ul>

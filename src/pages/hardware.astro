@@ -1,24 +1,27 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import PageHeader from '../components/PageHeader.astro'
+import Soon from '../components/Soon.astro'
 import Cta from '../components/Cta.astro'
 const items = [
-  { h: 'Barcode scanners', p: 'Scan a product and it is on the sale. Most standard USB scanners work, and we test yours before go-live.' },
-  { h: 'Receipt printers', p: 'Vantis prints to ESC/POS receipt printers, the type most pharmacies already have at the till.' },
-  { h: 'Moneris payment terminals', p: 'Card payments go through your Moneris terminal. The amount to charge, surcharge included, is worked out for you.' },
-  { h: 'Windows PCs', p: 'Vantis runs on a Windows computer. Your existing till PC is often enough.' },
-  { h: 'Customer-facing second screen', p: 'A second display shows the customer their items and the exact total, updating as each tender is added.' },
+  { h: 'Barcode scanners', p: 'Scan a product and it is on the sale. Most standard USB scanners work. They type the code like a keyboard.' },
+  { h: 'Receipt printers', p: 'Vantis prints to ESC/POS receipt printers, over your network or through the Windows print queue (including USB).' },
+  { h: 'Your card terminal', p: 'Keep the terminal you have. Vantis works out the exact amount to charge, surcharge included, and you confirm the result.', soon: 'Terminals that connect straight to Vantis' },
+  { h: 'Cash drawer', p: 'A drawer that plugs into your receipt printer works with it. Opening it from Vantis itself is not built yet.', soon: 'Opening the drawer from Vantis' },
+  { h: 'Windows PCs', p: 'Vantis runs on Windows 10 or 11 (64-bit). Your existing till PC is often enough.' },
+  { h: 'Customer-facing second screen', p: 'A second display shows the customer their items and the exact total, updating as each payment is added.' },
 ]
 ---
-<BaseLayout title="Hardware" description="Vantis works with the hardware you already have: barcode scanners, ESC/POS receipt printers, Moneris terminals, Windows PCs and a customer-facing second screen." ogImage="hardware">
-  <PageHeader eyebrow="Hardware" title="Works with the hardware you already have" lead="Before go-live, we check what is at your till. Most of the time, nothing needs replacing." />
+<BaseLayout title="Hardware" description="Vantis works with the hardware you already have: barcode scanners, ESC/POS receipt printers, your own card terminal, Windows PCs and a customer-facing second screen." ogImage="hardware">
+  <PageHeader eyebrow="Hardware" title="Works with the hardware you already have" lead="Check what is at your till, then test it in the setup. Most of the time, nothing needs replacing." />
   <section class="mx-auto max-w-4xl px-5 py-14 md:py-20">
     <ul class="divide-y divide-slate-200 border-y border-slate-200">
       {items.map((i) => (
-        <li class="grid gap-2 py-6 md:grid-cols-[1fr_2fr] md:gap-8"><h2 class="text-xl font-semibold text-ink">{i.h}</h2><p>{i.p}</p></li>
+        <li class="grid gap-2 py-6 md:grid-cols-[1fr_2fr] md:gap-8"><h2 class="text-xl font-semibold text-ink">{i.h}</h2><div><p>{i.p}</p>{i.soon && <p class="mt-2 flex flex-wrap items-center gap-2 text-sm"><Soon />{i.soon}</p>}</div></li>
       ))}
     </ul>
     <p class="mt-8 rounded-xl bg-teal-wash p-5">Using something else? Send us the make and model. We will tell you straight whether it works, and what to do if it does not.</p>
   </section>
+  <p class="mx-auto max-w-4xl px-5 pb-14"><a class="link" href="/help/hardware-setup">How to set up your hardware</a></p>
   <Cta />
 </BaseLayout>

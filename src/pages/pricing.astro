@@ -7,15 +7,16 @@ import PricingTable from '../components/ui/PricingTable'
 import { faqGroups } from '../data/faq'
 const pricingFaq = [
   ...faqGroups.find((g) => g.group === 'Pricing and support')!.items.filter((i) => i.q !== 'Who do I call when something goes wrong?'),
-  { q: 'Is there a setup fee?', a: 'No. Setup, catalogue import and the 2-hour staff training are included in the plan price.' },
+  { q: 'Is there a setup fee?', a: 'No. You set Vantis up yourself in about 20 minutes. Prefer a hand? We\'ll walk you through it on a call.' },
   { q: 'What is the difference between the plans?', a: 'The Subscription covers one terminal. Unlimited Terminals covers every register in your store. The features are the same.' },
 ]
 ---
-<BaseLayout title="Pricing" description="Simple pricing for independent pharmacies. Plans from $30 a month on annual billing, with setup and staff training included. Prices in CAD." ogImage="pricing">
-  <PageHeader eyebrow="Pricing" title="Simple pricing" lead="One price per pharmacy. Setup and training are included. Pay monthly, or pay annually and keep more." />
+<BaseLayout title="Pricing" description="Simple pricing for independent pharmacies. Plans from $30 a month on annual billing, with guided setup and remote help. Prices in CAD." ogImage="pricing">
+  <PageHeader eyebrow="Pricing" title="Simple pricing" lead="One price per pharmacy. Set it up yourself, with help on a call if you want it. Pay monthly, or pay annually and keep more." />
   <section class="mx-auto max-w-6xl px-5 py-14 md:py-20">
     <PricingTable client:load />
-    <p class="mt-8 text-center text-lg font-medium text-ink">Prices are flexible for independents. If these numbers don't fit your store, talk to us.</p>
+    <p class="mt-8 text-center"><a href="/get-started" class="link font-semibold">See how getting started works</a></p>
+    <p class="mt-4 text-center text-lg font-medium text-ink">Prices are flexible for independents. If these numbers don't fit your store, talk to us.</p>
   </section>
   <section class="mx-auto max-w-4xl px-5 pb-16 md:pb-24">
     <h2 class="text-3xl font-semibold text-ink">Pricing questions</h2>

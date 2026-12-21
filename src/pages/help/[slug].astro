@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Screen from '../../components/Screen.astro'
+import Soon from '../../components/Soon.astro'
+import WindowsWarning from '../../components/WindowsWarning.astro'
+import { helpPages, helpBySlug } from '../../data/help'
+import { ArrowRight } from 'lucide-react'
+
+export function getStaticPaths() {
+  return helpPages.map((h) => ({ params: { slug: h.slug }, props: { h } }))
+}
+const { h } = Astro.props
+const next = helpBySlug[h.next]
+const ld = {
+  '@context': 'https://schema.org', '@type': 'HowTo', name: h.title, description: h.summary,
+  step: h.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.h, text: s.p })),
+}
+---
+<BaseLayout title={h.title} description={h.summary} ogImage={`help-${h.slug}`} jsonLd={[ld]}>
+  <section class="bg-teal-wash border-b border-slate-200">
+    <div class="mx-auto max-w-3xl px-5 py-10 md:py-14">
+      <p class="eyebrow"><a class="hover:underline" href="/help">Help</a> / {h.group}</p>
+      <h1 class="mt-2 text-4xl md:text-5xl font-semibold text-ink leading-[1.1]">{h.title}</h1>
+      <p class="mt-4 text-lg md:text-xl text-slate-700">{h.summary}</p>
+      {h.soon && <p class="mt-4 flex flex-wrap items-center gap-3 text-sm"><Soon /><span>{h.soon}</span></p>}
+    </div>
+  </section>
+  <article class="mx-auto max-w-3xl px-5 py-12 md:py-16">
+    <ol class="space-y-8">
+      {h.steps.map((s, i) => (
+        <li class="grid grid-cols-[2.25rem_1fr] gap-4">
+          <span class="num flex h-9 w-9 items-center justify-center rounded-full bg-teal-dark font-bold text-white" aria-hidden="true">{i + 1}</span>
+          <div>
+            <h2 class="text-xl font-semibold text-ink"><span class="sr-only">Step {i + 1}: </span>{s.h}</h2>
+            <p class="mt-1 text-lg">{s.p}</p>
+            {s.warning && <div class="mt-5"><WindowsWarning /></div>}
+            {s.shot && <div class="mt-5"><Screen file={s.shot.file} alt={s.shot.alt} sizes="(min-width: 768px) 640px, 90vw" /></div>}
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <h2 class="mt-14 text-2xl font-semibold text-ink">What if...</h2>
+    <div class="mt-4 divide-y divide-slate-200 border-y border-slate-200">
+      {h.whatIf.map((w) => (
+        <details class="group py-1">
+          <summary class="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden">
+            {w.q}
+            <svg class="h-5 w-5 shrink-0 transition-transform group-open:rotate-45" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="#085041" stroke-width="2" stroke-linecap="round" /></svg>
+          </summary>
+          <p class="pb-4 pr-8 text-slate-700">{w.a}</p>
+        </details>
+      ))}
+    </div>
+
+    <a href={`/help/${next.slug}`} class="card group mt-12 flex items-center justify-between gap-4 p-5">
+      <span><span class="eyebrow block">Next</span><span class="mt-1 block text-xl font-semibold text-ink">{next.title}</span></span>
+      <ArrowRight size={22} aria-hidden="true" className="shrink-0 text-teal-dark transition-transform group-hover:translate-x-1" />
+    </a>
+    <p class="mt-6 text-slate-700">Still stuck? <a class="link" href="/help/get-help">Get help</a>, or <a class="link" href="/contact">book a call</a>.</p>
+  </article>
+</BaseLayout>

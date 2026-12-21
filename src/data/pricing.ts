@@ -32,8 +32,8 @@ export const savings = (p: Plan) => {
 }
 
 export const inclusions = [
-  'Free 2-hour staff training',
+  'Set it up yourself in about 20 minutes',
+  'Guided setup and remote help',
   'Free live demo',
-  'Setup included, no surprise fees',
   'Runs on the hardware you already have',
 ]

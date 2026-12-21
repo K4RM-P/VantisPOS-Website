@@ -47,7 +47,7 @@ export default function PricingTable() {
                   </li>
                 ))}
               </ul>
-              <a href="/contact" className={`btn mt-7 ${p.popular ? 'btn-primary' : 'btn-secondary'}`}>{p.custom ? 'Ask for a quote' : 'Book a demo'}</a>
+              <a href="/contact" className={`btn mt-7 ${p.popular ? 'btn-primary' : 'btn-secondary'}`}>{p.custom ? 'Ask for a quote' : 'Book a call'}</a>
             </section>
           )
         })}
