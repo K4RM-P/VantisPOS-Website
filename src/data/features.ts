@@ -2,7 +2,7 @@ export interface Marker { x: number; y: number }
 export interface Feature {
   slug: string
   nav: string
-  icon: 'split' | 'tab' | 'catalogue' | 'pricing' | 'reports' | 'backups'
+  icon: 'split' | 'tab' | 'catalogue' | 'pricing' | 'ordering' | 'discounts' | 'reports' | 'backups'
   /** Six words or fewer. */
   headline: string
   /** One plain sentence. */
@@ -13,6 +13,9 @@ export interface Feature {
   after: string[]
   tech: { h: string; p: string }[]
   seo: string
+  /** Related things that are not released yet. Shown with a "Coming soon" pill. */
+  soon?: string[]
+  help?: { href: string; label: string }
   /** Bento tile: short headline and CSS object-position for the screenshot crop. */
   cardShot: string
   cardAlt: string
@@ -25,7 +28,7 @@ export const features: Feature[] = [
     nav: 'Checkout',
     icon: 'split',
     headline: 'Split one sale across any payments',
-    sentence: 'Take cash, debit and credit on the same sale. The 2% credit fee only applies to the card being charged.',
+    sentence: 'Cash, debit, credit, e-transfer, store credit or a mix. The 2% fee is on credit only.',
     steps: [
       'Type how much goes on this payment.',
       'Pick debit or credit. A credit fee shows right there.',
@@ -37,7 +40,9 @@ export const features: Feature[] = [
       markers: [{ x: 50, y: 45 }, { x: 50, y: 61 }, { x: 64, y: 70 }],
     },
     before: ['Ring it up three times, or say it can\'t be done.', 'Work out the card fee on a calculator.'],
-    after: ['One sale, any mix of payments.', 'The fee is worked out for you, card by card.', 'The customer\'s screen shows the real total.'],
+    after: ['One sale, any mix of payments.', 'The fee is worked out for you, card by card.', 'Scan an item and it goes straight into the cart.', 'For prescriptions, type the Rx number and price. HST stays off.', 'The customer\'s screen shows the real total.'],
+    soon: ['Card terminals that connect straight to Vantis'],
+    help: { href: '/help/hardware-setup', label: 'Set up your hardware' },
     tech: [
       { h: 'How the credit fee is calculated', p: 'The fee is floor(cents × 0.02), worked in whole cents and applied to credit payments only. Each card line is calculated on its own, so a split sale never drifts by a cent.' },
       { h: 'One transaction ID per card', p: 'Each card line keeps its own transaction ID, so a refund can go back to the right card.' },
@@ -53,7 +58,7 @@ export const features: Feature[] = [
     nav: 'Customer tabs',
     icon: 'tab',
     headline: 'Customer tabs that settle arguments',
-    sentence: 'Every charge and payment is its own line, with the date and who rang it in.',
+    sentence: 'Put it on the tab, take payment later, and show every charge and payment.',
     steps: [
       'Open the customer and see what they owe.',
       'Read each charge and payment, with date and staff name.',
@@ -65,7 +70,8 @@ export const features: Feature[] = [
       markers: [{ x: 45, y: 16.5 }, { x: 94, y: 41 }, { x: 41, y: 89 }],
     },
     before: ['"I only owe twenty dollars." Nobody can prove it.', 'You write off the difference to keep the peace.'],
-    after: ['Every line is dated and has a name on it.', 'You show the exact sales at the counter.'],
+    after: ['Every line is dated and has a name on it.', 'What they owe right now is at the top.', 'You show the exact sales at the counter.'],
+    help: { href: '/help/import-customers', label: 'Bring your tab balances over' },
     tech: [
       { h: 'A ledger, not a running number', p: 'The balance is the sum of the ledger lines. It is rebuilt from them, so the number on screen and the lines underneath cannot drift apart.' },
       { h: 'Full breakdown on demand', p: 'Vantis can list the sales and items behind any balance whenever you ask.' },
@@ -93,7 +99,9 @@ export const features: Feature[] = [
       markers: [{ x: 50, y: 40 }, { x: 33, y: 58 }, { x: 78.5, y: 69 }],
     },
     before: ['Each update wipes out prices you set by hand.', 'You check hundreds of items afterwards.'],
-    after: ['Your hand-set prices stay put.', 'Items that leave the file are flagged, never deleted.', 'Discontinued items stay sellable while stock lasts.'],
+    after: ['Your hand-set prices stay put.', 'Items that leave the file are flagged, never deleted.', 'Discontinued items stay sellable while stock lasts.', 'A Kohl & Frisch price file can update costs on products you already carry.'],
+    soon: ['Loading the full Kohl & Frisch catalogue as new products'],
+    help: { href: '/help/catalogue-file', label: 'Get your catalogue file' },
     tech: [
       { h: 'Reads the WEBCAT file as it comes', p: 'The import reads McKesson\'s WEBCAT file byte for byte, with no spreadsheet step in between that could mangle a barcode or a leading zero.' },
       { h: 'Per-field overrides', p: 'Overrides are tracked per field. A price you set by hand survives a refresh while the cost beside it still updates.' },
@@ -122,6 +130,8 @@ export const features: Feature[] = [
     },
     before: ['One flat markup is too thin on cheap items.', 'You fix prices one at a time.'],
     after: ['Each cost range gets its own markup.', 'Prices update by themselves.', 'Any item can be set to a price of your own.'],
+    soon: ['Using your supplier\'s retail price instead of a markup'],
+    help: { href: '/help/pricing-setup', label: 'Set your prices' },
     tech: [
       { h: 'The formula', p: 'Retail = cost × (1 + markup%), applied exactly with no rounding in between.' },
       { h: 'Tiers set the default', p: 'A tier gives the starting price from supplier cost. A price you set by hand on one item overrides it and survives every catalogue refresh.' },
@@ -131,6 +141,54 @@ export const features: Feature[] = [
     cardShot: 'pricing-tiers',
     cardAlt: 'Markup tiers in Vantis',
     crop: '50% 20%',
+  },
+  {
+    slug: 'ordering',
+    nav: 'Ordering',
+    icon: 'ordering',
+    headline: 'Reorders built for you',
+    sentence: 'Vantis suggests what to reorder and builds your McKesson or Kohl & Frisch order.',
+    steps: [
+      'Turn on stock tracking and set your reorder rules.',
+      'Check the suggested order, then approve it.',
+      'Export it, place it with your supplier, and receive it in Vantis.',
+    ],
+    shot: { file: 'ordering', alt: 'Vantis ordering screen with suggested reorders for McKesson Canada and Kohl & Frisch, with order quantities and a Create draft order button', markers: [{ x: 10.7, y: 31.5 }, { x: 68.6, y: 44 }, { x: 88.3, y: 66 }] },
+    before: ['You walk the shelves with a notepad.', 'You find out you are out when a customer asks.'],
+    after: ['Suggestions come from what you sell.', 'Cashiers can flag "we\'re out of this".', 'Controlled substances are never ordered automatically.'],
+    soon: ['Sending orders straight to McKesson or Kohl & Frisch from inside Vantis'],
+    tech: [
+      { h: 'How quantities are worked out', p: 'Use minimum and maximum levels, or let Vantis use recent sales (28 days by default), delivery lead time and safety days. Quantities round up to whole selling units.' },
+      { h: 'Sending an order', p: 'Today you export a PDF, CSV or quick-order list, place it with your supplier and mark it sent. Nothing is sent without a person.' },
+      { h: 'Stock tracking is your choice', p: 'It is off until you turn it on. Enter your starting counts first so suggestions make sense.' },
+    ],
+    seo: 'Suggested reorders for McKesson and Kohl & Frisch, built from what you sell. Approve, export and receive orders inside Vantis.',
+    cardShot: 'ordering',
+    cardAlt: 'Suggested reorders in Vantis',
+    crop: '0% 0%',
+  },
+  {
+    slug: 'discounts',
+    nav: 'Discounts',
+    icon: 'discounts',
+    headline: 'Discounts without the mental math',
+    sentence: 'Take dollars or percent off one item or the whole bill, with a reason.',
+    steps: [
+      'Choose one item, or the whole bill.',
+      'Enter a dollar amount or a percentage.',
+      'Add a reason and apply. The total updates right away.',
+    ],
+    shot: { file: 'checkout-cart', alt: 'Vantis checkout with a Disc. button on every item and a Disc. button for the whole bill beside the Pay button', markers: [{ x: 80.6, y: 33.8 }, { x: 27.7, y: 73.4 }, { x: 90.5, y: 68 }] },
+    before: ['You work it out on a calculator.', 'Nobody remembers why the price was lower.'],
+    after: ['Vantis does the math.', 'The reason and the staff name are saved with the sale.', 'Need an item that is not in the catalogue? Add it at your own price.'],
+    tech: [
+      { h: 'What is saved', p: 'Each discount records the original amount, the final amount, the reason if you typed one, and who applied it.' },
+      { h: 'Tax follows the discount', p: 'HST is worked out after discounts, so you never charge tax on money you took off.' },
+    ],
+    seo: 'Discount one item or the whole bill in dollars or percent. The reason and staff name are saved with the sale.',
+    cardShot: 'checkout-cart',
+    cardAlt: 'Discount buttons at checkout in Vantis',
+    crop: '50% 90%',
   },
   {
     slug: 'reports',
@@ -149,7 +207,7 @@ export const features: Feature[] = [
       markers: [{ x: 45.7, y: 37 }, { x: 46, y: 41.5 }, { x: 94, y: 90 }],
     },
     before: ['The report says one thing and the till says another.', 'Sunday evenings go to a spreadsheet.'],
-    after: ['Gross, returns and net, side by side.', 'A tab paid off today shows up today.'],
+    after: ['Gross, returns and net, side by side.', 'Payment types and profit, by day, date range or product.', 'A tab paid off today shows up today.'],
     tech: [
       { h: 'Per-line tax', p: 'The product report works out tax line by line, and nets out refunds and discounts before totalling.' },
       { h: 'Settlement date', p: 'A product paid for through a customer tab is reported on the date the debt was settled.' },
@@ -176,13 +234,14 @@ export const features: Feature[] = [
       markers: [{ x: 10, y: 61 }, { x: 9, y: 82.5 }, { x: 29, y: 42 }],
     },
     before: ['No idea if a backup would restore.', 'Any cashier can open any screen.'],
-    after: ['Every backup is checked after it is saved.', 'Copies go to USB, Google Drive or a folder you choose.', 'Overrides need a manager and are logged with a name and time.'],
+    after: ['Every backup is checked after it is saved.', 'Copies go to USB, Google Drive or a folder you choose.', 'Refunds need a manager and are logged with a name and time.', 'Updates install on their own after hours, never mid-sale.'],
+    help: { href: '/help/backups', label: 'Set up backups' },
     tech: [
       { h: 'What a backup contains', p: 'Each backup writes a SQLite copy and readable JSON exports side by side. A SHA-256 checksum is computed for every file before Vantis reports the backup as done.' },
       { h: 'Retention', p: 'Old backups are cleared after 30 days at each destination, so a drive does not fill up.' },
-      { h: 'Roles are enforced in the app', p: 'Manager-only screens are closed to cashier logins. Every void, discount and override is tied to a user and a timestamp.' },
+      { h: 'Roles are enforced in the app', p: 'Manager-only screens are closed to cashier logins. Every refund, void and discount is tied to a user and a timestamp.' },
     ],
-    seo: 'Backups that are checked after saving, to USB, Google Drive or a folder you choose. Manager and cashier roles, with every override logged.',
+    seo: 'Backups that are checked after saving, to USB, Google Drive or a folder you choose. Manager and cashier roles, and refunds that need approval.',
     cardShot: 'backups',
     cardAlt: 'Backup settings in Vantis',
     crop: '30% 40%',
