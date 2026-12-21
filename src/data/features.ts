@@ -18,6 +18,8 @@ export interface Feature {
   cardShot: string
   cardAlt: string
   crop: string
+  /** Bento tile zoom on the crop point. Default 1.7. */
+  zoom?: number
 }
 
 export const features: Feature[] = [
@@ -48,7 +50,8 @@ export const features: Feature[] = [
     seo: 'Split a sale across cash, debit, credit, e-transfer and store credit. The 2% credit surcharge applies only to the card being charged.',
     cardShot: 'checkout-split',
     cardAlt: 'Split payment window in Vantis',
-    crop: '50% 55%',
+    crop: '50% 52%',
+    zoom: 1.35,
   },
   {
     slug: 'customer-tabs',
@@ -77,7 +80,8 @@ export const features: Feature[] = [
     seo: 'Customer tabs where every charge and payment is its own dated line. Show a customer exactly which sales make up what they owe.',
     cardShot: 'customer-tab',
     cardAlt: 'Customer tab ledger in Vantis',
-    crop: '40% 12%',
+    crop: '45% 45%',
+    zoom: 1.7,
   },
   {
     slug: 'catalogue',
@@ -106,7 +110,8 @@ export const features: Feature[] = [
     seo: 'Load your McKesson catalogue in minutes. Keep your hand-set prices, flag discontinued items, and never lose a product.',
     cardShot: 'catalogue-refresh',
     cardAlt: 'McKesson catalogue import in Vantis',
-    crop: '50% 75%',
+    crop: '50% 62%',
+    zoom: 1.7,
   },
   {
     slug: 'pricing-engine',
@@ -135,7 +140,8 @@ export const features: Feature[] = [
     seo: 'Set markups by cost range once. Shelf prices update when costs change, and any item can be set to a price of your own.',
     cardShot: 'pricing-tiers',
     cardAlt: 'Markup tiers in Vantis',
-    crop: '50% 20%',
+    crop: '50% 28%',
+    zoom: 1.7,
   },
   {
     slug: 'ordering',
@@ -159,7 +165,8 @@ export const features: Feature[] = [
     seo: 'Suggested reorders for McKesson and Kohl & Frisch, built from what you sell. Approve, export and receive orders inside Vantis.',
     cardShot: 'ordering',
     cardAlt: 'Suggested reorders in Vantis',
-    crop: '0% 0%',
+    crop: '35% 45%',
+    zoom: 1.8,
   },
   {
     slug: 'discounts',
@@ -182,7 +189,8 @@ export const features: Feature[] = [
     seo: 'Discount one item or the whole bill in dollars or percent. The reason and staff name are saved with the sale.',
     cardShot: 'checkout-cart',
     cardAlt: 'Discount buttons at checkout in Vantis',
-    crop: '50% 90%',
+    crop: '50% 80%',
+    zoom: 1.9,
   },
   {
     slug: 'reports',
@@ -210,6 +218,7 @@ export const features: Feature[] = [
     cardShot: 'reports',
     cardAlt: 'Dashboard report in Vantis',
     crop: '50% 40%',
+    zoom: 1.6,
   },
   {
     slug: 'backups-and-staff',
@@ -239,6 +248,7 @@ export const features: Feature[] = [
     cardShot: 'backups',
     cardAlt: 'Backup settings in Vantis',
     crop: '30% 40%',
+    zoom: 1.7,
   },
 ]
 

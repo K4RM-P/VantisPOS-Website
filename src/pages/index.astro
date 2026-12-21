@@ -19,34 +19,36 @@ import { screen } from '../lib/screens'
 import { YOUTUBE_VIDEO_ID } from '../config/site'
 
 const words = 'Modern Point of Sale for Independent Pharmacies'.split(' ')
-const hero = await getImage({ src: screen('checkout-split'), format: 'avif', width: 1200 })
+const hero = await getImage({ src: screen('checkout-cart'), format: 'avif', width: 1200 })
 const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does switching take?', 'Do I need to buy new hardware?', 'Where is my data stored?', 'What does it cost?'].includes(i.q))
 ---
 <BaseLayout title="Vantis | Point of sale for independent pharmacies" description="Point of sale for independent pharmacies in Ontario. Split any sale, tabs you can explain, McKesson and Kohl & Frisch reorders, and a setup you can finish yourself in about 20 minutes." ogImage="home" preload={hero.src}>
   <ColumnLines dark>
-    <div class="relative mx-auto max-w-6xl px-5 pt-12 md:pt-20">
+    <div class="relative mx-auto max-w-6xl px-5 pt-8 md:pt-20">
       <div class="grid items-end gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
-        <h1 class="words text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.02] tracking-tight text-white" aria-label="Modern Point of Sale for Independent Pharmacies">
+        <h1 class="words text-[2.35rem] sm:text-6xl lg:text-7xl font-semibold leading-[1.02] tracking-tight text-white" aria-label="Modern Point of Sale for Independent Pharmacies">
           {words.map((w, i) => <><span style={`--w:${i}`} aria-hidden="true" class:list={[w === 'Pharmacies' && 'text-[#6FE3BC]']}>{w}</span>{i < words.length - 1 ? ' ' : ''}</>)}
         </h1>
         <div class="lg:pb-2">
-          <p class="text-lg md:text-xl leading-relaxed text-white/85">Scan straight to the cart. Split any sale in a few taps. Show every tab line by line, and get McKesson and Kohl &amp; Frisch reorders built for you.</p>
-          <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+          <p class="text-base sm:text-lg md:text-xl leading-relaxed text-white/85">Scan straight to the cart. Split any sale in a few taps. Show every tab line by line, and get McKesson and Kohl &amp; Frisch reorders built for you.</p>
+          <div class="mt-5 flex flex-col gap-3 sm:mt-7 sm:flex-row">
             <a href="/contact" class="btn btn-pill bg-[#6FE3BC] text-ink hover:bg-[#B9F3DF]">Book a call<span aria-hidden="true">&rarr;</span></a>
             <a href="/get-started" class="btn btn-pill border border-white/35 text-white hover:bg-white/10">How to get started</a>
           </div>
         </div>
       </div>
-      <div class="relative mt-12 md:mt-16">
+      <div class="relative mt-10 pb-14 md:mt-16 md:pb-20">
         {YOUTUBE_VIDEO_ID
           ? <VideoFacade id={YOUTUBE_VIDEO_ID} title="Vantis in a working pharmacy" />
           : <>
-              <div data-tilt class="hero-shot" style="transform: perspective(1400px) rotateX(12deg) scale(.96); transform-origin: 50% 100%;">
-                <Screen file="checkout-split" eager sizes="(min-width: 1152px) 1100px, 92vw" alt="Vantis payment window with 25.00 on a credit card, a 2% credit surcharge of 50 cents shown, and a Charge $25.50 button" />
+              <div data-tilt class="hero-shot relative" style="transform: perspective(1400px) rotateX(10deg) scale(.97); transform-origin: 50% 100%;">
+                <Screen file="checkout-cart" eager sizes="(min-width: 1152px) 1100px, 92vw" alt="Vantis checkout with four items in the cart, a Disc. button on each line, and a large green Pay button" />
+                <div class="absolute -bottom-10 right-[-2%] w-[56%] md:-bottom-16 md:right-[-1%] md:w-[38%]">
+                  <Picture src={screen('pay-modal')} alt="Vantis payment window with 25.00 on a credit card, a 2% credit surcharge of 50 cents shown, and a Charge $25.50 button" formats={['avif', 'webp']} widths={[480, 800]} sizes="(min-width: 768px) 440px, 56vw" loading="eager" class="block h-auto w-full rounded-2xl shadow-[0_30px_60px_-20px_rgba(0,0,0,.7)] ring-1 ring-white/20" width={screen('pay-modal').width} height={screen('pay-modal').height} />
+                </div>
               </div>
               <ul class="pointer-events-none hidden md:block" aria-label="What the screen shows">
-                <li class="callout callout-l" style="top:61%"><span>2% credit fee, only on this card</span><i></i></li>
-                <li class="callout callout-r" style="top:72%"><i></i><span>The exact amount the card is charged</span></li>
+                <li class="callout callout-l" style="top:78%;left:auto;right:37%"><span>2% credit fee, only on this card</span><i></i></li>
               </ul>
             </>}
       </div>

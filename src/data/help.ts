@@ -82,7 +82,7 @@ export const helpPages: HelpPage[] = [
     summary: 'One key per computer, created in the portal.',
     steps: [
       { h: 'Create the key', p: 'In the portal, open Get started and press Create key. It looks like VNTS followed by six groups of letters and numbers.' },
-      { h: 'Paste it into Vantis', p: 'Paste the key where Vantis asks for it. In Vantis, you can also open Settings, then License, and press Activate with a license key. Capitals, dashes and spaces do not matter.' },
+      { h: 'Paste it into Vantis', p: 'Paste the key where Vantis asks for it. In Vantis, you can also open Settings, then License, and press Activate with a license key. Capitals, dashes and spaces do not matter.', shot: { file: 'settings-license', alt: 'The License card in Vantis Settings showing an active license, the last four characters of the key, and a box to replace the license key' } },
       { h: 'Check it worked', p: 'Settings, License shows your license state. Vantis checks in with the portal every few hours.' },
       { h: 'Moving to a new computer', p: 'In the portal, open your list of computers and revoke the old one. Then activate the key on the new computer.' },
     ],
@@ -127,8 +127,8 @@ export const helpPages: HelpPage[] = [
     summary: 'Connect a receipt printer and scanner, then run a test sale.',
     steps: [
       { h: 'Plug everything in', p: 'Connect the scanner by USB. Connect the receipt printer by network cable or USB, and install its Windows driver if it has one.' },
-      { h: 'Choose your receipt printer', p: 'Open Settings, then Receipt Printer. Pick Network and enter the printer\'s address, or pick System and choose the printer from the list. Press the test button.' },
-      { h: 'Test the scanner', p: 'Go to Checkout and scan any product. It should land in the cart. A scanner works like a very fast keyboard.' },
+      { h: 'Choose your receipt printer', p: 'Open Settings, then Receipt Printer. Pick Network and enter the printer\'s address, or pick System and choose the printer from the list. Press the test button.', shot: { file: 'settings-printer', alt: 'The Receipt Printer card in Vantis Settings with Network Thermal selected, an IP address, port 9100 and a Test Network Printer button' } },
+      { h: 'Test the scanner', p: 'Go to Checkout and scan any product. It should land in the cart. A scanner works like a very fast keyboard.', shot: { file: 'checkout-cart', alt: 'Vantis checkout with items in the cart, which is where a scanned item appears' } },
       { h: 'Card terminal', p: 'Keep your own terminal. At payment, Vantis shows the exact amount to key in. Then confirm Approved or Declined.' },
       { h: 'Customer display', p: 'If you have a second screen, turn on the customer display in Settings. It shows your customer their items and the total.' },
     ],

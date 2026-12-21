@@ -18,7 +18,7 @@ const spans = ['md:col-span-2 md:row-span-2', '', '', '', '', '', '', 'md:col-sp
           <p class:list={['mt-2', big ? 'text-lg max-w-md' : '']}>{f.sentence}</p>
           <div class:list={['mt-5 flex-1 overflow-hidden rounded-lg border border-slate-200 bg-slate-100', big ? 'min-h-64 md:min-h-80' : 'min-h-40']}>
             <Picture src={img} alt={f.cardAlt} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes={big ? '(min-width: 768px) 620px, 90vw' : '(min-width: 768px) 320px, 90vw'}
-              loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" style={`object-position:${f.crop}`} width={img.width} height={img.height} />
+              loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 scale-(--z) group-hover:scale-[calc(var(--z)*1.04)]" style={`object-position:${f.crop};transform-origin:${f.crop};--z:${f.zoom ?? 1.7}`} width={img.width} height={img.height} />
           </div>
           <span class="mt-4 inline-flex items-center gap-1 font-semibold text-teal-dark">See how it works<span class="sr-only">: {f.headline}</span><ArrowRight size={18} aria-hidden="true" className="transition-transform group-hover:translate-x-1" /></span>
         </a>
