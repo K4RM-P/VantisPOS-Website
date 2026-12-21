@@ -12,7 +12,6 @@ import ColumnLines from '../components/ColumnLines.astro'
 import Curve from '../components/Curve.astro'
 import Steps from '../components/Steps.astro'
 import Essentials from '../components/Essentials.astro'
-import Soon from '../components/Soon.astro'
 import { Picture } from 'astro:assets'
 import { faqGroups } from '../data/faq'
 import { plans, savings } from '../data/pricing'
@@ -98,7 +97,7 @@ const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does swit
         </div>
         <ul class="grid gap-4" data-reveal="stagger">
           <li class="card p-5"><h3 class="text-lg font-semibold text-ink">Fast at the counter</h3><p class="mt-1">Scan an item and it lands in the cart. A split sale across cash, debit and credit takes a few taps.</p></li>
-          <li class="card p-5"><div class="flex flex-wrap items-center gap-2"><h3 class="text-lg font-semibold text-ink">Easy to learn</h3><Soon /></div><p class="mt-1">A guided first-run setup takes about 20 minutes, with a practice mode to try a sale first. Press Report a problem in the app any time. <a class="link" href="/help/practice-mode">About practice mode</a></p></li>
+          <li class="card p-5"><h3 class="text-lg font-semibold text-ink">Easy to learn</h3><p class="mt-1">A guided first-run setup takes about 20 minutes, with a practice mode to try a sale first. Press Report a problem in the app any time. <a class="link" href="/help/practice-mode">About practice mode</a></p></li>
           <li class="card p-5"><h3 class="text-lg font-semibold text-ink">Looks after itself</h3><p class="mt-1">Updates install after hours, never mid-sale. Every backup is checked after it is saved. <a class="link" href="/features/backups-and-staff">How backups work</a></p></li>
         </ul>
       </div>

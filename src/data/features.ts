@@ -13,8 +13,6 @@ export interface Feature {
   after: string[]
   tech: { h: string; p: string }[]
   seo: string
-  /** Related things that are not released yet. Shown with a "Coming soon" pill. */
-  soon?: string[]
   help?: { href: string; label: string }
   /** Bento tile: short headline and CSS object-position for the screenshot crop. */
   cardShot: string
@@ -41,7 +39,6 @@ export const features: Feature[] = [
     },
     before: ['Ring it up three times, or say it can\'t be done.', 'Work out the card fee on a calculator.'],
     after: ['One sale, any mix of payments.', 'The fee is worked out for you, card by card.', 'Scan an item and it goes straight into the cart.', 'For prescriptions, type the Rx number and price. HST stays off.', 'The customer\'s screen shows the real total.'],
-    soon: ['Card terminals that connect straight to Vantis'],
     help: { href: '/help/hardware-setup', label: 'Set up your hardware' },
     tech: [
       { h: 'How the credit fee is calculated', p: 'The fee is floor(cents × 0.02), worked in whole cents and applied to credit payments only. Each card line is calculated on its own, so a split sale never drifts by a cent.' },
@@ -100,7 +97,6 @@ export const features: Feature[] = [
     },
     before: ['Each update wipes out prices you set by hand.', 'You check hundreds of items afterwards.'],
     after: ['Your hand-set prices stay put.', 'Items that leave the file are flagged, never deleted.', 'Discontinued items stay sellable while stock lasts.', 'A Kohl & Frisch price file can update costs on products you already carry.'],
-    soon: ['Loading the full Kohl & Frisch catalogue as new products'],
     help: { href: '/help/catalogue-file', label: 'Get your catalogue file' },
     tech: [
       { h: 'Reads the WEBCAT file as it comes', p: 'The import reads McKesson\'s WEBCAT file byte for byte, with no spreadsheet step in between that could mangle a barcode or a leading zero.' },
@@ -130,7 +126,6 @@ export const features: Feature[] = [
     },
     before: ['One flat markup is too thin on cheap items.', 'You fix prices one at a time.'],
     after: ['Each cost range gets its own markup.', 'Prices update by themselves.', 'Any item can be set to a price of your own.'],
-    soon: ['Using your supplier\'s retail price instead of a markup'],
     help: { href: '/help/pricing-setup', label: 'Set your prices' },
     tech: [
       { h: 'The formula', p: 'Retail = cost × (1 + markup%), applied exactly with no rounding in between.' },
@@ -156,7 +151,6 @@ export const features: Feature[] = [
     shot: { file: 'ordering', alt: 'Vantis ordering screen with suggested reorders for McKesson Canada and Kohl & Frisch, with order quantities and a Create draft order button', markers: [{ x: 10.7, y: 31.5 }, { x: 68.6, y: 44 }, { x: 88.3, y: 66 }] },
     before: ['You walk the shelves with a notepad.', 'You find out you are out when a customer asks.'],
     after: ['Suggestions come from what you sell.', 'Cashiers can flag "we\'re out of this".', 'Controlled substances are never ordered automatically.'],
-    soon: ['Sending orders straight to McKesson or Kohl & Frisch from inside Vantis'],
     tech: [
       { h: 'How quantities are worked out', p: 'Use minimum and maximum levels, or let Vantis use recent sales (28 days by default), delivery lead time and safety days. Quantities round up to whole selling units.' },
       { h: 'Sending an order', p: 'Today you export a PDF, CSV or quick-order list, place it with your supplier and mark it sent. Nothing is sent without a person.' },

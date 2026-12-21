@@ -3,7 +3,6 @@ import { ChevronDown, X, Check } from 'lucide-react'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import Annotated from '../../components/Annotated.astro'
 import FeatureIcon from '../../components/FeatureIcon.astro'
-import Soon from '../../components/Soon.astro'
 import Cta from '../../components/Cta.astro'
 import SplitTender from '../../components/ui/SplitTender'
 import { features } from '../../data/features'
@@ -60,10 +59,9 @@ const others = features.filter((x) => x.slug !== f.slug).slice(0, 3)
     </div>
   </section>
 
-  {(f.soon || f.help) && (
+  {f.help && (
     <section class="mx-auto max-w-4xl px-5 pb-10">
-      {f.soon && <ul class="space-y-2">{f.soon.map((s) => <li class="flex flex-wrap items-center gap-3"><Soon /><span>{s}</span></li>)}</ul>}
-      {f.help && <p class="mt-4"><a class="link font-semibold" href={f.help.href}>{f.help.label}</a></p>}
+      {f.help && <p><a class="link font-semibold" href={f.help.href}>{f.help.label}</a></p>}
     </section>
   )}
 

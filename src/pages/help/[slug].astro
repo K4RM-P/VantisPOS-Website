@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import Screen from '../../components/Screen.astro'
-import Soon from '../../components/Soon.astro'
 import WindowsWarning from '../../components/WindowsWarning.astro'
 import { helpPages, helpBySlug } from '../../data/help'
 import { ArrowRight } from 'lucide-react'
@@ -22,7 +21,6 @@ const ld = {
       <p class="eyebrow"><a class="hover:underline" href="/help">Help</a> / {h.group}</p>
       <h1 class="mt-2 text-4xl md:text-5xl font-semibold text-ink leading-[1.1]">{h.title}</h1>
       <p class="mt-4 text-lg md:text-xl text-slate-700">{h.summary}</p>
-      {h.soon && <p class="mt-4 flex flex-wrap items-center gap-3 text-sm"><Soon /><span>{h.soon}</span></p>}
     </div>
   </section>
   <article class="mx-auto max-w-3xl px-5 py-12 md:py-16">

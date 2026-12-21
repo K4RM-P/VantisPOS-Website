@@ -7,8 +7,6 @@ export interface HelpPage {
   steps: HelpStep[]
   whatIf: { q: string; a: string }[]
   next: string
-  /** Part of this page describes something not released yet. */
-  soon?: string
   shot?: string
 }
 
@@ -31,7 +29,7 @@ export const helpPages: HelpPage[] = [
       { q: 'I have not got my portal invite.', a: 'Check your spam folder, then email us. We will send it again.' },
       { q: 'I would like someone to guide me.', a: 'Book a setup call. We will walk you through it, and we can use remote help if you like.' },
     ],
-    next: 'system-requirements', soon: 'The guided first-run setup is still being finished.',
+    next: 'system-requirements',
   },
   {
     slug: 'system-requirements', title: 'What your computer needs', group: 'Getting started',
@@ -44,8 +42,8 @@ export const helpPages: HelpPage[] = [
     ],
     whatIf: [
       { q: 'I use a Mac.', a: 'Vantis runs on Windows only for now.' },
-      { q: 'My cash drawer does not open from Vantis.', a: 'Opening the drawer from Vantis is not built yet. Many printer drivers can open it when a receipt prints. Ask us if you need help.' },
-      { q: 'My card terminal does not connect.', a: 'Terminals that connect straight to Vantis are coming soon. Until then, Vantis shows the exact amount and you confirm the result.' },
+      { q: 'My cash drawer does not open from Vantis.', a: 'Many printer drivers can open it when a receipt prints. Ask us if you need help.' },
+      { q: 'My card terminal does not connect.', a: 'Vantis shows the exact amount to key in, and you confirm the result.' },
     ],
     next: 'install-windows',
   },
@@ -102,7 +100,7 @@ export const helpPages: HelpPage[] = [
       { h: 'Get your catalogue file', p: 'Ask your McKesson or K&F rep for your catalogue file. For McKesson, Vantis reads the WEBCAT file.' },
       { h: 'Import it in Vantis', p: 'Open Products, then the McKesson Catalogue tab, and choose the file. Vantis shows how many items are new, repriced or discontinued before it saves anything.', shot: { file: 'catalogue-refresh', alt: 'Vantis McKesson catalogue import showing new, repriced and discontinued items' } },
       { h: 'Check the preview, then save', p: 'Look it over, then confirm. Prices you set by hand stay put.' },
-      { h: 'Kohl & Frisch', p: 'A K&F price file can update costs on products you already carry. Loading the whole K&F catalogue as new products is coming soon.' },
+      { h: 'Kohl & Frisch', p: 'A K&F price file can update costs on products you already carry.' },
     ],
     whatIf: [
       { q: 'I do not have a catalogue file.', a: 'Ask your McKesson or K&F rep for your catalogue file. Tell them you need it to load into your point of sale.' },
@@ -118,12 +116,11 @@ export const helpPages: HelpPage[] = [
       { h: 'Set a percentage for each cost range', p: 'Cheap items usually need a bigger markup than expensive ones. Vantis shows examples as you type.' },
       { h: 'Check the preview', p: 'See which prices will change, then save.' },
       { h: 'Set a price by hand when you need to', p: 'Any item can have its own price. It stays put when the catalogue updates.' },
-      { h: 'Supplier retail price', p: 'Using your supplier\'s retail price instead of a markup is coming soon.' },
     ],
     whatIf: [
       { q: 'A price changed and I did not expect it.', a: 'Prices follow costs unless you set that item by hand. Set the price yourself on that item to lock it.' },
     ],
-    next: 'hardware-setup', soon: 'Choosing supplier retail pricing in the setup is not released yet.',
+    next: 'hardware-setup',
   },
   {
     slug: 'hardware-setup', title: 'Printers, scanners and other hardware', group: 'Setting up',
@@ -132,15 +129,15 @@ export const helpPages: HelpPage[] = [
       { h: 'Plug everything in', p: 'Connect the scanner by USB. Connect the receipt printer by network cable or USB, and install its Windows driver if it has one.' },
       { h: 'Choose your receipt printer', p: 'Open Settings, then Receipt Printer. Pick Network and enter the printer\'s address, or pick System and choose the printer from the list. Press the test button.' },
       { h: 'Test the scanner', p: 'Go to Checkout and scan any product. It should land in the cart. A scanner works like a very fast keyboard.' },
-      { h: 'Card terminal', p: 'Keep your own terminal. At payment, Vantis shows the exact amount to key in. Then confirm Approved or Declined. Terminals that connect straight to Vantis are coming soon.' },
+      { h: 'Card terminal', p: 'Keep your own terminal. At payment, Vantis shows the exact amount to key in. Then confirm Approved or Declined.' },
       { h: 'Customer display', p: 'If you have a second screen, turn on the customer display in Settings. It shows your customer their items and the total.' },
     ],
     whatIf: [
       { q: 'The printer prints nothing.', a: 'Check the address or the Windows printer name, then press the test button again. A receipt printer that is a label printer needs the label option.' },
       { q: 'The scanner types into the wrong place.', a: 'Click away from the search box and scan again, or press Escape.' },
-      { q: 'The cash drawer does not open.', a: 'Opening the drawer from Vantis is not built yet. Many printer drivers can open it when a receipt prints.' },
+      { q: 'The cash drawer does not open.', a: 'Many printer drivers can open it when a receipt prints.' },
     ],
-    next: 'backups', soon: 'Hardware tests inside the first-run setup are still being finished.',
+    next: 'backups',
   },
   {
     slug: 'backups', title: 'Backups', group: 'Running the store',
@@ -170,7 +167,7 @@ export const helpPages: HelpPage[] = [
       { q: 'A row was left out.', a: 'The preview says why, for example a phone number that is not 10 digits or a customer that already exists. Fix the row and import again.' },
       { q: 'I imported by mistake.', a: 'You can undo the import. Contact us if you are not sure.' },
     ],
-    next: 'practice-mode', soon: 'The customer and balance import is still being finished.',
+    next: 'practice-mode',
   },
   {
     slug: 'practice-mode', title: 'Practice mode', group: 'Running the store',
@@ -184,7 +181,7 @@ export const helpPages: HelpPage[] = [
     whatIf: [
       { q: 'Vantis says something is not available in practice mode.', a: 'That is on purpose. It would change real records. Turn practice mode off first.' },
     ],
-    next: 'get-help', soon: 'Practice mode is still being finished.',
+    next: 'get-help',
   },
   {
     slug: 'get-help', title: 'Getting help', group: 'Getting help',

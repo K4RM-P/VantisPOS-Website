@@ -1,21 +1,19 @@
 ---
-import { Undo2, RefreshCw, ShieldCheck, MonitorSmartphone, LifeBuoy, CreditCard } from 'lucide-react'
-import Soon from './Soon.astro'
+import { Undo2, RefreshCw, ShieldCheck, MonitorSmartphone, LifeBuoy, Users } from 'lucide-react'
 const items = [
   { icon: Undo2, h: 'Refunds need approval', p: 'A manager signs off, and the refund is logged with their name and the time.' },
   { icon: ShieldCheck, h: 'Verified backups', p: 'Every backup is checked after it is saved, to USB, Google Drive or your folder.' },
   { icon: RefreshCw, h: 'Automatic updates', p: 'New versions install after hours or when you close Vantis. Never mid-sale.' },
   { icon: MonitorSmartphone, h: 'Customer display', p: 'A second screen shows your customer their items and the exact total.' },
   { icon: LifeBuoy, h: 'Report a problem', p: 'Send it from inside Vantis, then follow the reply in your client portal.' },
-  { icon: CreditCard, h: 'Integrated card terminals', p: 'Today you key the amount into your own terminal. A direct connection is next.', soon: true },
+  { icon: Users, h: 'Manager and cashier roles', p: 'Cashiers cannot open manager screens. Every refund, void and discount has a name and a time.' },
 ]
 ---
 <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
   {items.map((i) => (
     <li class="card p-6">
-      <div class="flex items-center justify-between gap-3">
+      <div>
         <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-light text-teal-dark"><i.icon size={22} strokeWidth={1.75} aria-hidden="true" /></span>
-        {i.soon && <Soon />}
       </div>
       <h3 class="mt-4 text-xl font-semibold text-ink">{i.h}</h3>
       <p class="mt-2">{i.p}</p>
