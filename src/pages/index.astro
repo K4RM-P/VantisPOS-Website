@@ -19,7 +19,7 @@ import { plans, savings } from '../data/pricing'
 import { screen } from '../lib/screens'
 import { YOUTUBE_VIDEO_ID } from '../config/site'
 
-const words = 'Pharmacy checkout, made effortless'.split(' ')
+const words = 'Modern Point of Sale for Independent Pharmacies'.split(' ')
 const hero = await getImage({ src: screen('checkout-split'), format: 'avif', width: 1200 })
 const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does switching take?', 'Do I need to buy new hardware?', 'Where is my data stored?', 'What does it cost?'].includes(i.q))
 ---
@@ -27,8 +27,8 @@ const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does swit
   <ColumnLines dark>
     <div class="relative mx-auto max-w-6xl px-5 pt-12 md:pt-20">
       <div class="grid items-end gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
-        <h1 class="words text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.02] tracking-tight text-white" aria-label="Pharmacy checkout, made effortless">
-          {words.map((w, i) => <><span style={`--w:${i}`} aria-hidden="true" class:list={[w === 'effortless' && 'text-[#6FE3BC]']}>{w}</span>{i < words.length - 1 ? ' ' : ''}</>)}
+        <h1 class="words text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.02] tracking-tight text-white" aria-label="Modern Point of Sale for Independent Pharmacies">
+          {words.map((w, i) => <><span style={`--w:${i}`} aria-hidden="true" class:list={[w === 'Pharmacies' && 'text-[#6FE3BC]']}>{w}</span>{i < words.length - 1 ? ' ' : ''}</>)}
         </h1>
         <div class="lg:pb-2">
           <p class="text-lg md:text-xl leading-relaxed text-white/85">Scan straight to the cart. Split any sale in a few taps. Show every tab line by line, and get McKesson and Kohl &amp; Frisch reorders built for you.</p>

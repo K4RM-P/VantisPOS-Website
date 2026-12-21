@@ -12,7 +12,7 @@ const fraunces = font('fraunces', 'fraunces-latin-600-normal')
 const sans = font('public-sans', 'public-sans-latin-500-normal')
 
 const pages: Record<string, { title: string; shot: string }> = {
-  home: { title: 'Pharmacy checkout, made effortless', shot: 'checkout-cart' },
+  home: { title: 'Modern Point of Sale for Independent Pharmacies', shot: 'checkout-cart' },
   features: { title: 'Everything the front store needs', shot: 'checkout-split' },
   pricing: { title: 'Simple pricing', shot: 'checkout-cart' },
   switching: { title: 'How switching works', shot: 'checkout-cart' },
