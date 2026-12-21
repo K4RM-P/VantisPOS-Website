@@ -27,7 +27,7 @@ export default function ContactForm() {
     return (
       <div role="status" className="rounded-xl border border-teal bg-teal-light p-6">
         <p className="font-display text-xl font-semibold text-ink">Thanks, your message is sent</p>
-        <p className="mt-2 text-slate-700">We will reply as soon as we can to set up your demo.</p>
+        <p className="mt-2 text-slate-700">We will reply as soon as we can to set up your call.</p>
       </div>
     )
   }

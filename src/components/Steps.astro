@@ -1,0 +1,21 @@
+---
+import { steps } from '../data/steps'
+export interface Props { heading?: 'h2' | 'h3' }
+const { heading: H = 'h3' } = Astro.props
+---
+<div class="relative hidden lg:block" aria-hidden="true">
+  <div class="h-px w-full bg-slate-300"></div>
+  <div class="absolute inset-x-0 top-0 h-px bg-teal" data-draw></div>
+  <div class="absolute inset-x-0 -top-[5px] grid grid-cols-4 gap-6">
+    {steps.map(() => <span class="ml-6 block h-[11px] w-[11px] rounded-full bg-teal"></span>)}
+  </div>
+</div>
+<ol class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-reveal="stagger">
+  {steps.map((s, i) => (
+    <li class="card step-card p-6 pb-7">
+      <p class="font-display text-5xl font-semibold leading-none text-ink num" aria-hidden="true">0{i + 1}</p>
+      <H class="mt-5 text-xl font-semibold text-ink"><span class="sr-only">Step {i + 1}: </span>{s.t}</H>
+      <p class="mt-2">{s.p}</p>
+    </li>
+  ))}
+</ol>
