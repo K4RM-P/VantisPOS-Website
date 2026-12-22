@@ -6,7 +6,7 @@ import Different from '../components/Different.astro'
 import Cta from '../components/Cta.astro'
 import { equipment, forSale } from '../data/equipment'
 import { pricing } from '../data/pricing'
-import { DEVICE_NAMES, equipmentTotal, money, TAX_NOTE } from '../lib/getvantis/pricing'
+import { DEVICE_NAMES, equipmentTotal, money, TAX_NOTE, trialNote } from '../lib/getvantis/pricing'
 ---
 <BaseLayout title="Equipment" description="Order a POS terminal, receipt printer, cash drawer, barcode scanner or payment terminal from Vantis, or use your own. See prices and what Vantis needs. Prices in CAD. No HST is added." ogImage="equipment">
   <PageHeader eyebrow="Equipment" title="Use what you have, or order from us" lead="See what we sell and what it costs, then what your own equipment needs to work with Vantis.">
@@ -34,6 +34,7 @@ import { DEVICE_NAMES, equipmentTotal, money, TAX_NOTE } from '../lib/getvantis/
     </div>
     <p class="mt-6 text-lg text-ink">All five together: <strong class="num">{money(equipmentTotal(pricing))}</strong>{pricing.discount && `, with ${money(pricing.discount.amountCents)} off`}.</p>
     <p class="mt-2 text-sm">{TAX_NOTE} {pricing.shippingNote}</p>
+    <p class="mt-6 rounded-xl bg-teal-wash p-5 text-ink">{trialNote(pricing)}</p>
 
     <h2 id="your-own" class="mt-16 scroll-mt-20 text-3xl font-semibold text-ink">Use your own equipment</h2>
     <p class="mt-3 text-lg">Here is what Vantis needs from each piece. If something is missing, buy just that piece from us.</p>

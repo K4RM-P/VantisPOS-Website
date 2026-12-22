@@ -1,5 +1,6 @@
 import { equipment } from './equipment'
 import { pricing } from './pricing'
+import { trialNote } from '../lib/getvantis/pricing'
 
 export interface HelpStep { h: string; p: string; shot?: { file: string; alt: string }; warning?: boolean }
 export interface HelpPage {
@@ -20,9 +21,9 @@ export const helpPages: HelpPage[] = [
     slug: 'getting-started', title: 'Getting started', group: 'Getting started',
     summary: 'The whole way from your request to your first sale.',
     steps: [
-      { h: 'Send your request', p: 'Press Get Vantis on this site. Choose to buy or start a free trial, tell us what equipment you have, and see your price. There is nothing to pay yet.' },
+      { h: 'Send your request', p: 'Press Get Vantis on this site. Choose to buy, or start a free trial on your own Windows computer. Tell us what equipment you have, and see your price. There is nothing to pay yet.' },
       { h: 'Hear from us', p: 'We review your request and contact you within one business day. Then we email a link to your Vantis account.' },
-      { h: 'Pay by Interac e-Transfer', p: `We send you the details. You can pay in parts if your bank has a limit. On a free trial, you pay after ${pricing.trialDays} days, if you decide to keep Vantis.` },
+      { h: 'Pay by Interac e-Transfer', p: `We send you the details. You can pay in parts if your bank has a limit. On a free trial, you pay after ${pricing.trialDays} days, if you decide to keep Vantis. If you buy our terminal, you pay for the equipment first, and for your subscription after your ${pricing.trialDays} free days.` },
       { h: 'Sign in to the portal', p: 'Open the link we email you and choose a password. The portal is where you create your license key and download Vantis.' },
       { h: 'Create a license key', p: 'On the Get started page in the portal, press Create key. Keep the page open. You will paste the key into Vantis.' },
       { h: 'Download and install', p: 'Still in the portal, download Vantis for Windows and run it. Windows may show a blue warning. That is expected for now.' },
@@ -86,7 +87,7 @@ export const helpPages: HelpPage[] = [
       { h: 'Create the key', p: 'In the portal, open Get started and press Create key. It looks like VNTS followed by six groups of letters and numbers.' },
       { h: 'Paste it into Vantis', p: 'Paste the key where Vantis asks for it. In Vantis, you can also open Settings, then License, and press Activate with a license key. Capitals, dashes and spaces do not matter.', shot: { file: 'settings-license', alt: 'The License card in Vantis Settings showing an active license, the last four characters of the key, and a box to replace the license key' } },
       { h: 'Check it worked', p: 'Settings, License shows your license state. Vantis checks in with the portal every few hours.' },
-      { h: 'If you are on a free trial', p: `Your key works the same way for ${pricing.trialDays} days. To keep Vantis, choose a plan and pay by Interac e-Transfer. You keep the same key and all your data.` },
+      { h: 'If you have free days', p: `${trialNote(pricing)} Your ${pricing.trialDays} days start when you first activate your key. To keep Vantis, choose a plan and pay by Interac e-Transfer. You keep the same key and all your data.` },
       { h: 'Moving to a new computer', p: 'In the portal, open your list of computers and revoke the old one. Then activate the key on the new computer.' },
     ],
     whatIf: [

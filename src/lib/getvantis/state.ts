@@ -1,6 +1,6 @@
 import { DEVICE_IDS, EQUIPMENT_IDS, type DeviceId, type EquipmentId, type PlanId } from './pricing'
 import type { Answers } from './compat'
-import { QUESTIONS } from './compat'
+import { check, QUESTIONS } from './compat'
 
 export type Intent = 'buy' | 'trial'
 export interface Device { choice: '' | 'have' | 'need' | 'none'; answers: Answers; makeModel: string; details: string }
@@ -36,12 +36,22 @@ export const emptyForm = (): Form => ({
   consent: false,
 })
 
-/** The cards that apply. A second screen only matters with their own computer. The portal applies the same rule. */
-export const shown = (f: Form) => DEVICE_IDS.filter((d) => d !== 'customer_display' || f.devices.pos_terminal.choice === 'have')
-/** What goes on the order: only what they need. */
-export const ordered = (f: Form): EquipmentId[] => EQUIPMENT_IDS.filter((d) => f.devices[d].choice === 'need')
-/** The devices they own that apply. */
-export const owned = (f: Form) => shown(f).filter((d) => f.devices[d].choice === 'have')
+/** Their own computer cannot run Vantis. */
+export const badComputer = (f: Form) => f.devices.pos_terminal.choice === 'have' && check('pos_terminal', f.devices.pos_terminal.answers).status === 'not_compatible'
+/**
+ * They need our terminal: they picked it, or their computer cannot run Vantis. They pay for equipment first, then get their free days.
+ * This alone decides who gets a free trial. The portal applies the same rule.
+ */
+export const needsTerminal = (f: Form) => f.devices.pos_terminal.choice === 'need' || badComputer(f)
+/** On the free trial path. `intent` keeps what they picked, so the trial comes back if they switch to their own computer. */
+export const onTrial = (f: Form) => f.intent === 'trial' && !needsTerminal(f)
+
+/** The cards that apply. A second screen only matters with a computer of their own that works. The portal applies the same rule. */
+export const shown = (f: Form) => DEVICE_IDS.filter((d) => d !== 'customer_display' || (f.devices.pos_terminal.choice === 'have' && !badComputer(f)))
+/** What goes on the order: what they need, and our terminal when their computer cannot run Vantis. */
+export const ordered = (f: Form): EquipmentId[] => EQUIPMENT_IDS.filter((d) => f.devices[d].choice === 'need' || (d === 'pos_terminal' && badComputer(f)))
+/** The devices they own and will use. */
+export const owned = (f: Form) => shown(f).filter((d) => f.devices[d].choice === 'have' && !(d === 'pos_terminal' && badComputer(f)))
 
 /** Sets the intent. A trial starts with "I have one" on every card that has not been answered, except the optional customer display. */
 export function withIntent(f: Form, intent: Intent): Form {

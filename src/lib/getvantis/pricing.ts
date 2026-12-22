@@ -67,6 +67,12 @@ export const discountFor = (p: Pricing, ids: readonly EquipmentId[]) => (p.disco
 /** One of everything, with the discount taken off. */
 export const equipmentTotal = (p: Pricing) => EQUIPMENT_IDS.reduce((s, d) => s + p.equipment[d], 0) - (discountFor(p, EQUIPMENT_IDS)?.amountCents ?? 0)
 export const TAX_NOTE = 'Prices in CAD. No HST is added.'
+/** Who gets a free trial, for page copy. */
+export const trialNote = (p: Pricing) => `Try Vantis free for ${p.trialDays} days on your own Windows computer. Need our terminal? You get ${p.trialDays} free days after your equipment arrives and you set up Vantis.`
+/** Shown in place of the free trial when they need our terminal. */
+export const freeDaysText = (p: Pricing) => `You get ${p.trialDays} free days after you buy your equipment. Your free days start when you set up Vantis on your new terminal, and your subscription starts after that.`
+/** What comes after an equipment-only first payment. The portal has the same line. */
+export const subscriptionText = (p: Pricing) => `Subscription: first ${p.trialDays} days free, then ${money(annualPerMonth(p))}/month billed annually (${money(p.annualCents)}) or ${money(p.monthlyCents)}/month.`
 
 type Obj = Record<string, unknown>
 const obj = (v: unknown): Obj => (v && typeof v === 'object' ? (v as Obj) : {})

@@ -1,8 +1,8 @@
 import { SIGNUP_API, SUPPORT_EMAIL } from '../../config/site'
-import { DEVICE_NAMES, money, nameOf, TAX_NOTE, type Pricing } from './pricing'
+import { DEVICE_NAMES, money, nameOf, subscriptionText, TAX_NOTE, type Pricing } from './pricing'
 import { answered, check, questionsFor, STATUS_LABEL } from './compat'
 import { buildEstimate, type Estimate, type LineItem } from './estimate'
-import { shown, type Address, type Form } from './state'
+import { badComputer, needsTerminal, onTrial, shown, type Address, type Form } from './state'
 
 export const PROVINCES = [['ON', 'Ontario'], ['AB', 'Alberta'], ['BC', 'British Columbia'], ['MB', 'Manitoba'], ['NB', 'New Brunswick'], ['NL', 'Newfoundland and Labrador'], ['NS', 'Nova Scotia'], ['NT', 'Northwest Territories'], ['NU', 'Nunavut'], ['PE', 'Prince Edward Island'], ['QC', 'Quebec'], ['SK', 'Saskatchewan'], ['YT', 'Yukon']] as const
 
@@ -28,7 +28,7 @@ export function validate(step: number, f: Form): Errors {
     for (const d of shown(f)) {
       const dev = f.devices[d]
       if (!dev.choice) { if (d !== 'customer_display') e[`devices.${d}.choice`] = `${DEVICE_NAMES[d]}: tell us if you have one or need one.` }
-      else if (dev.choice === 'have') for (const q of questionsFor(d, dev.answers)) if (!dev.answers[q.id]) e[`devices.${d}.${q.id}`] = `${nameOf(d, dev.choice)}: ${q.label} "Not sure" is fine.`
+      else if (dev.choice === 'have' && !(d === 'pos_terminal' && badComputer(f))) for (const q of questionsFor(d, dev.answers)) if (!dev.answers[q.id]) e[`devices.${d}.${q.id}`] = `${nameOf(d, dev.choice)}: ${q.label} "Not sure" is fine.`
     }
     if (!f.registers) e.registers = 'Choose how many registers you have.'
   }
@@ -53,7 +53,7 @@ const tidyAddress = (a: Address): Address => ({ street: a.street.trim(), unit: a
 export function buildPayload(f: Form, honeypot = '', turnstileToken = '') {
   const t = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v])) as T
   return {
-    intent: f.intent,
+    intent: onTrial(f) ? 'trial' : 'buy',
     plan: f.plan,
     devices: Object.fromEntries(shown(f).map((d) => {
       const dev = f.devices[d]
@@ -86,7 +86,7 @@ export function readResponse(j: any, f: Form, p: Pricing): Success | null {
     const free = estimate.lineItems.filter((l) => l.amountCents === 0 && !theirs.some((t) => t.amountCents === 0))
     const total = theirs.reduce((s, l) => s + l.amountCents, 0)
     estimate.lineItems = [...(theirs as LineItem[]), ...free]
-    if (f.intent === 'trial') estimate.afterTrialCents = total
+    if (onTrial(f)) estimate.afterTrialCents = total
     else estimate.firstPaymentCents = j.estimate.firstPaymentCents
     if (cents(j.estimate.recurring?.amountCents)) estimate.recurring.amountCents = j.estimate.recurring.amountCents
   }
@@ -114,7 +114,8 @@ export function summary(f: Form, p: Pricing): string {
   const L: string[] = []
   const add = (k: string, v: string) => { if (v.trim()) L.push(`${k}: ${v.trim()}`) }
   const head = (h: string) => L.push('', h.toUpperCase())
-  L.push(f.intent === 'trial' ? `Request: ${p.trialDays}-day free trial` : 'Request: Buy Vantis')
+  const trial = onTrial(f), equipmentFirst = needsTerminal(f)
+  L.push(trial ? `Request: ${p.trialDays}-day free trial` : equipmentFirst ? `Request: Equipment first, then ${p.trialDays} free days` : 'Request: Buy Vantis')
   L.push(`Plan: ${f.plan === 'annual' ? `Annual, ${money(p.annualCents)} a year` : `Monthly, ${money(p.monthlyCents)} a month`}`)
   add('Registers', f.registers === '3' ? '3 or more' : f.registers)
   head('Equipment')
@@ -124,11 +125,13 @@ export function summary(f: Form, p: Pricing): string {
     if (dev.choice !== 'have') { L.push(`${DEVICE_NAMES[d]}: I need one`); continue }
     const bits = questionsFor(d, dev.answers).map((q) => q.options.find((o) => o.v === dev.answers[q.id])?.l).filter(Boolean)
     L.push(`${nameOf(d, 'have')}: I have one${dev.makeModel.trim() ? ` (${dev.makeModel.trim()})` : ''}. ${bits.join(', ')}${answered(d, dev.answers) ? `. ${STATUS_LABEL[check(d, dev.answers).status]}` : ''}`)
+    if (d === 'pos_terminal' && badComputer(f)) L.push('POS terminal: added to the order')
     add('  Also', dev.details)
   }
   head('Estimate')
   for (const l of est.lineItems) L.push(`${l.label}: ${money(l.amountCents)}`)
-  L.push(f.intent === 'trial' ? `First payment after the trial: ${money(est.afterTrialCents ?? 0)}` : `First payment: ${money(est.firstPaymentCents)}`)
+  L.push(trial ? `First payment after the trial: ${money(est.afterTrialCents ?? 0)}` : `First payment${equipmentFirst ? ' (equipment only)' : ''}: ${money(est.firstPaymentCents)}`)
+  if (equipmentFirst) L.push(subscriptionText(p))
   L.push(TAX_NOTE)
   head('Pharmacy')
   add('Legal name', f.pharmacy.legalName); add('Pharmacy', f.pharmacy.pharmacyName); add('Banner', f.pharmacy.banner)

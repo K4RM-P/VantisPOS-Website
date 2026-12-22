@@ -76,9 +76,9 @@ export function check(device: DeviceId, answers: Answers): Result {
       if (os === 'mac') return no('Vantis runs on Windows, not on a Mac. We\'ll help you choose a Windows computer.')
       if (os === 'chromebook') return no('Vantis runs on Windows, not on a Chromebook. We\'ll help you choose a Windows computer.')
       if (os === 'windows_7' || os === 'windows_8') return no('Vantis needs Windows 10 or 11. We\'ll help you choose a newer computer.')
+      if (os === 'windows_10_32bit') return no('Vantis needs 64-bit Windows. We\'ll help you choose another computer.')
       if (ram === 'under_8') return no('Vantis needs at least 8 GB of memory. We\'ll help you upgrade or choose another computer.')
       if (storage === 'hdd') return no('Vantis needs a solid-state drive (SSD). We\'ll help you upgrade or choose another computer.')
-      if (os === 'windows_10_32bit') return configure('Vantis needs 64-bit Windows. We\'ll check whether yours can be switched.')
       if ((os === 'windows_10' || os === 'windows_11') && ram === '8_or_more' && storage === 'ssd') {
         if (age === 'under_6') return ok('Your computer is ready for Vantis.')
         if (age === '6_or_more') return configure('Your computer is a little older. We\'ll check it with you and set Vantis up on it.')

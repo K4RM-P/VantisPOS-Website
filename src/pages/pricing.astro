@@ -6,19 +6,20 @@ import Faq from '../components/Faq.astro'
 import Cta from '../components/Cta.astro'
 import { bookProps } from '../lib/booking'
 import { pricing, included } from '../data/pricing'
-import { annualPerMonth, DEVICE_NAMES, discountFor, EQUIPMENT_DETAIL, EQUIPMENT_IDS, equipmentTotal, money, TAX_NOTE } from '../lib/getvantis/pricing'
+import { annualPerMonth, DEVICE_NAMES, discountFor, EQUIPMENT_DETAIL, EQUIPMENT_IDS, equipmentTotal, money, subscriptionText, TAX_NOTE, trialNote } from '../lib/getvantis/pricing'
 import { faqGroups } from '../data/faq'
 const discount = discountFor(pricing, EQUIPMENT_IDS)
-const total = equipmentTotal(pricing) + pricing.annualCents
+const total = equipmentTotal(pricing)
 const pricingFaq = faqGroups.find((g) => g.group === 'Plans and paying')!.items
 ---
-<BaseLayout title="Pricing" description={`Vantis is ${money(annualPerMonth(pricing))} a month billed annually, or ${money(pricing.monthlyCents)} month to month. Everything is included. Start with a ${pricing.trialDays}-day free trial. ${TAX_NOTE}`} ogImage="pricing">
+<BaseLayout title="Pricing" description={`Vantis is ${money(annualPerMonth(pricing))} a month billed annually, or ${money(pricing.monthlyCents)} month to month. Everything is included. Try it free for ${pricing.trialDays} days on your own Windows computer. ${TAX_NOTE}`} ogImage="pricing">
   <PageHeader eyebrow="Pricing" title="Two plans. Everything included." lead="Set it up yourself in about 20 minutes. Prefer a hand? Book a call and we'll walk you through it.">
     <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       <a href="/get-vantis" class="btn btn-primary btn-pill">Get Vantis</a>
       <a href="/get-vantis?intent=trial" class="btn btn-secondary btn-pill">Start with a {pricing.trialDays}-day free trial</a>
       <a {...bookProps('demo')} class="btn btn-secondary btn-pill">Book a call</a>
     </div>
+    <p class="mt-5 max-w-2xl">{trialNote(pricing)}</p>
   </PageHeader>
   <section class="mx-auto max-w-5xl px-5 py-14 md:py-20" aria-label="Plans">
     <PlanCards actions heading="h2" />
@@ -39,10 +40,10 @@ const pricingFaq = faqGroups.find((g) => g.group === 'Plans and paying')!.items
         <tbody>
           {EQUIPMENT_IDS.map((d) => <tr class="border-b border-slate-200"><th scope="row" class="px-5 py-3 font-medium text-ink">{DEVICE_NAMES[d]}<span class="block text-sm font-normal text-slate-600">{EQUIPMENT_DETAIL[d]}</span></th><td class="num px-5 py-3 text-right font-medium text-ink">{money(pricing.equipment[d])}</td></tr>)}
           {discount && <tr class="border-b border-slate-200"><th scope="row" class="px-5 py-3 font-medium text-ink">{discount.name}</th><td class="num px-5 py-3 text-right font-medium text-ink">{money(-discount.amountCents)}</td></tr>}
-          <tr class="border-b border-slate-200"><th scope="row" class="px-5 py-3 font-medium text-ink">Vantis annual plan, first year</th><td class="num px-5 py-3 text-right font-medium text-ink">{money(pricing.annualCents)}</td></tr>
         </tbody>
-        <tfoot><tr class="text-lg text-ink"><th scope="row" class="px-5 py-4 font-semibold">All five items, with your first year</th><td class="num px-5 py-4 text-right font-semibold">{money(total)}</td></tr></tfoot>
+        <tfoot><tr class="text-lg text-ink"><th scope="row" class="px-5 py-4 font-semibold">All five items</th><td class="num px-5 py-4 text-right font-semibold">{money(total)}</td></tr></tfoot>
       </table>
+      <p class="mt-4">With our POS terminal, your first payment is the equipment only. {subscriptionText(pricing)}</p>
       <p class="mt-4 text-sm">{TAX_NOTE} {pricing.shippingNote}</p>
       <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap"><a href="/get-vantis?intent=buy" class="btn btn-primary">Build your order</a><a href="/equipment" class="btn btn-secondary">See what works with Vantis</a><a {...bookProps('equipment')} class="btn btn-secondary">Book a call</a></div>
     </div>

@@ -4,10 +4,10 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { check, QUESTIONS, type Answers } from '../../src/lib/getvantis/compat'
-import { DEVICE_IDS, EQUIPMENT_IDS, FALLBACK_PRICING } from '../../src/lib/getvantis/pricing'
+import { DEVICE_IDS, EQUIPMENT_IDS, FALLBACK_PRICING, freeDaysText, subscriptionText } from '../../src/lib/getvantis/pricing'
 import { buildPayload, readResponse } from '../../src/lib/getvantis/submit'
 import { buildEstimate } from '../../src/lib/getvantis/estimate'
-import { ordered, type Device } from '../../src/lib/getvantis/state'
+import { needsTerminal, ordered, type Device } from '../../src/lib/getvantis/state'
 import { filled } from './fixture'
 
 const file = ['portal-master', 'vantis-portal'].map((r) => join(homedir(), 'Developer', r, 'src/lib/compatibility.ts')).find(existsSync)
@@ -38,7 +38,10 @@ it.skipIf(!lib || !existsSync(`${lib}sales/schema.ts`))('sends a body the portal
     const quote = pricing.buildQuote(plan, EQUIPMENT_IDS.map((d) => pricing.equipmentLine(d)))
     const p = FALLBACK_PRICING
     const ours = buildEstimate(f, p), read = readResponse({ reference: 'VREQ-2345', estimate: pricing.toEstimate(quote) }, f, p)!.estimate
-    expect(intent === 'trial' ? ours.afterTrialCents : ours.firstPaymentCents).toBe(quote.first_payment_cents)
+    expect(ours.firstPaymentCents).toBe(quote.first_payment_cents)
+    expect(ours.equipmentFirst).toBe(pricing.isEquipmentFirst(quote))
+    expect(subscriptionText(p)).toBe(pricing.subscriptionText(p.trialDays))
+    expect(freeDaysText(p)).toBe(pricing.freeDaysText(p.trialDays))
     expect([read.firstPaymentCents, read.afterTrialCents, read.recurring]).toEqual([ours.firstPaymentCents, ours.afterTrialCents, ours.recurring])
   }
 })
@@ -49,15 +52,22 @@ it.skipIf(!lib || !existsSync(`${lib}sales/schema.ts`))('orders the same equipme
   const pricing = await import(/* @vite-ignore */ `${lib}pricing.ts`)
   expect(FALLBACK_PRICING.discount).toEqual({ name: pricing.SET_DISCOUNT.name, amountCents: pricing.SET_DISCOUNT.amountCents, requires: pricing.SET_DISCOUNT.requires, note: pricing.SET_DISCOUNT.note })
   const one = (choice: Device['choice']): Device => ({ choice, answers: {}, makeModel: '', details: '' })
-  for (let n = 0; n < 2 ** EQUIPMENT_IDS.length; n++) for (const screen of ['', 'have', 'none'] as const) {
-    const f = filled()
+  const good = { os: 'windows_11', ram: '8_or_more', storage: 'ssd', age: 'under_6' }
+  const computers: Answers[] = [{}, good, ...['mac', 'chromebook', 'windows_10_32bit', 'windows_7'].map((os) => ({ ...good, os })), { ...good, ram: 'under_8' }, { ...good, age: '6_or_more' }]
+  for (let n = 0; n < 2 ** EQUIPMENT_IDS.length; n++) for (const screen of ['', 'have', 'none'] as const) for (const pc of computers) {
+    const f = filled({ intent: 'trial' })
     EQUIPMENT_IDS.forEach((d, i) => { f.devices[d] = one(n & (2 ** i) ? 'need' : 'have') })
     f.devices.customer_display = one(screen)
+    f.devices.pos_terminal.answers = pc
     const parsed = signupSchema.safeParse(buildPayload(f))
     expect(parsed.error?.issues).toBeUndefined()
     const theirs = portal.resolveDevices(parsed.data.devices, { choice: 'need' })
     const need = EQUIPMENT_IDS.filter((d) => theirs[d]?.choice === 'need')
     expect(need).toEqual(ordered(f))
-    expect(buildEstimate(f, FALLBACK_PRICING).firstPaymentCents).toBe(pricing.buildQuote('annual', need.map((d) => pricing.equipmentLine(d))).first_payment_cents)
+    const quote = pricing.buildQuote('annual', need.map((d) => pricing.equipmentLine(d))), ours = buildEstimate(f, FALLBACK_PRICING)
+    expect(ours.afterTrialCents ?? ours.firstPaymentCents).toBe(quote.first_payment_cents)
+    // Both sides agree on who gets a free trial
+    expect(needsTerminal(f)).toBe(!pricing.canTrial(quote))
+    expect(buildPayload(f).intent).toBe(pricing.canTrial(quote) ? 'trial' : 'buy')
   }
 })

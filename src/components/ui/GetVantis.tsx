@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { DEVICE_NAMES, annualPerMonth, discountFor, money, nameOf, TAX_NOTE, yearlySaving, type DeviceId, type Pricing } from '../../lib/getvantis/pricing'
+import { DEVICE_NAMES, annualPerMonth, discountFor, freeDaysText, money, nameOf, subscriptionText, TAX_NOTE, yearlySaving, type DeviceId, type Pricing } from '../../lib/getvantis/pricing'
 import { answered, check, questionsFor, STATUS_LABEL, type Status } from '../../lib/getvantis/compat'
 import { blocked, buildEstimate, type Estimate } from '../../lib/getvantis/estimate'
-import { clear, emptyForm, load, ordered, save, shown, withIntent, type Address, type Form, type Intent } from '../../lib/getvantis/state'
+import { badComputer, clear, emptyForm, load, needsTerminal, onTrial, ordered, save, shown, withIntent, type Address, type Form, type Intent } from '../../lib/getvantis/state'
 import { formatPostal, mailto, PROVINCES, send, summary, validate, type Errors, type Success } from '../../lib/getvantis/submit'
 import { bookProps, contactHref, type Topic } from '../../lib/booking'
 import { TURNSTILE_SITE_KEY } from '../../config/site'
@@ -91,7 +91,7 @@ export default function GetVantis({ pricing }: { pricing: Pricing }) {
     } catch { setStatus('failed'); setTries((n) => n + 1) }
   }
 
-  const trial = form.intent === 'trial'
+  const trial = onTrial(form)
   const count = Object.keys(errors).length
   const cur = STEPS[step]
 
@@ -109,7 +109,7 @@ export default function GetVantis({ pricing }: { pricing: Pricing }) {
 
           <h2 ref={heading} tabIndex={-1} className="mt-8 text-3xl font-semibold text-ink outline-none md:text-4xl">{cur.title}</h2>
           <div className="mt-6">
-            {step === 0 && <Start {...{ pricing, start }} />}
+            {step === 0 && <Start {...{ form, pricing, start }} />}
             {step === 1 && <Equipment {...{ form, patch, errors, pricing }} />}
             {step === 2 && <Plan {...{ form, patch, pricing }} />}
             {step === 3 && <EstimateStep {...{ form, pricing }} />}
@@ -144,7 +144,10 @@ const Talk = ({ topic }: { topic: Topic }) => (
   <p className="mt-8 border-t border-slate-200 pt-4 text-slate-700">Prefer to talk it through? <a className="link" {...bookProps(topic)}>Book a call</a> or <a className="link" href={contactHref(topic)}>contact us</a>.</p>
 )
 
-function Start({ pricing, start }: { pricing: Pricing; start: (i: Intent) => void }) {
+/** Takes the place of the free trial when they need our terminal. */
+const FreeDays = ({ pricing }: { pricing: Pricing }) => <p className="rounded-xl border border-teal bg-teal-light p-5 font-semibold text-ink" data-free-days>{freeDaysText(pricing)}</p>
+
+function Start({ form, pricing, start }: { form: Form; pricing: Pricing; start: (i: Intent) => void }) {
   const cls = 'card flex w-full flex-col items-start p-6 text-left'
   return (
     <div className="grid gap-5 md:grid-cols-2">
@@ -153,17 +156,17 @@ function Start({ pricing, start }: { pricing: Pricing; start: (i: Intent) => voi
         <span className="mt-2 flex-1">From {money(annualPerMonth(pricing))} a month. {TAX_NOTE} Use the equipment you have, or add what you need.</span>
         <span className="mt-5 font-semibold text-teal-dark">Build my order <span aria-hidden="true">&rarr;</span></span>
       </button>
-      <button type="button" onClick={() => start('trial')} className={cls}>
+      {needsTerminal(form) ? <FreeDays pricing={pricing} /> : <button type="button" onClick={() => start('trial')} className={cls}>
         <span className="font-display text-2xl font-semibold text-ink">Start a {pricing.trialDays}-day free trial</span>
-        <span className="mt-2 flex-1">Use Vantis on your own computer free for {pricing.trialDays} days, then choose a plan. You can add equipment when you buy.</span>
+        <span className="mt-2 flex-1">Use Vantis on your own Windows computer free for {pricing.trialDays} days, then choose a plan. You can add equipment when you buy.</span>
         <span className="mt-5 font-semibold text-teal-dark">Try it free <span aria-hidden="true">&rarr;</span></span>
-      </button>
+      </button>}
     </div>
   )
 }
 
 function Equipment({ form, patch, errors, pricing }: { form: Form; patch: Patch; errors: Errors; pricing: Pricing }) {
-  const trial = form.intent === 'trial'
+  const trial = onTrial(form)
   return (
     <div className="space-y-5">
       <p className="text-lg">{trial ? 'Tell us what you will use for the trial. You can order equipment later.' : 'Use what you have, and buy only what you need. If you use your own, we check it right away.'}</p>
@@ -189,7 +192,8 @@ function DeviceCard({ d, form, patch, errors, pricing }: { d: DeviceId; form: Fo
   const set = (p: Partial<Form['devices'][DeviceId]>) => patch((f) => ({ ...f, devices: { ...f.devices, [d]: { ...f.devices[d], ...p } } }))
   const sold = d === 'customer_display' ? null : d
   const pc = d === 'pos_terminal'
-  const result = dev.choice === 'have' && answered(d, dev.answers) ? check(d, dev.answers) : null
+  const replaced = pc && badComputer(form)
+  const result = dev.choice === 'have' && (replaced || answered(d, dev.answers)) ? check(d, dev.answers) : null
   return (
     <section className="rounded-xl border border-slate-300 bg-white p-5" aria-labelledby={`h-${d}`} data-device={d}>
       <h3 id={`h-${d}`} className="mb-3 text-xl font-semibold text-ink">{DEVICE_NAMES[d]}{!sold && <span className="font-normal text-slate-600"> (optional)</span>}</h3>
@@ -198,7 +202,7 @@ function DeviceCard({ d, form, patch, errors, pricing }: { d: DeviceId; form: Fo
       <Choices k={`${key}.choice`} label={`${DEVICE_NAMES[d]}: do you have one?`} hideLabel stretch value={dev.choice} onChange={(v) => set({ choice: v as 'have' | 'need' | 'none' })} err={errors[`${key}.choice`]}
         options={[{ v: 'have', l: pc ? 'I have my own computer' : 'I have one' }, sold ? { v: 'need', l: 'I need one' } : { v: 'none', l: 'No second screen' }]} />
       {dev.choice === 'need' && sold && (
-        <p className="mt-4 text-ink"><strong className="num">{money(pricing.equipment[sold])}</strong>. {form.intent === 'trial' ? 'You can order it when you buy.' : 'It works with Vantis.'}</p>
+        <p className="mt-4 text-ink"><strong className="num">{money(pricing.equipment[sold])}</strong>. {onTrial(form) ? 'You can order it when you buy.' : 'It works with Vantis.'}</p>
       )}
       {dev.choice === 'have' && (
         <div className="mt-5 space-y-5">
@@ -218,9 +222,11 @@ function DeviceCard({ d, form, patch, errors, pricing }: { d: DeviceId; form: Fo
               {STATUS_LABEL[result.status]}
             </p>
             <p className="mt-1">{result.reason}</p>
-            {result.status === 'not_compatible' && <button type="button" onClick={() => set({ choice: 'need' })} className="btn btn-secondary mt-3">Switch to "I need one"</button>}
+            {replaced && <p className="mt-2 font-semibold">Our POS terminal is added to your order: {money(pricing.equipment.pos_terminal)}.</p>}
+            {result.status === 'not_compatible' && !replaced && <button type="button" onClick={() => set({ choice: 'need' })} className="btn btn-secondary mt-3">Switch to "I need one"</button>}
           </div>
         )}
+        {pc && needsTerminal(form) && <div className="mt-5"><FreeDays pricing={pricing} /></div>}
       </div>
     </section>
   )
@@ -234,7 +240,7 @@ function Plan({ form, patch, pricing }: { form: Form; patch: Patch; pricing: Pri
   return (
     <div>
       <fieldset>
-        <legend className="text-lg">{form.intent === 'trial' ? `Nothing to pay for ${pricing.trialDays} days. Pick the plan you would like after that. You can change your mind.` : 'Both plans include everything.'}</legend>
+        <legend className="text-lg">{onTrial(form) ? `Nothing to pay for ${pricing.trialDays} days. Pick the plan you would like after that. You can change your mind.` : needsTerminal(form) ? `Both plans include everything. Pick the one you would like after your ${pricing.trialDays} free days.` : 'Both plans include everything.'}</legend>
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           {plans.map((o) => (
             <label key={o.v} className={`relative block cursor-pointer rounded-xl border-2 bg-white p-6 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal ${form.plan === o.v ? 'border-teal-dark bg-teal-wash' : 'border-slate-300 hover:border-teal'}`}>
@@ -264,6 +270,7 @@ function Lines({ estimate, trial, pricing }: { estimate: Estimate; trial: boolea
           <p className="mt-1">Here is what you would pay if you buy after the trial.</p>
         </div>
       )}
+      {estimate.equipmentFirst && <div className="mb-5"><FreeDays pricing={pricing} /></div>}
       <dl className="rounded-xl border border-slate-300 bg-white px-5">
         {estimate.lineItems.map((l) => (
           <div key={l.label} className="flex justify-between gap-4 border-b border-slate-200 py-3">
@@ -272,10 +279,10 @@ function Lines({ estimate, trial, pricing }: { estimate: Estimate; trial: boolea
           </div>
         ))}
         <div className="flex justify-between gap-4 py-4 text-lg font-semibold text-ink">
-          <dt>{trial ? 'First payment after the trial' : 'First payment'}</dt><dd className="num" data-total>{money(total)}</dd>
+          <dt>{trial ? 'First payment after the trial' : estimate.equipmentFirst ? 'First payment, equipment only' : 'First payment'}</dt><dd className="num" data-total>{money(total)}</dd>
         </div>
       </dl>
-      <p className="mt-4">Then {money(estimate.recurring.amountCents)} a {estimate.recurring.interval}. {TAX_NOTE}</p>
+      <p className="mt-4">{estimate.equipmentFirst ? subscriptionText(pricing) : `Then ${money(estimate.recurring.amountCents)} a ${estimate.recurring.interval}.`} {TAX_NOTE}</p>
     </>
   )
 }
@@ -286,7 +293,7 @@ function EstimateStep({ form, pricing }: { form: Form; pricing: Pricing }) {
   const shipping = ordered(form).length > 0
   return (
     <div>
-      <Lines estimate={est} trial={form.intent === 'trial'} pricing={pricing} />
+      <Lines estimate={est} trial={onTrial(form)} pricing={pricing} />
       {shipping && pricing.shippingNote && <p className="mt-2">{pricing.shippingNote}</p>}
       {Number(form.registers) > 1 && <p className="mt-2">This covers equipment for one register. We'll go over the others with you.</p>}
       {bad.length > 0 && <p className="mt-4 rounded-lg border border-red-300 bg-red-50 p-4 text-red-900">Won't work with Vantis: {bad.map((d) => nameOf(d, 'have')).join(', ')}. You'll need to replace {bad.length > 1 ? 'these' : 'this'} first. Go back to add {bad.length > 1 ? 'them' : 'one'} to your order.</p>}
@@ -371,12 +378,13 @@ function Review({ form, pricing, go }: { form: Form; pricing: Pricing; go: (s: n
   )
   return (
     <div className="space-y-5">
-      <Box title="Request" to={0}><Row k="You chose" v={form.intent === 'trial' ? `${pricing.trialDays}-day free trial` : 'Buy Vantis'} /></Box>
+      <Box title="Request" to={0}><Row k="You chose" v={onTrial(form) ? `${pricing.trialDays}-day free trial` : needsTerminal(form) ? `Buy equipment first, then ${pricing.trialDays} free days` : 'Buy Vantis'} /></Box>
       <Box title="Equipment" to={1}>
         {shown(form).map((d) => {
           const dev = form.devices[d]
           if (d === 'customer_display' && dev.choice !== 'have') return <Row key={d} k={DEVICE_NAMES[d]} v="No second screen" />
           const st = dev.choice === 'have' && answered(d, dev.answers) ? STATUS_LABEL[check(d, dev.answers).status] : ''
+          if (d === 'pos_terminal' && badComputer(form)) return <Row key={d} k={DEVICE_NAMES[d]} v={`Added to your order (${money(pricing.equipment.pos_terminal)}). Your own computer won't work with Vantis.`} />
           return <Row key={d} k={nameOf(d, dev.choice)} v={d !== 'customer_display' && dev.choice === 'need' ? `I need one (${money(pricing.equipment[d])})` : [`I have one${dev.makeModel.trim() ? `: ${dev.makeModel}` : ''}`, st, dev.details].filter((x) => x.trim()).join('. ')} />
         })}
         <Row k="Registers" v={form.registers === '3' ? '3 or more' : form.registers} />
@@ -389,7 +397,7 @@ function Review({ form, pricing, go }: { form: Form; pricing: Pricing; go: (s: n
         <Row k="Shipping" v={s.shippingSameAsPharmacy ? 'Same as the pharmacy' : addr(s.shippingAddress)} /><Row k="Notes" v={s.notes} />
         <Row k="Call" v={form.wantsCall ? `Yes: ${CALL_TOPICS.find((t) => t.v === form.callTopic)?.l}` : 'No'} />
       </Box>
-      <section aria-label="Estimate"><Lines estimate={buildEstimate(form, pricing)} trial={form.intent === 'trial'} pricing={pricing} /></section>
+      <section aria-label="Estimate"><Lines estimate={buildEstimate(form, pricing)} trial={onTrial(form)} pricing={pricing} /></section>
       <p className="rounded-xl bg-teal-wash p-5 text-lg font-semibold text-ink">Nothing to pay yet.</p>
     </div>
   )
@@ -413,9 +421,15 @@ function Failed({ form, pricing }: { form: Form; pricing: Pricing }) {
 }
 
 function Done({ done, form, pricing, heading }: { done: Success; form: Form; pricing: Pricing; heading: React.RefObject<HTMLHeadingElement | null> }) {
-  const trial = form.intent === 'trial'
+  const trial = onTrial(form)
   const ships = ordered(form).length > 0
-  const next = [
+  const next = needsTerminal(form) ? [
+    'We review your request and contact you within one business day.',
+    'We email you a link to your Vantis account.',
+    'You pay for your equipment by Interac e-Transfer, and we ship it to you.',
+    `You set up Vantis on your new terminal. Your ${pricing.trialDays} free days start then.`,
+    'Your subscription payment is due when your free days end.',
+  ] : [
     'We review your request and contact you within one business day.',
     'We email you a link to your Vantis account.',
     trial ? 'You pay by Interac e-Transfer when the trial ends, if you decide to keep Vantis.' : 'You pay by Interac e-Transfer.',
