@@ -4,8 +4,8 @@ import { PORTAL_URL, CONTACT_EMAIL, PHONE } from '../config/site'
 import { features } from '../data/features'
 const year = new Date().getFullYear()
 const cols = [
-  { h: 'Product', links: [...features.map((f) => ({ href: `/features/${f.slug}`, label: f.nav })), { href: '/hardware', label: 'Hardware' }] },
-  { h: 'Company', links: [{ href: '/pricing', label: 'Pricing' }, { href: '/get-started', label: 'Get started' }, { href: '/switching', label: 'Switching' }, { href: '/security', label: 'Security' }, { href: '/help', label: 'Help centre' }, { href: '/about', label: 'About' }, { href: '/faq', label: 'FAQ' }, { href: '/contact', label: 'Contact' }] },
+  { h: 'Product', links: [...features.map((f) => ({ href: `/features/${f.slug}`, label: f.nav })), { href: '/equipment', label: 'Equipment' }, { href: '/demo', label: 'Demo' }] },
+  { h: 'Company', links: [{ href: '/get-vantis', label: 'Get Vantis' }, { href: '/pricing', label: 'Pricing' }, { href: '/get-started', label: 'How it works' }, { href: '/switching', label: 'Switching' }, { href: '/security', label: 'Security' }, { href: '/help', label: 'Help centre' }, { href: '/about', label: 'About' }, { href: '/faq', label: 'FAQ' }, { href: '/contact', label: 'Contact' }] },
 ]
 const legal = [{ href: '/privacy', label: 'Privacy' }, { href: '/terms', label: 'Terms' }]
 ---

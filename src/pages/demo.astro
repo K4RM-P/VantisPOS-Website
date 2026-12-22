@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import PageHeader from '../components/PageHeader.astro'
+import Screen from '../components/Screen.astro'
+import { DEMO_URL } from '../config/site'
+import { bookProps } from '../lib/booking'
+const shots = [
+  { file: 'checkout-cart', alt: 'Vantis checkout with items in the cart and a large Pay button', cap: 'Ring up a sale' },
+  { file: 'checkout-split', alt: 'Vantis payment window splitting a sale across cards', cap: 'Split a payment' },
+  { file: 'customer-tab', alt: 'A customer tab in Vantis with every charge and payment listed', cap: 'Put it on a tab' },
+  { file: 'reports', alt: 'Vantis reports with gross, returns and net sales', cap: 'See the reports' },
+]
+---
+<BaseLayout title="Try the demo" description="Try Vantis in your browser with sample data. Ring up a sale, split a payment, put it on a tab and see the reports. Nothing is saved." ogImage="demo">
+  <PageHeader eyebrow="Demo" title="Try Vantis in your browser" lead="Try Vantis with sample data. Ring up a sale, split a payment, put it on a tab, see the reports. Nothing you do here is saved." />
+  <section class="mx-auto max-w-7xl px-3 py-8 md:px-5 md:py-12">
+    <div id="demo" data-url={DEMO_URL}>
+      <div class="overflow-hidden rounded-xl border border-slate-300 bg-white shadow-[0_20px_40px_-24px_rgba(8,80,65,.35)]">
+        <div class="flex h-12 items-center justify-between gap-3 border-b border-slate-200 bg-slate-100 px-4">
+          <span class="text-sm font-medium text-slate-700" id="demo-label">Vantis demo</span>
+          <a id="demo-full" href={DEMO_URL} target="_blank" rel="noopener" class="tap link invisible text-sm font-semibold">Open full screen</a>
+        </div>
+        <div id="demo-stage" class="relative h-[70vh] max-h-[860px] min-h-[420px] bg-slate-50">
+          <p id="demo-wait" role="status" class="absolute inset-0 flex items-center justify-center p-6 text-center text-lg">Loading the demo</p>
+          <video id="demo-video" class="absolute inset-0 h-full w-full bg-[#0D0F10] object-contain" controls playsinline preload="none" poster="/video/vantis-tour.webp" aria-label="A short video tour of Vantis" hidden><source src="/video/vantis-tour.mp4" type="video/mp4" /></video>
+        </div>
+      </div>
+      <p id="demo-tip" class="mt-3 px-2 text-sm lg:hidden">The demo is made for a till screen. It is easier to use on a computer or tablet.</p>
+    </div>
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
+      <a href="/get-vantis?intent=trial" class="btn btn-primary btn-pill">Start a free trial</a>
+      <a href="/get-vantis" class="btn btn-secondary btn-pill">Get Vantis</a>
+      <a {...bookProps('demo')} class="btn btn-secondary btn-pill">Book a call</a>
+    </div>
+  </section>
+  <section id="demo-shots" class="mx-auto max-w-6xl px-5 pb-16 md:pb-24">
+    <h2 class="text-2xl font-semibold text-ink md:text-3xl">What you can do</h2>
+    <ul class="mt-6 grid gap-8 md:grid-cols-2">
+      {shots.map((s) => <li><Screen file={s.file} alt={s.alt} /><p class="mt-3 text-lg font-semibold text-ink">{s.cap}</p></li>)}
+    </ul>
+  </section>
+</BaseLayout>
+<script>
+  // Shows the live demo only when the address really serves the Vantis POS demo. Otherwise the video and screenshots take over.
+  const init = () => {
+    const root = document.getElementById('demo')
+    if (!root || root.dataset.started) return
+    const stage = document.getElementById('demo-stage')!, wait = document.getElementById('demo-wait')!, full = document.getElementById('demo-full')!
+    const video = document.getElementById('demo-video') as HTMLVideoElement, label = document.getElementById('demo-label')!, tip = document.getElementById('demo-tip')!
+    const url = root.dataset.url!
+    const fallback = () => {
+      stage.querySelector('iframe')?.remove()
+      wait.hidden = true; video.hidden = false; full.classList.add('invisible'); tip.hidden = true
+      label.textContent = 'The live demo is not available right now. Here is a short video instead.'
+    }
+    const start = async () => {
+      root.dataset.started = '1'
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(8000), credentials: 'omit' })
+        if (!res.ok || !/<title>[^<]*vantis\s?pos/i.test(await res.text())) throw new Error('not the demo')
+      } catch { return fallback() }
+      const f = document.createElement('iframe')
+      f.title = 'Vantis demo with sample data'
+      f.className = 'absolute inset-0 h-full w-full border-0'
+      f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-downloads')
+      f.allow = 'fullscreen'
+      const timer = setTimeout(fallback, 20000)
+      f.addEventListener('load', () => { clearTimeout(timer); wait.hidden = true; full.classList.remove('invisible') })
+      f.src = url
+      stage.append(f)
+    }
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); start() } }, { rootMargin: '200px' })
+    io.observe(stage)
+  }
+  document.addEventListener('astro:page-load', init)
+</script>

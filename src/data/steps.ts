@@ -1,7 +1,7 @@
 /** How a pharmacy gets Vantis. Shown on the home page, /switching and /get-started. */
 export const steps = [
-  { t: 'Book a call', p: 'Twenty minutes. See Vantis and ask anything.' },
-  { t: 'Pay by Interac e-Transfer', p: 'We send you the details. Your account turns on once it arrives.' },
-  { t: 'Sign in and create a key', p: 'Open your portal invite, sign in and create a license key.' },
-  { t: 'Download and set up', p: 'Set it up yourself in about 20 minutes. Prefer a hand? We\'ll walk you through it on a call.' },
+  { t: 'Send your request', p: 'Tell us what equipment you have, pick a plan and see your price. Or start a free trial.' },
+  { t: 'We get in touch', p: 'We review it, contact you within one business day, and email a link to your Vantis account.' },
+  { t: 'Pay by Interac e-Transfer', p: 'On a free trial, you pay when the trial ends, if you decide to keep Vantis.' },
+  { t: 'Download and set up', p: 'Set it up yourself in about 20 minutes. Prefer a hand? Book a call and we\'ll walk you through it.' },
 ]

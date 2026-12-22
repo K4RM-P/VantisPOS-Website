@@ -1,13 +1,15 @@
 ---
-export interface Props { title?: string; text?: string }
-const { title = 'Book a call', text = 'Twenty minutes. We will show you Vantis and answer your questions. No pressure and no slide deck.' } = Astro.props
+import Actions from './Actions.astro'
+import type { Topic } from '../lib/booking'
+export interface Props { title?: string; text?: string; topic?: Topic; demo?: boolean }
+const { title = 'Ready when you are', text = 'Tell us what you have and see your price in a few minutes. Prefer to talk first? Book a 20-minute call.', topic = 'demo', demo = true } = Astro.props
 ---
 <section class="bg-teal-dark text-white on-dark">
-  <div class="mx-auto max-w-6xl px-5 py-14 md:py-20 grid md:grid-cols-[1fr_auto] gap-8 items-center">
+  <div class="mx-auto max-w-6xl px-5 py-14 md:py-20 grid lg:grid-cols-[1fr_auto] gap-8 items-center">
     <div class="max-w-xl">
       <h2 class="text-3xl md:text-4xl font-semibold text-white">{title}</h2>
       <p class="mt-3 text-lg text-white/90">{text}</p>
     </div>
-    <a href="/contact" class="btn bg-white text-teal-dark hover:bg-teal-light">Book a call</a>
+    <Actions dark topic={topic} demo={demo} />
   </div>
 </section>

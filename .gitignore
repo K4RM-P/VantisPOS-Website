@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # claude code worktrees/scratch state
 .claude/
+
+# test output
+test-results/
+playwright-report/
