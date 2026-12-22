@@ -150,7 +150,7 @@ function Start({ pricing, start }: { pricing: Pricing; start: (i: Intent) => voi
     <div className="grid gap-5 md:grid-cols-2">
       <button type="button" onClick={() => start('buy')} className={cls}>
         <span className="font-display text-2xl font-semibold text-ink">Buy Vantis</span>
-        <span className="mt-2 flex-1">From {money(annualPerMonth(pricing))} a month. Use the equipment you have, or add what you need.</span>
+        <span className="mt-2 flex-1">From {money(annualPerMonth(pricing))} a month. {TAX_NOTE} Use the equipment you have, or add what you need.</span>
         <span className="mt-5 font-semibold text-teal-dark">Build my order <span aria-hidden="true">&rarr;</span></span>
       </button>
       <button type="button" onClick={() => start('trial')} className={cls}>
@@ -168,6 +168,7 @@ function Equipment({ form, patch, errors, pricing }: { form: Form; patch: Patch;
     <div className="space-y-5">
       <p className="text-lg">{trial ? 'Tell us what you will use for the trial. You can order equipment later.' : 'Use what you have, and buy only what you need. If you use your own, we check it right away.'}</p>
       {pricing.discount && <p className="rounded-xl border border-teal bg-teal-light p-5 font-semibold text-ink" data-save>{pricing.discount.note}</p>}
+      <p className="text-sm">{TAX_NOTE}</p>
       {shown(form).map((d) => <DeviceCard key={d} {...{ d, form, patch, errors, pricing }} />)}
       <div className="rounded-xl border border-slate-300 bg-white p-5">
         <Choices k="registers" label="How many registers do you have?" value={form.registers} onChange={(v) => patch((f) => ({ ...f, registers: v as Form['registers'] }))} err={errors.registers} options={[{ v: '1', l: '1' }, { v: '2', l: '2' }, { v: '3', l: '3 or more' }]} />
