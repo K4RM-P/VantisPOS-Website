@@ -6,8 +6,8 @@ import Cta from '../components/Cta.astro'
 import { faqGroups, allFaq } from '../data/faq'
 const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: allFaq.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })) }
 ---
-<BaseLayout title="Frequently asked questions" description="Answers on switching, your data, hardware, payments, pricing, support and cancellation for independent pharmacies considering Vantis." ogImage="faq" jsonLd={[ld]}>
-  <PageHeader eyebrow="FAQ" title="Questions owners ask" lead="If yours is missing, email us and we will answer it." />
+<BaseLayout title="Frequently asked questions" description="Answers on plans, the free trial, equipment, delivery, paying, switching, your data and support for independent pharmacies considering Vantis." ogImage="faq" jsonLd={[ld]}>
+  <PageHeader eyebrow="FAQ" title="Questions owners ask" lead="If yours is missing, contact us and we will answer it." />
   <section class="mx-auto max-w-4xl space-y-14 px-5 py-14 md:py-20">
     {faqGroups.map((g) => (
       <div><h2 class="mb-4 text-2xl font-semibold text-ink">{g.group}</h2><Faq items={g.items} /></div>

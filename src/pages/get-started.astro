@@ -3,18 +3,21 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import PageHeader from '../components/PageHeader.astro'
 import Steps from '../components/Steps.astro'
 import { PORTAL_URL } from '../config/site'
+import { bookProps } from '../lib/booking'
 ---
-<BaseLayout title="Get started" description="Get Vantis in four steps: book a call, pay by Interac e-Transfer, sign in to the portal and create a license key, then download and set up Vantis in about 20 minutes." ogImage="get-started">
-  <PageHeader eyebrow="Get started" title="Four steps. About 20 minutes of setup." lead="Set it up yourself. Prefer a hand? We'll walk you through it on a call." />
+<BaseLayout title="Get started" description="Get Vantis in four steps: send your request, hear from us within one business day, pay by Interac e-Transfer, then download and set up Vantis in about 20 minutes." ogImage="get-started">
+  <PageHeader eyebrow="Get started" title="Four steps. About 20 minutes of setup." lead="Set it up yourself in about 20 minutes. Prefer a hand? Book a call and we'll walk you through it." />
   <section class="mx-auto max-w-6xl px-5 py-14 md:py-20">
     <Steps heading="h2" />
     <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-      <a href="/contact" class="btn btn-primary btn-pill">Book a call</a>
+      <a href="/get-vantis" class="btn btn-primary btn-pill">Get Vantis</a>
+      <a href="/get-vantis?intent=trial" class="btn btn-secondary btn-pill">Start a free trial</a>
+      <a {...bookProps('demo')} class="btn btn-secondary btn-pill">Book a call</a>
       <a href={PORTAL_URL} class="btn btn-secondary btn-pill">Already a client? Sign in</a>
     </div>
     <div class="mt-12 grid gap-6 md:grid-cols-3">
-      <a href="/help/getting-started" class="card p-5"><h2 class="text-lg font-semibold text-ink">Read the full guide</h2><p class="mt-1">From the first call to your first sale.</p></a>
-      <a href="/help/system-requirements" class="card p-5"><h2 class="text-lg font-semibold text-ink">Check your computer</h2><p class="mt-1">Windows 10 or 11, 64-bit.</p></a>
+      <a href="/help/getting-started" class="card p-5"><h2 class="text-lg font-semibold text-ink">Read the full guide</h2><p class="mt-1">From your request to your first sale.</p></a>
+      <a href="/help/system-requirements" class="card p-5"><h2 class="text-lg font-semibold text-ink">Check your computer</h2><p class="mt-1">Windows 10 or 11, 8 GB of RAM and an SSD.</p></a>
       <a href="/help/get-help" class="card p-5"><h2 class="text-lg font-semibold text-ink">Need a hand?</h2><p class="mt-1">A setup call, or remote help.</p></a>
     </div>
   </section>

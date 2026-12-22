@@ -4,11 +4,12 @@ import PageHeader from '../../components/PageHeader.astro'
 import FeatureIcon from '../../components/FeatureIcon.astro'
 import Essentials from '../../components/Essentials.astro'
 import Cta from '../../components/Cta.astro'
+import Actions from '../../components/Actions.astro'
 import { ArrowRight } from 'lucide-react'
 import { features } from '../../data/features'
 ---
 <BaseLayout title="Features" description="Checkout, customer tabs, catalogue, pricing, ordering, discounts, reports and backups, built for the front store of an independent pharmacy." ogImage="features">
-  <PageHeader eyebrow="Features" title="Everything the front store needs" lead="Eight things that save time at the counter, plus the built-in essentials. Pick one to see how it works." />
+  <PageHeader eyebrow="Features" title="Everything the front store needs" lead="Eight things that save time at the counter, plus the built-in essentials. Pick one to see how it works."><Actions class="mt-7" /></PageHeader>
   <section class="mx-auto max-w-6xl px-5 py-14 md:py-20">
     <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
       {features.map((f) => (

@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import Screen from '../../components/Screen.astro'
 import WindowsWarning from '../../components/WindowsWarning.astro'
+import { bookProps, contactHref } from '../../lib/booking'
 import { helpPages, helpBySlug } from '../../data/help'
 import { ArrowRight } from 'lucide-react'
 
@@ -55,6 +56,6 @@ const ld = {
       <span><span class="eyebrow block">Next</span><span class="mt-1 block text-xl font-semibold text-ink">{next.title}</span></span>
       <ArrowRight size={22} aria-hidden="true" className="shrink-0 text-teal-dark transition-transform group-hover:translate-x-1" />
     </a>
-    <p class="mt-6 text-slate-700">Still stuck? <a class="link" href="/help/get-help">Get help</a>, or <a class="link" href="/contact">book a call</a>.</p>
+    <p class="mt-6 text-slate-700">Still stuck? <a class="link" {...bookProps('setup')}>Book a call</a> or <a class="link" href={contactHref('setup')}>contact us</a>.</p>
   </article>
 </BaseLayout>

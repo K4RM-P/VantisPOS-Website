@@ -2,28 +2,27 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import PageHeader from '../components/PageHeader.astro'
 import ContactForm from '../components/ui/ContactForm'
-import { BOOKING_URL, CONTACT_EMAIL, PHONE } from '../config/site'
+import { BOOKING_URL, CONTACT_EMAIL, PHONE, PORTAL_URL } from '../config/site'
 ---
-<BaseLayout title="Book a call" description="Book a 20-minute call about Vantis, or send a message to the Vantis team in Markham, Ontario." ogImage="contact" mobileBar={false}>
-  <PageHeader eyebrow="Contact" title="Book a 20-minute call" lead="We will show you Vantis and answer your questions." />
+<BaseLayout title="Contact" description="Book a 20-minute video call about Vantis, send a message, or report a problem. We are based in Markham, Ontario." ogImage="contact" mobileBar={false}>
+  <PageHeader eyebrow="Contact" title="Talk to us" lead="A demo, help choosing equipment, your order or your setup. Ask us anything." />
   <section class="mx-auto grid max-w-6xl gap-12 px-5 py-14 md:grid-cols-[1.4fr_1fr] md:py-20">
-    <div>
-      {BOOKING_URL && (
-        <div class="mb-12">
-          <h2 class="text-2xl font-semibold text-ink">Pick a time</h2>
-          <iframe src={BOOKING_URL} title="Book a call" class="mt-4 h-[700px] w-full rounded-xl border border-slate-300" loading="lazy"></iframe>
-        </div>
-      )}
-      <h2 class="text-2xl font-semibold text-ink">{BOOKING_URL ? 'Or send a message' : 'Send a message'}</h2>
+    <div id="message" class="scroll-mt-20">
+      <h2 class="text-2xl font-semibold text-ink">{BOOKING_URL ? 'Send a message' : 'Send a message or ask for a call'}</h2>
       <div class="mt-5 max-w-xl"><ContactForm client:load /></div>
     </div>
     <aside>
-      <h2 class="text-2xl font-semibold text-ink">Reach us directly</h2>
-      <ul class="mt-4 space-y-1">
-        <li><a class="tap link text-lg" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
-        {PHONE && <li><a class="tap link text-lg" href={`tel:${PHONE.replace(/[^+\d]/g, '')}`}>{PHONE}</a></li>}
+      <h2 class="text-2xl font-semibold text-ink">Other ways to reach us</h2>
+      <ul class="mt-5 space-y-4">
+        <li class="card p-5"><h3 class="text-lg font-semibold text-ink">Book a 20-minute video call</h3>
+          {BOOKING_URL
+            ? <><p class="mt-1">Pick a time that suits you.</p><a class="btn btn-primary mt-3" href={BOOKING_URL} target="_blank" rel="noopener">Book a call</a></>
+            : <p class="mt-1">Use the form and tell us a few times that suit you. We will send you a link.</p>}</li>
+        <li class="card p-5"><h3 class="text-lg font-semibold text-ink">Email</h3><a class="tap link text-lg" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+        {PHONE && <li class="card p-5"><h3 class="text-lg font-semibold text-ink">Phone</h3><a class="tap link text-lg" href={`tel:${PHONE.replace(/[^+\d]/g, '')}`}>{PHONE}</a></li>}
+        <li class="card p-5"><h3 class="text-lg font-semibold text-ink">Already a client?</h3><p class="mt-1">Press Report a problem in Vantis, or <a class="link" href={PORTAL_URL}>report it in the client portal</a>.</p></li>
       </ul>
-      <p class="mt-4">Based in Markham, Ontario. We reply as soon as we can.</p>
+      <p class="mt-5">Based in Markham, Ontario.</p>
     </aside>
   </section>
 </BaseLayout>

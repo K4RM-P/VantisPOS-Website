@@ -14,13 +14,15 @@ import Steps from '../components/Steps.astro'
 import Essentials from '../components/Essentials.astro'
 import { Picture } from 'astro:assets'
 import { faqGroups } from '../data/faq'
-import { plans, savings } from '../data/pricing'
+import PlanCards from '../components/PlanCards.astro'
+import { pricing } from '../data/pricing'
+import { bookProps } from '../lib/booking'
 import { screen } from '../lib/screens'
 import { YOUTUBE_VIDEO_ID } from '../config/site'
 
 const words = 'Modern Point of Sale for Independent Pharmacies'.split(' ')
 const hero = await getImage({ src: screen('checkout-cart'), format: 'avif', width: 1200 })
-const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does switching take?', 'Do I need to buy new hardware?', 'Where is my data stored?', 'What does it cost?'].includes(i.q))
+const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does switching take?', 'Can I use the equipment I have?', 'Where is my data stored?', 'What does Vantis cost?'].includes(i.q))
 ---
 <BaseLayout title="Vantis | Point of sale for independent pharmacies" description="Point of sale for independent pharmacies in Ontario. Split any sale, tabs you can explain, McKesson and Kohl & Frisch reorders, and a setup you can finish yourself in about 20 minutes." ogImage="home" preload={hero.src}>
   <ColumnLines dark>
@@ -32,9 +34,10 @@ const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does swit
         <div class="lg:pb-2">
           <p class="text-base sm:text-lg md:text-xl leading-relaxed text-white/85">Scan straight to the cart. Split any sale in a few taps. Show every tab line by line, and get McKesson and Kohl &amp; Frisch reorders built for you.</p>
           <div class="mt-5 flex flex-col gap-3 sm:mt-7 sm:flex-row">
-            <a href="/contact" class="btn btn-pill bg-[#6FE3BC] text-ink hover:bg-[#B9F3DF]">Book a call<span aria-hidden="true">&rarr;</span></a>
-            <a href="/get-started" class="btn btn-pill border border-white/35 text-white hover:bg-white/10">How to get started</a>
+            <a href="/get-vantis" class="btn btn-pill bg-[#6FE3BC] text-ink hover:bg-[#B9F3DF]">Get Vantis<span aria-hidden="true">&rarr;</span></a>
+            <a href="/demo" class="btn btn-pill border border-white/35 text-white hover:bg-white/10">Try the demo</a>
           </div>
+          <p class="mt-3 text-white/85"><a href="/get-vantis?intent=trial" class="tap font-semibold text-[#6FE3BC] underline underline-offset-4">Free for {pricing.trialDays} days</a><span class="mx-2">or</span><a {...bookProps('demo')} class="tap font-semibold text-[#6FE3BC] underline underline-offset-4">Book a call</a></p>
         </div>
       </div>
       <div class="relative mt-10 pb-14 md:mt-16 md:pb-20">
@@ -56,7 +59,7 @@ const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does swit
     <div class="relative mx-auto max-w-6xl px-5">
       <ul class="grid border-t border-white/12 sm:grid-cols-2 lg:grid-cols-[auto_repeat(4,1fr)] lg:divide-x lg:divide-white/12" aria-label="Why Vantis">
         <li class="flex items-center py-5 pr-8 font-mono text-xs uppercase tracking-[.16em] text-white/70">What's included</li>
-        {['Built in Canada', 'Set up in about 20 minutes', 'Guided setup and remote help', 'Runs on the hardware you already have'].map((t) => (
+        {['Built in Canada', 'Set up in about 20 minutes', 'Guided setup and remote help', 'Works with equipment you may already have'].map((t) => (
           <li class="flex items-center py-5 font-medium text-white lg:px-6">{t}</li>
         ))}
       </ul>
@@ -134,11 +137,26 @@ const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does swit
   <Curve from="bg-ink" to="text-white" />
 
   <section id="how" class="mx-auto max-w-6xl px-5 py-12 md:py-20">
-    <p class="eyebrow">How switching works</p>
+    <p class="eyebrow">How it works</p>
     <h2 class="mt-2 max-w-3xl text-3xl md:text-5xl font-semibold text-ink tracking-tight" data-reveal>Four steps. <span class="text-slate-500">No one has to visit.</span></h2>
-    <p class="mt-3 max-w-2xl text-lg text-slate-700">Set it up yourself in about 20 minutes. Prefer a hand? We'll walk you through it on a call.</p>
+    <p class="mt-3 max-w-2xl text-lg text-slate-700">Set it up yourself in about 20 minutes. Prefer a hand? Book a call and we'll walk you through it.</p>
     <div class="mt-12"><Steps /></div>
     <a href="/get-started" class="tap link mt-6 font-semibold">See the steps in detail</a>
+  </section>
+
+  <section class="border-y border-slate-200 bg-slate-50" aria-labelledby="need-h">
+    <div class="mx-auto max-w-6xl px-5 py-12 md:py-16">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h2 id="need-h" class="text-3xl font-semibold text-ink">What you need</h2>
+        <a href="/equipment" class="tap link font-semibold">See all the equipment details</a>
+      </div>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {[['computer', 'Computer', 'Windows 10 or 11, 8 GB of RAM and an SSD'], ['printer', 'Receipt printer', '80 mm thermal, USB or Ethernet'], ['scanner', 'Barcode scanner', 'USB. 2D reads Rx labels'], ['drawer', 'Cash drawer', 'Plugs into the printer'], ['terminal', 'Payment terminal', 'Any terminal works']].map(([id, h, p]) => (
+          <li><a href={`/equipment#${id}`} class="card flex h-full flex-col p-5"><span class="text-lg font-semibold text-ink">{h}</span><span class="mt-1">{p}</span></a></li>
+        ))}
+      </ul>
+      <p class="mt-5">Have something different, or need to buy? We can often configure what you have, or add equipment to your order.</p>
+    </div>
   </section>
 
   <Testimonials />
@@ -146,21 +164,9 @@ const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does swit
   <section class="bg-teal-wash">
     <div class="mx-auto max-w-6xl px-5 py-16 md:py-24">
       <h2 class="text-3xl md:text-4xl font-semibold text-ink">Simple pricing</h2>
-      <p class="mt-3 max-w-2xl text-lg text-slate-700">Prices are in CAD, and annual billing saves you money.</p>
-      <div class="mt-8 grid gap-4 md:grid-cols-3" data-reveal="stagger">
-        {plans.map((p) => (
-          <div class="card p-6">
-            <h3 class="text-lg font-semibold text-ink">{p.name}</h3>
-            {p.custom
-              ? <p class="mt-3 font-display text-3xl font-semibold text-ink">Custom</p>
-              : <>
-                  <p class="mt-3 font-display text-3xl font-semibold text-ink num">${p.annual}<span class="ml-1 font-body text-base font-normal text-slate-700">per month, billed annually</span></p>
-                  <p class="mt-1 text-sm num">or ${p.monthly} billed monthly. Save {savings(p).pct}% by paying annually.</p>
-                </>}
-          </div>
-        ))}
-      </div>
-      <a href="/pricing" class="btn btn-secondary mt-8">See all plans</a>
+      <p class="mt-3 max-w-2xl text-lg text-slate-700">Two plans, and both include everything. Start with a {pricing.trialDays}-day free trial if you like.</p>
+      <div class="mt-9"><PlanCards /></div>
+      <div class="mt-7 flex flex-col gap-3 sm:flex-row"><a href="/get-vantis" class="btn btn-primary">Get Vantis</a><a href="/pricing" class="btn btn-secondary">See pricing and equipment</a></div>
     </div>
   </section>
 

@@ -1,3 +1,6 @@
+import { equipment } from './equipment'
+import { pricing } from './pricing'
+
 export interface HelpStep { h: string; p: string; shot?: { file: string; alt: string }; warning?: boolean }
 export interface HelpPage {
   slug: string
@@ -15,35 +18,33 @@ export const helpGroups = ['Getting started', 'Setting up', 'Running the store',
 export const helpPages: HelpPage[] = [
   {
     slug: 'getting-started', title: 'Getting started', group: 'Getting started',
-    summary: 'The whole way from your first call to your first sale.',
+    summary: 'The whole way from your request to your first sale.',
     steps: [
-      { h: 'Book a call', p: 'Use the Book a call button on this site. We talk for about 20 minutes, show you Vantis and answer your questions.' },
-      { h: 'Pay by Interac e-Transfer', p: 'We send you the details. Your account turns on once the payment arrives, usually the same day.' },
-      { h: 'Sign in to the portal', p: 'Open the invite we email you and choose a password. The portal is where you create your license key and download Vantis.' },
+      { h: 'Send your request', p: 'Press Get Vantis on this site. Choose to buy or start a free trial, tell us what equipment you have, and see your price. There is nothing to pay yet.' },
+      { h: 'Hear from us', p: 'We review your request and contact you within one business day. Then we email a link to your Vantis account.' },
+      { h: 'Pay by Interac e-Transfer', p: `We send you the details. You can pay in parts if your bank has a limit. On a free trial, you pay after ${pricing.trialDays} days, if you decide to keep Vantis.` },
+      { h: 'Sign in to the portal', p: 'Open the link we email you and choose a password. The portal is where you create your license key and download Vantis.' },
       { h: 'Create a license key', p: 'On the Get started page in the portal, press Create key. Keep the page open. You will paste the key into Vantis.' },
       { h: 'Download and install', p: 'Still in the portal, download Vantis for Windows and run it. Windows may show a blue warning. That is expected for now.' },
       { h: 'Follow the setup in Vantis', p: 'Vantis walks you through your license key, pharmacy details, owner login, catalogue, prices, hardware, backups and customers. It takes about 20 minutes. You can skip a step and come back to it.' },
       { h: 'Ring your first sale', p: 'Scan an item, press Pay, and you are selling. Try a practice sale first if you want to get comfortable.' },
     ],
     whatIf: [
-      { q: 'I have not got my portal invite.', a: 'Check your spam folder, then email us. We will send it again.' },
-      { q: 'I would like someone to guide me.', a: 'Book a setup call. We will walk you through it, and we can use remote help if you like.' },
+      { q: 'I have not got my account link.', a: 'Check your spam folder, then email us. We will send it again.' },
+      { q: 'I would like someone to guide me.', a: 'Book a call and we\'ll walk you through it. We can use remote help if you like.' },
+      { q: 'I ordered equipment. When does it arrive?', a: 'We order it once your payment arrives, then ship it to the address you gave us.' },
     ],
     next: 'system-requirements',
   },
   {
-    slug: 'system-requirements', title: 'What your computer needs', group: 'Getting started',
-    summary: 'Windows 10 or 11 (64-bit), an internet connection, and a few common devices.',
-    steps: [
-      { h: 'Check Windows', p: 'You need Windows 10 or Windows 11, 64-bit. To check, open Settings, then System, then About.' },
-      { h: 'Check the internet', p: 'You need the internet to turn on your license and to get updates. Day to day, Vantis keeps selling if the internet drops.' },
-      { h: 'Check the computer', p: 'We recommend a computer made in the last several years, with 8 GB of memory and a solid-state drive. Vantis stores your data on this computer.' },
-      { h: 'Check your devices', p: 'Barcode scanner: most USB scanners work. Receipt printer: ESC/POS, over the network or through the Windows print queue, including USB. Cash drawer: one that plugs into the receipt printer. Card terminal: keep your own for now. Vantis shows the amount to key in.' },
-    ],
+    slug: 'system-requirements', title: 'What your computer and equipment need', group: 'Getting started',
+    summary: 'What Vantis needs from your computer, screen, printer, scanner, cash drawer, payment terminal and internet.',
+    steps: equipment.map((e) => ({ h: e.h, p: [e.needs, e.note, e.recommended && `We recommend: ${e.recommended}`, e.wont && `Won't work: ${e.wont}`].filter(Boolean).join(' ') })),
     whatIf: [
       { q: 'I use a Mac.', a: 'Vantis runs on Windows only for now.' },
-      { q: 'My cash drawer does not open from Vantis.', a: 'Many printer drivers can open it when a receipt prints. Ask us if you need help.' },
-      { q: 'My card terminal does not connect.', a: 'Vantis shows the exact amount to key in, and you confirm the result.' },
+      { q: 'How do I check my computer?', a: 'In Windows, open Settings, then System, then About. It shows your Windows version, processor and memory.' },
+      { q: 'My equipment is different.', a: 'We can often set Vantis up to work with it. Send us the make and model and we\'ll configure it for you, or let you know before you buy anything if it won\'t work.' },
+      { q: 'My card terminal does not connect.', a: 'You type the amount on the terminal, then confirm the payment in Vantis.' },
     ],
     next: 'install-windows',
   },
@@ -84,11 +85,13 @@ export const helpPages: HelpPage[] = [
       { h: 'Create the key', p: 'In the portal, open Get started and press Create key. It looks like VNTS followed by six groups of letters and numbers.' },
       { h: 'Paste it into Vantis', p: 'Paste the key where Vantis asks for it. In Vantis, you can also open Settings, then License, and press Activate with a license key. Capitals, dashes and spaces do not matter.', shot: { file: 'settings-license', alt: 'The License card in Vantis Settings showing an active license, the last four characters of the key, and a box to replace the license key' } },
       { h: 'Check it worked', p: 'Settings, License shows your license state. Vantis checks in with the portal every few hours.' },
+      { h: 'If you are on a free trial', p: `Your key works the same way for ${pricing.trialDays} days. To keep Vantis, choose a plan and pay by Interac e-Transfer. You keep the same key and all your data.` },
       { h: 'Moving to a new computer', p: 'In the portal, open your list of computers and revoke the old one. Then activate the key on the new computer.' },
     ],
     whatIf: [
       { q: 'Vantis says the key is already in use.', a: 'Each key works on one computer. Revoke the old computer in the portal, or create a new key.' },
       { q: 'Activation fails.', a: 'Check the internet connection and try again. Vantis keeps working while you sort it out, for a grace period.' },
+      { q: 'What happens if my trial ends?', a: 'Vantis switches to read-only mode until you choose a plan. You can still look things up and back up your data. Nothing is deleted.' },
       { q: 'Can I skip this and do it later?', a: 'For a short time, yes. After that Vantis switches to read-only mode until a key is activated.' },
     ],
     next: 'catalogue-file',
@@ -129,13 +132,13 @@ export const helpPages: HelpPage[] = [
       { h: 'Plug everything in', p: 'Connect the scanner by USB. Connect the receipt printer by network cable or USB, and install its Windows driver if it has one.' },
       { h: 'Choose your receipt printer', p: 'Open Settings, then Receipt Printer. Pick Network and enter the printer\'s address, or pick System and choose the printer from the list. Press the test button.', shot: { file: 'settings-printer', alt: 'The Receipt Printer card in Vantis Settings with Network Thermal selected, an IP address, port 9100 and a Test Network Printer button' } },
       { h: 'Test the scanner', p: 'Go to Checkout and scan any product. It should land in the cart. A scanner works like a very fast keyboard.', shot: { file: 'checkout-cart', alt: 'Vantis checkout with items in the cart, which is where a scanned item appears' } },
-      { h: 'Card terminal', p: 'Keep your own terminal. At payment, Vantis shows the exact amount to key in. Then confirm Approved or Declined.' },
+      { h: 'Card terminal', p: 'With most terminals, Vantis shows the exact amount to key in, and you confirm Approved or Declined. Square Terminal, Helcim Smart Terminal, Stripe Reader S700 and Clover can connect in Settings.' },
       { h: 'Customer display', p: 'If you have a second screen, turn on the customer display in Settings. It shows your customer their items and the total.' },
     ],
     whatIf: [
       { q: 'The printer prints nothing.', a: 'Check the address or the Windows printer name, then press the test button again. A receipt printer that is a label printer needs the label option.' },
       { q: 'The scanner types into the wrong place.', a: 'Click away from the search box and scan again, or press Escape.' },
-      { q: 'The cash drawer does not open.', a: 'Many printer drivers can open it when a receipt prints.' },
+      { q: 'The cash drawer does not open.', a: 'Check that it is plugged into the receipt printer. Then open the Cash Drawer card in Settings and press the test button.' },
     ],
     next: 'backups',
   },
@@ -185,10 +188,10 @@ export const helpPages: HelpPage[] = [
   },
   {
     slug: 'get-help', title: 'Getting help', group: 'Getting help',
-    summary: 'Report a problem, book a setup call, or let us help you remotely.',
+    summary: 'Report a problem, book a call, or let us help you remotely.',
     steps: [
       { h: 'Report a problem', p: 'In Vantis, press Report a problem at the top, or use the Help menu. Say what happened and how serious it is. You can see exactly what will be sent first. You can also report from the portal. Please leave out patient names.', shot: { file: 'report-problem', alt: 'The Report a problem window in Vantis' } },
-      { h: 'Book a setup call', p: 'Use Book a call on this site, or email us. We will walk you through the setup.' },
+      { h: 'Book a call', p: 'Use Book a call on this site, or send us a message. We can help with a demo, equipment, your order or your setup. That includes help during a free trial.' },
       { h: 'Remote help with Quick Assist', p: 'On your Windows computer, press the Windows key, type Quick Assist and open it.' },
       { h: 'Enter our code', p: 'We give you a six-digit code on the call. Type it in and choose Allow so we can see and control your screen. We cannot see anything before you allow it.' },
       { h: 'End it any time', p: 'Press the Leave or Stop button at the top of the screen. Remote help only runs while you say it can.' },

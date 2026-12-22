@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import Legal from '../components/Legal.astro'
 import { CONTACT_EMAIL } from '../config/site'
+import { pricing } from '../data/pricing'
 ---
 <BaseLayout title="Terms of use" description="Plain-language terms for using this website and Vantis point-of-sale software. Draft, pending legal review." ogImage="home" noindex>
   <Legal title="Terms of use">
@@ -13,6 +14,17 @@ import { CONTACT_EMAIL } from '../config/site'
     <p>We work to keep prices and descriptions accurate. If something is out of date, the agreement you sign is the final word on what you are buying.</p>
     <h2>Vantis software</h2>
     <p>Vantis covers the front store and customer credit in a pharmacy. It does not handle prescription dispensing.</p>
+    <h2>Subscriptions</h2>
+    <p>Vantis is sold as a subscription, on an annual or a monthly plan. The annual plan is paid once a year in advance. The monthly plan is paid each month in advance. Prices are in Canadian dollars. We confirm your total before you pay.</p>
+    <p>You pay by Interac e-Transfer. Your subscription starts when your payment arrives and runs to the end of the period you paid for.</p>
+    <p>A free trial lasts {pricing.trialDays} days and costs nothing. It does not turn into a paid plan unless you choose one and pay.</p>
+    <p>If a subscription or trial ends, Vantis switches to read-only mode. Your data stays on your computer, and you can still look up records and back them up.</p>
+    <p>To change or cancel a plan, contact Vantis.</p>
+    <h2>Equipment</h2>
+    <p>You can order equipment from Vantis with your subscription. We confirm the items and the total before you pay.</p>
+    <p>Equipment is covered by the manufacturer's warranty. Vantis helps you make a claim.</p>
+    <p>We order equipment once your payment arrives. Delivery times depend on stock and the carrier, and we tell you when it ships.</p>
+    <p>Contact Vantis about returns.</p>
     <h2>Liability</h2>
     <p>This website is provided as it is. To the extent the law allows, we are not responsible for losses that come from using it.</p>
     <h2>Governing law</h2>

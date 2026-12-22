@@ -2,24 +2,26 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import PageHeader from '../components/PageHeader.astro'
 import Cta from '../components/Cta.astro'
+import Different from '../components/Different.astro'
 const items = [
-  { h: 'Barcode scanners', p: 'Scan a product and it is on the sale. Most standard USB scanners work. They type the code like a keyboard.' },
-  { h: 'Receipt printers', p: 'Vantis prints to ESC/POS receipt printers, over your network or through the Windows print queue (including USB).' },
+  { h: 'Barcode scanners', p: 'Scan a product and it is on the sale. Most USB scanners work. They type the code like a keyboard.' },
+  { h: 'Receipt printers', p: 'Vantis prints to 80 mm thermal ESC/POS printers, by USB or Ethernet.' },
   { h: 'Your card terminal', p: 'Keep the terminal you have. Vantis works out the exact amount to charge, surcharge included, and you confirm the result.' },
-  { h: 'Windows PCs', p: 'Vantis runs on Windows 10 or 11 (64-bit). Your existing till PC is often enough.' },
+  { h: 'Windows PCs', p: 'Vantis runs on Windows 10 or 11 (64-bit), with 8 GB of RAM and an SSD.' },
   { h: 'Customer-facing second screen', p: 'A second display shows the customer their items and the exact total, updating as each payment is added.' },
 ]
 ---
-<BaseLayout title="Hardware" description="Vantis works with the hardware you already have: barcode scanners, ESC/POS receipt printers, your own card terminal, Windows PCs and a customer-facing second screen." ogImage="hardware">
-  <PageHeader eyebrow="Hardware" title="Works with the hardware you already have" lead="Check what is at your till, then test it in the setup. Most of the time, nothing needs replacing." />
+<BaseLayout title="Hardware" description="Vantis works with common pharmacy hardware: barcode scanners, ESC/POS receipt printers, your own card terminal, Windows PCs and a customer-facing second screen." ogImage="hardware">
+  <PageHeader eyebrow="Hardware" title="Works with common pharmacy hardware" lead="Check what is at your till. You may not need to replace anything." />
   <section class="mx-auto max-w-4xl px-5 py-14 md:py-20">
     <ul class="divide-y divide-slate-200 border-y border-slate-200">
       {items.map((i) => (
         <li class="grid gap-2 py-6 md:grid-cols-[1fr_2fr] md:gap-8"><h2 class="text-xl font-semibold text-ink">{i.h}</h2><div><p>{i.p}</p></div></li>
       ))}
     </ul>
-    <p class="mt-8 rounded-xl bg-teal-wash p-5">Using something else? Send us the make and model. We will tell you straight whether it works, and what to do if it does not.</p>
+    <p class="mt-8 text-lg"><a class="link font-semibold" href="/equipment">See the full list of what Vantis needs, with prices</a></p>
+    <div class="mt-8"><Different /></div>
   </section>
   <p class="mx-auto max-w-4xl px-5 pb-14"><a class="link" href="/help/hardware-setup">How to set up your hardware</a></p>
-  <Cta />
+  <Cta topic="equipment" />
 </BaseLayout>

@@ -96,7 +96,7 @@ export const features: Feature[] = [
     ],
     shot: {
       file: 'catalogue-refresh',
-      alt: 'Vantis McKesson catalogue import showing a successful import of 52,418 products with 1846 repriced and 27 discontinued, and a list of new items with cost and retail price',
+      alt: 'Vantis McKesson catalogue import showing a successful import of 52,418 products with 1846 repriced and 27 discontinued, and a list of new items with cost and selling price',
       markers: [{ x: 50, y: 40 }, { x: 33, y: 58 }, { x: 78.5, y: 69 }],
     },
     before: ['Each update wipes out prices you set by hand.', 'You check hundreds of items afterwards.'],
