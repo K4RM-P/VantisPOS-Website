@@ -1,5 +1,5 @@
 import { pricing } from './pricing'
-import { annualPerMonth, money, taxNote, yearlySaving } from '../lib/getvantis/pricing'
+import { annualPerMonth, money, TAX_NOTE, yearlySaving } from '../lib/getvantis/pricing'
 
 export interface QA { q: string; a: string; help?: { href: string; label: string } }
 export interface FaqGroup { group: string; items: QA[] }
@@ -19,14 +19,16 @@ export const faqGroups: FaqGroup[] = [
   ]},
   { group: 'Equipment', items: [
     { q: 'Can I use the equipment I have?', a: 'Often, yes. Tell us what you have in Get Vantis and you will see right away what works. We can configure a lot of other equipment too, and we tell you before you pay if something won\'t work.', help: { href: '/equipment', label: 'What Vantis needs' } },
-    { q: 'Can I buy equipment from Vantis?', a: 'Yes. You can add a computer, receipt printer, barcode scanner, cash drawer or payment terminal to your order. Pick only what you need.', help: { href: '/pricing', label: 'Equipment prices' } },
+    { q: 'Can I buy equipment from Vantis?', a: `Yes. We sell a POS set for ${money(pricing.equipment.pos_set)}, a barcode scanner for ${money(pricing.equipment.barcode_scanner)} and a payment terminal for ${money(pricing.equipment.payment_terminal)}. Pick only what you need. ${TAX_NOTE}`, help: { href: '/pricing', label: 'Equipment prices' } },
+    { q: 'What is in the POS set?', a: 'A touchscreen for the cashier with the computer built in, a customer screen that faces the counter, a receipt printer, a cash drawer, and a wired keyboard and mouse. It is all set up to work with Vantis. We sell these parts together, not one by one.', help: { href: '/equipment', label: 'See the POS set' } },
+    { q: 'Do I need a second screen for customers?', a: 'No, but we recommend one. If you use your own computer, any monitor Windows sees as a second display can be the customer display. The POS set comes with one.' },
     { q: 'How does delivery work?', a: `We order your equipment once your payment arrives, then ship it to your pharmacy or another address you give us. ${pricing.shippingNote}` },
     { q: 'Does Vantis work with more than one register?', a: 'Tell us how many registers you have when you send your request. We will talk through how it would work in your store before you pay.' },
     { q: 'Which payment terminals does it work with?', a: 'Any terminal. With most, you type the amount on the terminal and confirm it in Vantis. Square Terminal, Helcim Smart Terminal, Stripe Reader S700 and Clover can connect to Vantis, so the amount is sent for you.' },
     { q: 'Does Vantis handle prescriptions?', a: 'No. Vantis covers the front store and customer credit. Prescription dispensing stays in the software you already use for it.' },
   ]},
   { group: 'Plans and paying', items: [
-    { q: 'What does Vantis cost?', a: `The annual plan is ${money(annualPerMonth(pricing))} a month, billed annually at ${money(pricing.annualCents)}. The monthly plan is ${money(pricing.monthlyCents)} a month. ${taxNote(pricing)}`, help: { href: '/pricing', label: 'See pricing' } },
+    { q: 'What does Vantis cost?', a: `The annual plan is ${money(annualPerMonth(pricing))} a month, billed annually at ${money(pricing.annualCents)}. The monthly plan is ${money(pricing.monthlyCents)} a month. ${TAX_NOTE}`, help: { href: '/pricing', label: 'See pricing' } },
     { q: 'What is the difference between the plans?', a: `Only how you pay. Both include every feature, updates and support. The annual plan saves you ${money(yearlySaving(pricing))} a year.` },
     { q: 'How does the free trial work?', a: `You use Vantis on your own computer free for ${pricing.trialDays} days. Then you choose a plan if you want to keep it. You can add equipment when you buy.`, help: { href: '/get-vantis?intent=trial', label: 'Start a free trial' } },
     { q: 'How do I pay?', a: 'By Interac e-Transfer. We send you the details. If your bank limits how much you can send at once, you can pay in parts.' },

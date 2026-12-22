@@ -1,6 +1,6 @@
 ---
 import { pricing } from '../data/pricing'
-import { annualPerMonth, money, yearlySaving, taxNote } from '../lib/getvantis/pricing'
+import { annualPerMonth, money, yearlySaving, TAX_NOTE } from '../lib/getvantis/pricing'
 export interface Props { actions?: boolean; heading?: 'h2' | 'h3' }
 const { actions = false, heading: H = 'h3' } = Astro.props
 const plans = [
@@ -20,4 +20,4 @@ const plans = [
     </div>
   ))}
 </div>
-<p class="mt-4 text-sm">{taxNote(pricing)}</p>
+<p class="mt-4 text-sm">{TAX_NOTE}</p>

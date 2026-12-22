@@ -5,6 +5,9 @@
  */
 import type { DeviceId } from './pricing'
 
+/** Everything a pharmacy can own. The POS set itself has no questions. */
+export type OwnedId = Exclude<DeviceId, 'pos_set'>
+
 export type Status = 'compatible' | 'configure' | 'not_compatible'
 export interface Result { status: Status; reason: string }
 export type Answers = Record<string, string>
@@ -18,7 +21,7 @@ export const STATUS_LABEL: Record<Status, string> = {
 export interface Question { id: string; label: string; options: { v: string; l: string }[]; when?: (a: Answers) => boolean }
 const unsure = { v: 'unsure', l: 'Not sure' }
 
-export const QUESTIONS: Record<DeviceId, Question[]> = {
+export const QUESTIONS: Record<OwnedId, Question[]> = {
   pos_computer: [
     { id: 'os', label: 'Which system does it run?', options: [
       { v: 'windows_11', l: 'Windows 11' }, { v: 'windows_10', l: 'Windows 10 (64-bit)' }, { v: 'windows_10_32bit', l: 'Windows 10 (32-bit)' },
@@ -26,6 +29,9 @@ export const QUESTIONS: Record<DeviceId, Question[]> = {
     { id: 'ram', label: 'How much memory (RAM)?', options: [{ v: '8_or_more', l: '8 GB or more' }, { v: 'under_8', l: 'Under 8 GB' }, unsure] },
     { id: 'storage', label: 'SSD or hard drive?', options: [{ v: 'ssd', l: 'SSD' }, { v: 'hdd', l: 'Hard drive' }, unsure] },
     { id: 'age', label: 'Roughly how old is it?', options: [{ v: 'under_6', l: 'Under 6 years' }, { v: '6_or_more', l: '6 years or more' }, unsure] },
+  ],
+  customer_display: [
+    { id: 'second_display', label: 'Does Windows see it as a second display?', options: [{ v: 'yes', l: 'Yes' }, { v: 'no', l: 'No' }, unsure] },
   ],
   receipt_printer: [
     { id: 'brand', label: 'Which brand is it?', options: [
@@ -51,8 +57,8 @@ export const QUESTIONS: Record<DeviceId, Question[]> = {
   ],
 }
 
-export const questionsFor = (d: DeviceId, a: Answers) => QUESTIONS[d].filter((q) => !q.when || q.when(a))
-export const answered = (d: DeviceId, a: Answers) => questionsFor(d, a).every((q) => a[q.id])
+export const questionsFor = (d: OwnedId, a: Answers) => QUESTIONS[d].filter((q) => !q.when || q.when(a))
+export const answered = (d: OwnedId, a: Answers) => questionsFor(d, a).every((q) => a[q.id])
 
 const ok = (reason: string): Result => ({ status: 'compatible', reason })
 const configure = (reason: string): Result => ({ status: 'configure', reason })
@@ -64,7 +70,7 @@ const INTEGRATED: Record<string, string> = {
 }
 
 /** A missing answer counts as "unsure". Rules run top to bottom and the first match wins. */
-export function check(device: DeviceId, answers: Answers): Result {
+export function check(device: OwnedId, answers: Answers): Result {
   const get = (k: string) => answers[k] || 'unsure'
   switch (device) {
     case 'pos_computer': {
@@ -81,6 +87,9 @@ export function check(device: DeviceId, answers: Answers): Result {
       }
       return configure('We\'ll check your computer with you and set Vantis up on it.')
     }
+    case 'customer_display':
+      if (get('second_display') === 'yes') return ok('Your second screen works as the customer display.')
+      return configure('We\'ll check that Windows sees your screen as a second display and set it up.')
     case 'receipt_printer': {
       const type = get('type'), connection = get('connection'), brand = get('brand')
       if (type === 'thermal_58mm') return no('Vantis prints on 80 mm paper, and this printer uses 58 mm. We\'ll suggest one that fits.')

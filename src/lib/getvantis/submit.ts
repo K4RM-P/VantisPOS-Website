@@ -1,8 +1,8 @@
 import { SIGNUP_API, SUPPORT_EMAIL } from '../../config/site'
-import { DEVICE_IDS, DEVICE_NAMES, money, type Pricing } from './pricing'
+import { DEVICE_NAMES, money, TAX_NOTE, type Pricing } from './pricing'
 import { answered, check, questionsFor, STATUS_LABEL } from './compat'
 import { buildEstimate, type Estimate, type LineItem } from './estimate'
-import type { Address, Form } from './state'
+import { shown, type Address, type Form } from './state'
 
 export const PROVINCES = [['ON', 'Ontario'], ['AB', 'Alberta'], ['BC', 'British Columbia'], ['MB', 'Manitoba'], ['NB', 'New Brunswick'], ['NL', 'Newfoundland and Labrador'], ['NS', 'Nova Scotia'], ['NT', 'Northwest Territories'], ['NU', 'Nunavut'], ['PE', 'Prince Edward Island'], ['QC', 'Quebec'], ['SK', 'Saskatchewan'], ['YT', 'Yukon']] as const
 
@@ -25,9 +25,10 @@ export function validate(step: number, f: Form): Errors {
   const e: Errors = {}
   if (step === 0 && !f.intent) e.intent = 'Choose one to continue.'
   if (step === 1) {
-    for (const d of DEVICE_IDS) {
+    for (const d of shown(f)) {
       const dev = f.devices[d]
-      if (!dev.choice) e[`devices.${d}.choice`] = `${DEVICE_NAMES[d]}: choose "I have one" or "I need one".`
+      if (d === 'pos_set') { if (!dev.choice) e['devices.pos_set.choice'] = 'POS set: choose "I need the set" or "I have my own".' }
+      else if (!dev.choice) { if (d !== 'customer_display') e[`devices.${d}.choice`] = `${DEVICE_NAMES[d]}: tell us if you have one.` }
       else if (dev.choice === 'have') for (const q of questionsFor(d, dev.answers)) if (!dev.answers[q.id]) e[`devices.${d}.${q.id}`] = `${DEVICE_NAMES[d]}: ${q.label} "Not sure" is fine.`
     }
     if (!f.registers) e.registers = 'Choose how many registers you have.'
@@ -55,9 +56,9 @@ export function buildPayload(f: Form, honeypot = '', turnstileToken = '') {
   return {
     intent: f.intent,
     plan: f.plan,
-    devices: Object.fromEntries(DEVICE_IDS.map((d) => {
+    devices: Object.fromEntries(shown(f).map((d) => {
       const dev = f.devices[d]
-      if (dev.choice !== 'have') return [d, { choice: 'need', answers: {}, makeModel: '', details: '' }]
+      if (d === 'pos_set' || dev.choice !== 'have') return [d, { choice: d === 'customer_display' ? 'none' : dev.choice === 'have' ? 'have' : 'need', answers: {}, makeModel: '', details: '' }]
       return [d, { choice: 'have', answers: Object.fromEntries(questionsFor(d, dev.answers).map((q) => [q.id, dev.answers[q.id] || 'unsure'])), makeModel: dev.makeModel.trim(), details: dev.details.trim() }]
     })),
     registers: Number(f.registers) || 1,
@@ -118,9 +119,11 @@ export function summary(f: Form, p: Pricing): string {
   L.push(`Plan: ${f.plan === 'annual' ? `Annual, ${money(p.annualCents)} a year` : `Monthly, ${money(p.monthlyCents)} a month`}`)
   add('Registers', f.registers === '3' ? '3 or more' : f.registers)
   head('Equipment')
-  for (const d of DEVICE_IDS) {
+  for (const d of shown(f)) {
     const dev = f.devices[d]
-    if (dev.choice !== 'have') { L.push(`${DEVICE_NAMES[d]}: I need one`); continue }
+    if (d === 'pos_set') { L.push(`POS set: ${dev.choice === 'have' ? 'I have my own' : 'I need the set'}`); continue }
+    if (d === 'customer_display' && dev.choice !== 'have') { L.push('Customer display: No second screen'); continue }
+    if (dev.choice !== 'have') { L.push(`${DEVICE_NAMES[d]}: ${d === 'barcode_scanner' || d === 'payment_terminal' ? 'I need one' : 'I don\'t have one'}`); continue }
     const bits = questionsFor(d, dev.answers).map((q) => q.options.find((o) => o.v === dev.answers[q.id])?.l).filter(Boolean)
     L.push(`${DEVICE_NAMES[d]}: I have one${dev.makeModel.trim() ? ` (${dev.makeModel.trim()})` : ''}. ${bits.join(', ')}${answered(d, dev.answers) ? `. ${STATUS_LABEL[check(d, dev.answers).status]}` : ''}`)
     add('  Also', dev.details)
@@ -128,6 +131,7 @@ export function summary(f: Form, p: Pricing): string {
   head('Estimate')
   for (const l of est.lineItems) L.push(`${l.label}: ${money(l.amountCents)}`)
   L.push(f.intent === 'trial' ? `First payment after the trial: ${money(est.afterTrialCents ?? 0)}` : `First payment: ${money(est.firstPaymentCents)}`)
+  L.push(TAX_NOTE)
   head('Pharmacy')
   add('Legal name', f.pharmacy.legalName); add('Pharmacy', f.pharmacy.pharmacyName); add('Banner', f.pharmacy.banner)
   L.push(`Address: ${oneLine(f.pharmacy)}`); add('Phone', f.pharmacy.phone)

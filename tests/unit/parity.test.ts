@@ -3,10 +3,11 @@ import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { check, QUESTIONS, type Answers } from '../../src/lib/getvantis/compat'
-import { DEVICE_IDS, FALLBACK_PRICING } from '../../src/lib/getvantis/pricing'
+import { check, QUESTIONS, type Answers, type OwnedId } from '../../src/lib/getvantis/compat'
+import { DEVICE_IDS, EQUIPMENT_IDS, FALLBACK_PRICING } from '../../src/lib/getvantis/pricing'
 import { buildPayload, readResponse } from '../../src/lib/getvantis/submit'
 import { buildEstimate } from '../../src/lib/getvantis/estimate'
+import { ordered, type Device } from '../../src/lib/getvantis/state'
 import { filled } from './fixture'
 
 const file = ['portal-master', 'vantis-portal'].map((r) => join(homedir(), 'Developer', r, 'src/lib/compatibility.ts')).find(existsSync)
@@ -14,7 +15,7 @@ const file = ['portal-master', 'vantis-portal'].map((r) => join(homedir(), 'Deve
 it.skipIf(!file)('matches the portal for every combination of answers', async () => {
   const portal = await import(/* @vite-ignore */ file!)
   let n = 0
-  for (const d of DEVICE_IDS) {
+  for (const d of DEVICE_IDS.filter((x): x is OwnedId => x !== 'pos_set')) {
     let combos: Answers[] = [{}]
     for (const q of QUESTIONS[d]) combos = combos.flatMap((c) => [c, ...q.options.map((o) => ({ ...c, [q.id]: o.v }))])
     for (const a of combos) {
@@ -30,14 +31,28 @@ const lib = file && file.replace(/compatibility\.ts$/, '')
 it.skipIf(!lib || !existsSync(`${lib}sales/schema.ts`))('sends a body the portal accepts, with the same prices and total', async () => {
   const { signupSchema } = await import(/* @vite-ignore */ `${lib}sales/schema.ts`)
   const pricing = await import(/* @vite-ignore */ `${lib}pricing.ts`)
-  for (const plan of ['annual', 'monthly'] as const) for (const intent of ['buy', 'trial'] as const) for (const hst of [null, '123456789 RT0001']) {
+  for (const plan of ['annual', 'monthly'] as const) for (const intent of ['buy', 'trial'] as const) {
     const f = filled({ plan, intent, wantsCall: true, registers: '3' })
     const parsed = signupSchema.safeParse(buildPayload(f, '', 'token'))
     expect(parsed.error?.issues).toBeUndefined()
-    const quote = pricing.buildQuote(plan, DEVICE_IDS.map((d) => pricing.equipmentLine(d)), hst)
-    const p = { ...FALLBACK_PRICING, plusTax: Boolean(hst) }
+    const quote = pricing.buildQuote(plan, EQUIPMENT_IDS.map((d) => pricing.equipmentLine(d)))
+    const p = FALLBACK_PRICING
     const ours = buildEstimate(f, p), read = readResponse({ reference: 'VREQ-2345', estimate: pricing.toEstimate(quote) }, f, p)!.estimate
     expect(intent === 'trial' ? ours.afterTrialCents : ours.firstPaymentCents).toBe(quote.first_payment_cents)
     expect([read.firstPaymentCents, read.afterTrialCents, read.recurring]).toEqual([ours.firstPaymentCents, ours.afterTrialCents, ours.recurring])
+  }
+})
+
+it.skipIf(!lib || !existsSync(`${lib}sales/schema.ts`))('orders the same equipment as the portal, whatever parts they own', async () => {
+  const { signupSchema } = await import(/* @vite-ignore */ `${lib}sales/schema.ts`)
+  const portal = await import(/* @vite-ignore */ file!)
+  const one = (choice: Device['choice']): Device => ({ choice, answers: {}, makeModel: '', details: '' })
+  for (const set of ['have', 'need'] as const) for (const pc of ['have', 'need'] as const) for (const printer of ['have', 'need'] as const) for (const drawer of ['have', 'need'] as const) for (const screen of ['', 'have', 'none'] as const) {
+    const f = filled()
+    Object.assign(f.devices, { pos_set: one(set), pos_computer: one(pc), receipt_printer: one(printer), cash_drawer: one(drawer), customer_display: one(screen) })
+    const parsed = signupSchema.safeParse(buildPayload(f))
+    expect(parsed.error?.issues).toBeUndefined()
+    const theirs = portal.resolveDevices(parsed.data.devices, { choice: 'need' })
+    expect(EQUIPMENT_IDS.filter((d) => theirs[d]?.choice === 'need'), JSON.stringify([set, pc, printer, drawer])).toEqual(ordered(f))
   }
 })
