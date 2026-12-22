@@ -1,39 +1,37 @@
-export interface Plan {
-  id: string
-  name: string
-  monthly?: number
-  annual?: number
-  blurb: string
-  features: string[]
-  popular?: boolean
-  custom?: boolean
+// Build-time prices. Import this from .astro files and data files only, never from a React island.
+import { PRICING_API } from '../config/site'
+import { FALLBACK_PRICING, parsePricing, type Pricing } from '../lib/getvantis/pricing'
+
+async function load(): Promise<Pricing> {
+  try {
+    const res = await fetch(PRICING_API, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const p = parsePricing(await res.json())
+    if (!p) throw new Error('unexpected shape')
+    console.log(`[pricing] Using prices from ${PRICING_API}`)
+    return p
+  } catch (e) {
+    console.warn(`[pricing] ${PRICING_API} not usable (${(e as Error).message}). Using the fallback prices.`)
+    return FALLBACK_PRICING
+  }
 }
 
-const core = [
-  'Split-tender checkout',
+export const pricing: Pricing = await load()
+
+/** What both plans include. Each line is a feature that ships in Vantis today. */
+export const included = [
+  'Split payments at checkout',
+  'Customer tabs with a full history',
   'McKesson catalogue import',
-  'Customer tabs with a full ledger',
+  'Prices that follow your costs',
+  'Suggested reorders for McKesson and Kohl & Frisch',
+  'Discounts, refunds and store credit',
   'Reports that match the till',
-  'Cost-range pricing engine',
-  'Verified backups',
-  'Manager and cashier roles',
-]
-
-export const plans: Plan[] = [
-  { id: 'unlimited', name: 'Unlimited Terminals', monthly: 70, annual: 50, blurb: 'For stores with more than one register.', features: [...core, 'Unlimited terminals'] },
-  { id: 'subscription', name: 'Subscription', monthly: 50, annual: 30, blurb: 'For a single register.', features: [...core, '1 terminal'], popular: true },
-  { id: 'onetime', name: 'One-Time Purchase', custom: true, blurb: 'Own your licence outright, with no subscription.', features: ['Same core features as the subscription', 'Priced to your pharmacy\'s setup', 'Talk to us for a quote'] },
-]
-
-export const savings = (p: Plan) => {
-  const yearly = ((p.monthly ?? 0) - (p.annual ?? 0)) * 12
-  const pct = Math.round((((p.monthly ?? 0) - (p.annual ?? 0)) / (p.monthly ?? 1)) * 100)
-  return { yearly, pct }
-}
-
-export const inclusions = [
-  'Set it up yourself in about 20 minutes',
-  'Guided setup and remote help',
-  'Free live demo',
-  'Runs on the hardware you already have',
+  'Customer display and cash drawer support',
+  'Manager and cashier logins',
+  'Automatic updates',
+  'Guided setup built into Vantis',
+  'Backups that are checked after saving',
+  'Your own client portal',
+  'Support from the team that builds Vantis',
 ]

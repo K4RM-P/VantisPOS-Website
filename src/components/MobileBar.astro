@@ -1,3 +1,7 @@
-<div class="lg:hidden fixed bottom-3 inset-x-4 z-30">
-  <a href="/contact" class="btn btn-primary btn-pill w-full shadow-xl">Book a call</a>
+---
+import { bookProps } from '../lib/booking'
+---
+<div class="lg:hidden fixed bottom-3 inset-x-4 z-30 grid grid-cols-2 gap-2">
+  <a href="/get-vantis" class="btn btn-primary btn-pill !px-3 shadow-xl">Get Vantis</a>
+  <a {...bookProps('demo')} class="btn btn-secondary btn-pill !px-3 shadow-xl">Book a call</a>
 </div>

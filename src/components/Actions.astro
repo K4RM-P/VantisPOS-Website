@@ -1,0 +1,13 @@
+---
+// The three main ways forward, used in heroes and at the foot of sections.
+import { bookProps, type Topic } from '../lib/booking'
+export interface Props { topic?: Topic; demo?: boolean; trial?: boolean; dark?: boolean; class?: string }
+const { topic = 'demo', demo = true, trial = false, dark = false, class: cls = '' } = Astro.props
+const second = dark ? 'border border-white/35 text-white hover:bg-white/10' : 'btn-secondary'
+---
+<div class:list={['flex flex-col gap-3 sm:flex-row sm:flex-wrap', cls]}>
+  <a href="/get-vantis" class:list={['btn btn-pill', dark ? 'bg-[#6FE3BC] text-ink hover:bg-[#B9F3DF]' : 'btn-primary']}>Get Vantis</a>
+  {trial && <a href="/get-vantis?intent=trial" class:list={['btn btn-pill', second]}>Start a free trial</a>}
+  {demo && <a href="/demo" class:list={['btn btn-pill', second]}>Try the demo</a>}
+  <a {...bookProps(topic)} class:list={['btn btn-pill', second]}>Book a call</a>
+</div>

@@ -6,7 +6,7 @@ import MobileBar from '../components/MobileBar.astro'
 import { ClientRouter } from 'astro:transitions'
 import Seo from '../components/Seo.astro'
 import { ANALYTICS_SNIPPET, SITE_URL, CONTACT_EMAIL, SITE_NAME } from '../config/site'
-import { plans } from '../data/pricing'
+import { pricing } from '../data/pricing'
 import sans from '@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2?url'
 import serif from '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2?url'
 
@@ -30,10 +30,13 @@ const app = {
   '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: SITE_NAME,
   applicationCategory: 'BusinessApplication', operatingSystem: 'Windows',
   description: 'Point of sale for independent pharmacies in Ontario.',
-  offers: plans.filter((p) => !p.custom).flatMap((p) => [
-    { '@type': 'Offer', name: `${p.name} (monthly)`, price: String(p.monthly), priceCurrency: 'CAD' },
-    { '@type': 'Offer', name: `${p.name} (annual billing, per month)`, price: String(p.annual), priceCurrency: 'CAD' },
-  ]),
+  offers: [
+    { name: 'Annual plan', cents: pricing.annualCents, unit: 'ANN' },
+    { name: 'Monthly plan', cents: pricing.monthlyCents, unit: 'MON' },
+  ].map((o) => {
+    const price = (o.cents / 100).toFixed(2)
+    return { '@type': 'Offer', name: o.name, price, priceCurrency: 'CAD', url: `${SITE_URL}/pricing`, priceSpecification: { '@type': 'UnitPriceSpecification', price, priceCurrency: 'CAD', unitCode: o.unit, valueAddedTaxIncluded: false } }
+  }),
 }
 const isHome = Astro.url.pathname === '/'
 const blocks = [...(isHome ? [org, app] : []), ...jsonLd]
