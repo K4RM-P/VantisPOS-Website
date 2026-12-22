@@ -22,13 +22,26 @@ no adapter is required — Vercel's built-in Astro framework preset builds
 Push to `main` — Vercel rebuilds and redeploys automatically on every push
 (and creates a preview deployment for every other branch/PR).
 
-## Environment / secrets
+## Environment
 
-None required. Node version is pinned via `"engines"` in `package.json`
-(`>=22.12.0`) and `.node-version`; Vercel reads these automatically. The
-contact form posts directly to Formspree from the browser (`YOUR_FORM_ID` in
-`src/components/sections/Contact.astro` — swap this for your real Formspree
-form ID before going live, then create the form at https://formspree.io).
+All optional. Set them in Vercel (Settings, Environment Variables), then redeploy.
+
+| Variable | What it does |
+|---|---|
+| `PUBLIC_BOOKING_URL` | Booking page for "Book a call". Empty sends people to /contact. |
+| `PUBLIC_SUPPORT_PHONE` | Phone number. Hidden when empty. |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile on Get Vantis. Off when empty. |
+| `PUBLIC_DEMO_URL` | Live demo address. Its page title must contain "VantisPOS" and it must allow cross-origin reads, or /demo shows the video. |
+| `PUBLIC_PORTAL_URL` | Client portal address. |
+
+Prices come from the portal's `/api/pricing` when the site is built, with a fallback in `src/lib/getvantis/pricing.ts`.
+Redeploy the site after changing prices in the portal.
+
+The compatibility rules in `src/lib/getvantis/compat.ts` mirror `docs/compatibility-rules.md` in the portal repo. Change both together.
+
+## Checks
+
+`npm run check`, `npm test`, then `npm run build` and `npm run test:e2e`.
 
 ## Attaching a custom domain later
 
@@ -38,9 +51,3 @@ form ID before going live, then create the form at https://formspree.io).
    Otherwise, add the A/CNAME records Vercel shows you at your current DNS host.
 4. Wait for DNS propagation (usually minutes, up to 24h) — Vercel provisions
    a free TLS certificate automatically once the records resolve.
-
-## Before going live — placeholders to swap
-
-- `src/components/sections/Contact.astro` — real Formspree form ID
-- `src/components/sections/Pricing.astro` — real subscription / per-register / setup fee figures (marked with `<!-- PLACEHOLDER PRICE -->` comments)
-- `hello@vantispos.com` in `Contact.astro` — real contact email if different
