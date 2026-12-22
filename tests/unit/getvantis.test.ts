@@ -38,21 +38,21 @@ describe('compatibility', () => {
 
 describe('prices and estimate', () => {
   it('adds up in whole cents', () => {
-    expect(yearlySaving(P)).toBe(24000)
+    expect(yearlySaving(P)).toBe(16944)
     expect(equipmentTotal(P)).toBe(291200)
     const a = buildEstimate(filled(), P)
-    expect(a.firstPaymentCents).toBe(351200)
-    expect(a.recurring).toEqual({ plan: 'annual', amountCents: 60000, interval: 'year' })
+    expect(a.firstPaymentCents).toBe(363644)
+    expect(a.recurring).toEqual({ plan: 'annual', amountCents: 72444, interval: 'year' })
     const m = buildEstimate(filled({ plan: 'monthly' }), P)
-    expect(m.firstPaymentCents).toBe(298200)
-    expect(m.recurring).toEqual({ plan: 'monthly', amountCents: 7000, interval: 'month' })
+    expect(m.firstPaymentCents).toBe(298649)
+    expect(m.recurring).toEqual({ plan: 'monthly', amountCents: 7449, interval: 'month' })
   })
   it('a trial costs nothing now and shows what comes after', () => {
     const f = withIntent({ ...emptyForm(), plan: 'monthly' }, 'trial')
     expect(DEVICE_IDS.every((d) => f.devices[d].choice === 'have')).toBe(true)
     const e = buildEstimate(f, P)
     expect(e.firstPaymentCents).toBe(0)
-    expect(e.afterTrialCents).toBe(7000)
+    expect(e.afterTrialCents).toBe(7449)
   })
   it('lists a device to configure at $0 and leaves one that works off', () => {
     const f = filled()
@@ -61,22 +61,22 @@ describe('prices and estimate', () => {
     const e = buildEstimate(f, P)
     expect(e.lineItems.find((l) => l.label === 'Your receipt printer')).toEqual({ label: 'Your receipt printer', amountCents: 0, note: 'Configured by Vantis, no charge' })
     expect(e.lineItems.some((l) => /computer/.test(l.label))).toBe(false)
-    expect(e.firstPaymentCents).toBe(60000 + 31000 + 23600 + 45900)
+    expect(e.firstPaymentCents).toBe(72444 + 31000 + 23600 + 45900)
   })
   it('adds HST when it is on, rounded once', () => {
-    expect(taxOn(351200, true)).toBe(45656)
+    expect(taxOn(363644, true)).toBe(47274)
     const e = buildEstimate(filled(), { ...P, plusTax: true })
-    expect(e.firstPaymentCents).toBe(351200 + 45656)
+    expect(e.firstPaymentCents).toBe(363644 + 47274)
     expect(e.lineItems.reduce((n, l) => n + l.amountCents, 0)).toBe(e.firstPaymentCents)
   })
-  it('formats money', () => { expect(money(60000)).toBe('$600'); expect(money(351250)).toBe('$3,512.50') })
+  it('formats money', () => { expect(money(291200)).toBe('$2,912'); expect(money(72444)).toBe('$724.44'); expect(money(363644)).toBe('$3,636.44') })
   it('reads the API and refuses half an answer', () => {
     const equipment = Object.fromEntries(DEVICE_IDS.map((d) => [d, { name: d, priceCents: 1000 }]))
-    const plans = { annual: { perMonthCents: 5000, amountCents: 60000 }, monthly: { perMonthCents: 7000, amountCents: 7000 } }
+    const plans = { annual: { perMonthCents: 6037, amountCents: 72444 }, monthly: { perMonthCents: 7449, amountCents: 7449 } }
     const api = { plans, equipment, tax: { enabled: true, rate: 0.13 }, shippingNote: 'Ships from Ontario.', trialDays: 21 }
-    expect(parsePricing(api)).toMatchObject({ annualCents: 60000, monthlyCents: 7000, plusTax: true, shippingNote: 'Ships from Ontario.', trialDays: 21 })
+    expect(parsePricing(api)).toMatchObject({ annualCents: 72444, monthlyCents: 7449, plusTax: true, shippingNote: 'Ships from Ontario.', trialDays: 21 })
     expect(parsePricing({ ...api, tax: { enabled: false } })?.plusTax).toBe(false)
-    expect(parsePricing({ ...api, plans: Object.entries(plans).map(([id, v]) => ({ id, ...v })) })?.annualCents).toBe(60000)
+    expect(parsePricing({ ...api, plans: Object.entries(plans).map(([id, v]) => ({ id, ...v })) })?.annualCents).toBe(72444)
     expect(parsePricing({ ...api, equipment: {} })).toBeNull()
     expect(parsePricing('nope')).toBeNull()
   })
@@ -136,7 +136,7 @@ describe('sending', () => {
     const url = mailto(f, P)
     expect(url.startsWith('mailto:vantispos@gmail.com?subject=')).toBe(true)
     const body = new URL(url).searchParams.get('body')!
-    for (const t of ['1234 Ontario Inc.', 'Maple & Main', '2-10 Main St, Markham, ON L3R 5B4', '905 555 0100', 'Sam Lee', 'sam@example.ca', 'Pharmacist', 'Mornings', 'Kroll', '99 Dock Rd', 'TM-T20', 'Loud', 'Line two & more?', 'about equipment', 'First payment: $2,988']) expect(body).toContain(t)
+    for (const t of ['1234 Ontario Inc.', 'Maple & Main', '2-10 Main St, Markham, ON L3R 5B4', '905 555 0100', 'Sam Lee', 'sam@example.ca', 'Pharmacist', 'Mornings', 'Kroll', '99 Dock Rd', 'TM-T20', 'Loud', 'Line two & more?', 'about equipment', 'First payment: $3,112.44']) expect(body).toContain(t)
   })
   it('uses the portal figures when complete, and only https trial links', () => {
     const f = filled()
@@ -144,7 +144,7 @@ describe('sending', () => {
     expect(r.estimate.firstPaymentCents).toBe(100)
     expect(r.needsReview).toBe(true)
     expect(r.trialLink).toBeUndefined()
-    expect(readResponse({ reference: 'VR-1' }, f, P)!.estimate.firstPaymentCents).toBe(351200)
+    expect(readResponse({ reference: 'VR-1' }, f, P)!.estimate.firstPaymentCents).toBe(363644)
     expect(readResponse({ ok: true }, f, P)).toBeNull()
   })
 })

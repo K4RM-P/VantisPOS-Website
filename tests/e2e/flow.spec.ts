@@ -35,8 +35,8 @@ async function pharmacy(page: Page) {
 
 test('buy: every step, needs review', async ({ page }, info) => {
   const { sent } = await mock(page, { body: { reference: 'VR-1042', intent: 'buy', needsReview: true, estimate: {
-    lineItems: [{ name: 'Barcode scanner', totalCents: 31000 }, { name: 'Cash drawer', totalCents: 23600 }, { name: 'Payment terminal', totalCents: 45900 }, { name: 'Vantis subscription, first year', totalCents: 60000 }],
-    firstPaymentCents: 160500, recurring: { plan: 'annual', amountCents: 60000, interval: 'year' } } } })
+    lineItems: [{ name: 'Barcode scanner', totalCents: 31000 }, { name: 'Cash drawer', totalCents: 23600 }, { name: 'Payment terminal', totalCents: 45900 }, { name: 'Vantis subscription, first year', totalCents: 72444 }],
+    firstPaymentCents: 172944, recurring: { plan: 'annual', amountCents: 72444, interval: 'year' } } } })
   await page.goto('/get-vantis'); await ready(page)
   await shot(page, info, 'buy-0-start')
   await page.getByRole('button', { name: /Buy Vantis/ }).click()
@@ -72,7 +72,7 @@ test('buy: every step, needs review', async ({ page }, info) => {
   await expect(page.getByRole('radio', { name: /Annual/ })).toBeChecked()
   await shot(page, info, 'buy-2-plan')
   await next(page)
-  await expect(page.locator('[data-total]')).toHaveText('$1,605')
+  await expect(page.locator('[data-total]')).toHaveText('$1,729.44')
   await expect(page.getByText('Configured by Vantis, no charge')).toBeVisible()
   await expect(page.getByText('Nothing to pay yet.')).toBeVisible()
   await shot(page, info, 'buy-3-estimate')
@@ -95,7 +95,7 @@ test('buy: every step, needs review', async ({ page }, info) => {
 
   await expect(page.locator('[data-done]')).toContainText('VR-1042')
   await expect(page.locator('[data-done]')).toContainText('confirm everything before you pay')
-  await expect(page.locator('[data-total]')).toHaveText('$1,605')
+  await expect(page.locator('[data-total]')).toHaveText('$1,729.44')
   await shot(page, info, 'buy-6-done')
   expect(sent).toHaveLength(1)
   expect(sent[0]).toMatchObject({ intent: 'buy', plan: 'annual', registers: 1, wantsCall: true, callTopic: 'demo', consent: true, company_website: '', pharmacy: { postalCode: 'L3R 5B4', province: 'ON' },
@@ -120,14 +120,14 @@ async function trialToReview(page: Page) {
 }
 
 test('trial: trial link on the confirmation', async ({ page }, info) => {
-  const { sent } = await mock(page, { body: { reference: 'VR-2001', intent: 'trial', needsReview: false, trialLink: 'https://vantis-portal.vercel.app/auth/start?t=abc', estimate: { lineItems: [{ name: 'Vantis subscription, first month', totalCents: 7000 }], firstPaymentCents: 7000, recurring: { plan: 'monthly', amountCents: 7000, interval: 'month' } } } })
+  const { sent } = await mock(page, { body: { reference: 'VR-2001', intent: 'trial', needsReview: false, trialLink: 'https://vantis-portal.vercel.app/auth/start?t=abc', estimate: { lineItems: [{ name: 'Vantis subscription, first month', totalCents: 7449 }], firstPaymentCents: 7449, recurring: { plan: 'monthly', amountCents: 7449, interval: 'month' } } } })
   await trialToReview(page)
   await shot(page, info, 'trial-1-equipment')
   await next(page)
   await page.getByRole('radio', { name: /Monthly/ }).check()
   await next(page)
   await expect(page.getByText('Free for 14 days')).toBeVisible()
-  await expect(page.locator('[data-total]')).toHaveText('$70')
+  await expect(page.locator('[data-total]')).toHaveText('$74.49')
   await shot(page, info, 'trial-3-estimate')
   await next(page)
   await pharmacy(page)

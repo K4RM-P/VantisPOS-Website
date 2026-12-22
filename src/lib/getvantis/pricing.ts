@@ -22,8 +22,8 @@ export const DEVICE_NAMES: Record<DeviceId, string> = {
 }
 
 export const FALLBACK_PRICING: Pricing = {
-  annualCents: 60000,
-  monthlyCents: 7000,
+  annualCents: 72444,
+  monthlyCents: 7449,
   equipment: { pos_computer: 138300, receipt_printer: 52400, barcode_scanner: 31000, cash_drawer: 23600, payment_terminal: 45900 },
   plusTax: false,
   shippingNote: 'Shipping within Ontario is included. We\'ll confirm delivery timing.',
