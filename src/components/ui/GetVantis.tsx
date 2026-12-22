@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { DEVICE_NAMES, annualPerMonth, money, TAX_NOTE, yearlySaving, type DeviceId, type Pricing } from '../../lib/getvantis/pricing'
-import { answered, check, questionsFor, STATUS_LABEL, type OwnedId, type Status } from '../../lib/getvantis/compat'
+import { DEVICE_NAMES, annualPerMonth, discountFor, money, nameOf, TAX_NOTE, yearlySaving, type DeviceId, type Pricing } from '../../lib/getvantis/pricing'
+import { answered, check, questionsFor, STATUS_LABEL, type Status } from '../../lib/getvantis/compat'
 import { blocked, buildEstimate, type Estimate } from '../../lib/getvantis/estimate'
-import { clear, emptyForm, load, missingParts, ordered, partialSet, save, shown, withIntent, type Address, type Form, type Intent } from '../../lib/getvantis/state'
+import { clear, emptyForm, load, ordered, save, shown, withIntent, type Address, type Form, type Intent } from '../../lib/getvantis/state'
 import { formatPostal, mailto, PROVINCES, send, summary, validate, type Errors, type Success } from '../../lib/getvantis/submit'
 import { bookProps, contactHref, type Topic } from '../../lib/booking'
 import { TURNSTILE_SITE_KEY } from '../../config/site'
@@ -166,8 +166,9 @@ function Equipment({ form, patch, errors, pricing }: { form: Form; patch: Patch;
   const trial = form.intent === 'trial'
   return (
     <div className="space-y-5">
-      <p className="text-lg">{trial ? 'Tell us what you will use for the trial. You can order equipment later.' : 'Get everything from us, or use your own. If you use your own, we check it right away.'}</p>
-      {shown(form).map((d) => (d === 'pos_set' ? <SetCard key={d} {...{ form, patch, errors, pricing }} /> : <DeviceCard key={d} {...{ d, form, patch, errors, pricing }} />))}
+      <p className="text-lg">{trial ? 'Tell us what you will use for the trial. You can order equipment later.' : 'Use what you have, and buy only what you need. If you use your own, we check it right away.'}</p>
+      {pricing.discount && <p className="rounded-xl border border-teal bg-teal-light p-5 font-semibold text-ink" data-save>{pricing.discount.note}</p>}
+      {shown(form).map((d) => <DeviceCard key={d} {...{ d, form, patch, errors, pricing }} />)}
       <div className="rounded-xl border border-slate-300 bg-white p-5">
         <Choices k="registers" label="How many registers do you have?" value={form.registers} onChange={(v) => patch((f) => ({ ...f, registers: v as Form['registers'] }))} err={errors.registers} options={[{ v: '1', l: '1' }, { v: '2', l: '2' }, { v: '3', l: '3 or more' }]} />
         {(form.registers === '2' || form.registers === '3') && <p className="mt-3 text-slate-700">More than one register: we'll talk it through with you. The estimate covers equipment for one.</p>}
@@ -177,44 +178,26 @@ function Equipment({ form, patch, errors, pricing }: { form: Form; patch: Patch;
   )
 }
 
-const MODEL_HINT: Record<OwnedId, string> = {
-  pos_computer: 'e.g. Dell OptiPlex 7080', customer_display: 'e.g. Dell P2219H', receipt_printer: 'e.g. Epson TM-T20III', barcode_scanner: 'e.g. Zebra DS2208', cash_drawer: 'e.g. the name on the front', payment_terminal: 'e.g. Square Terminal',
+const MODEL_HINT: Record<DeviceId, string> = {
+  pos_terminal: 'e.g. Dell OptiPlex 7080', customer_display: 'e.g. Dell P2219H', receipt_printer: 'e.g. Epson TM-T20III', barcode_scanner: 'e.g. Zebra DS2208', cash_drawer: 'e.g. the name on the front', payment_terminal: 'e.g. Square Terminal',
 }
 
-const setDevice = (patch: Patch, d: DeviceId, p: Partial<Form['devices'][DeviceId]>) => patch((f) => ({ ...f, devices: { ...f.devices, [d]: { ...f.devices[d], ...p } } }))
-
-function SetCard({ form, patch, errors, pricing }: { form: Form; patch: Patch; errors: Errors; pricing: Pricing }) {
-  const { choice } = form.devices.pos_set
-  return (
-    <section className="rounded-xl border border-slate-300 bg-white p-5" aria-labelledby="h-pos_set" data-device="pos_set">
-      <h3 id="h-pos_set" className="text-xl font-semibold text-ink">POS set</h3>
-      <p className="mb-3 mt-1">A touchscreen for the cashier, a customer screen that faces the counter, a receipt printer, a cash drawer, and a keyboard and mouse.</p>
-      <Choices k="devices.pos_set.choice" label="POS set: do you need it?" hideLabel stretch value={choice} onChange={(v) => setDevice(patch, 'pos_set', { choice: v as 'have' | 'need' })} err={errors['devices.pos_set.choice']}
-        options={[{ v: 'have', l: 'I have my own' }, { v: 'need', l: 'I need the set' }]} />
-      {choice === 'need' && <p className="mt-4 text-ink"><strong className="num">{money(pricing.equipment.pos_set)}</strong> for the full set. {form.intent === 'trial' ? 'You can order it when you buy.' : 'It comes set up to work with Vantis.'}</p>}
-      {choice === 'have' && <p className="mt-4 text-ink">Tell us about each part below.</p>}
-    </section>
-  )
-}
-
-function DeviceCard({ d, form, patch, errors, pricing }: { d: OwnedId; form: Form; patch: Patch; errors: Errors; pricing: Pricing }) {
+function DeviceCard({ d, form, patch, errors, pricing }: { d: DeviceId; form: Form; patch: Patch; errors: Errors; pricing: Pricing }) {
   const dev = form.devices[d]
   const key = `devices.${d}`
-  const set = (p: Partial<Form['devices'][DeviceId]>) => setDevice(patch, d, p)
-  const sold = d === 'barcode_scanner' || d === 'payment_terminal' ? d : null
-  const screen = d === 'customer_display'
+  const set = (p: Partial<Form['devices'][DeviceId]>) => patch((f) => ({ ...f, devices: { ...f.devices, [d]: { ...f.devices[d], ...p } } }))
+  const sold = d === 'customer_display' ? null : d
+  const pc = d === 'pos_terminal'
   const result = dev.choice === 'have' && answered(d, dev.answers) ? check(d, dev.answers) : null
   return (
     <section className="rounded-xl border border-slate-300 bg-white p-5" aria-labelledby={`h-${d}`} data-device={d}>
-      <h3 id={`h-${d}`} className="mb-3 text-xl font-semibold text-ink">{DEVICE_NAMES[d]}{screen && <span className="font-normal text-slate-600"> (optional)</span>}</h3>
-      {screen && <p className="mb-3">We recommend a second screen, so customers see their items and the total. Any monitor Windows sees as a second display works.</p>}
+      <h3 id={`h-${d}`} className="mb-3 text-xl font-semibold text-ink">{DEVICE_NAMES[d]}{!sold && <span className="font-normal text-slate-600"> (optional)</span>}</h3>
+      {pc && <p className="mb-3">A 15.6" touchscreen for the cashier, an 11.6" customer display that faces the counter, and a keyboard and mouse. Or use your own computer and screen.</p>}
+      {!sold && <p className="mb-3">We recommend a second screen, so customers see their items and the total. Any monitor Windows sees as a second display works.</p>}
       <Choices k={`${key}.choice`} label={`${DEVICE_NAMES[d]}: do you have one?`} hideLabel stretch value={dev.choice} onChange={(v) => set({ choice: v as 'have' | 'need' | 'none' })} err={errors[`${key}.choice`]}
-        options={[{ v: 'have', l: 'I have one' }, screen ? { v: 'none', l: 'No second screen' } : { v: 'need', l: sold ? 'I need one' : 'I don\'t have one' }]} />
-      {dev.choice === 'need' && !sold && (
-        <p className="mt-4 rounded-lg bg-teal-wash p-4 text-ink" data-set-note>This comes in the POS set, not on its own, so your estimate includes the full set at <strong className="num">{money(pricing.equipment.pos_set)}</strong>. {missingParts(form).length < 3 && 'We\'ll go over what you have before you pay.'}</p>
-      )}
+        options={[{ v: 'have', l: pc ? 'I have my own computer' : 'I have one' }, sold ? { v: 'need', l: 'I need one' } : { v: 'none', l: 'No second screen' }]} />
       {dev.choice === 'need' && sold && (
-        <p className="mt-4 text-ink"><strong className="num">{money(pricing.equipment[sold])}</strong> Vantis equipment price. {form.intent === 'trial' ? 'You can order it when you buy.' : 'It works with Vantis.'}</p>
+        <p className="mt-4 text-ink"><strong className="num">{money(pricing.equipment[sold])}</strong>. {form.intent === 'trial' ? 'You can order it when you buy.' : 'It works with Vantis.'}</p>
       )}
       {dev.choice === 'have' && (
         <div className="mt-5 space-y-5">
@@ -234,7 +217,7 @@ function DeviceCard({ d, form, patch, errors, pricing }: { d: OwnedId; form: For
               {STATUS_LABEL[result.status]}
             </p>
             <p className="mt-1">{result.reason}</p>
-            {result.status === 'not_compatible' && <button type="button" onClick={() => (sold ? set({ choice: 'need' }) : setDevice(patch, 'pos_set', { choice: 'need' }))} className="btn btn-secondary mt-3">Switch to {sold ? '"I need one"' : 'the POS set'}</button>}
+            {result.status === 'not_compatible' && <button type="button" onClick={() => set({ choice: 'need' })} className="btn btn-secondary mt-3">Switch to "I need one"</button>}
           </div>
         )}
       </div>
@@ -305,8 +288,8 @@ function EstimateStep({ form, pricing }: { form: Form; pricing: Pricing }) {
       <Lines estimate={est} trial={form.intent === 'trial'} pricing={pricing} />
       {shipping && pricing.shippingNote && <p className="mt-2">{pricing.shippingNote}</p>}
       {Number(form.registers) > 1 && <p className="mt-2">This covers equipment for one register. We'll go over the others with you.</p>}
-      {bad.length > 0 && <p className="mt-4 rounded-lg border border-red-300 bg-red-50 p-4 text-red-900">Won't work with Vantis: {bad.map((d) => DEVICE_NAMES[d]).join(', ')}. You'll need to replace {bad.length > 1 ? 'these' : 'this'} first. Go back to add {bad.length > 1 ? 'them' : 'one'} to your order.</p>}
-      {partialSet(form) && <p className="mt-4 rounded-lg border border-amber-500 bg-amber-50 p-4 text-amber-950">You have some of the parts in the POS set. We've included the full set for now, and we'll go over it with you before you pay.</p>}
+      {bad.length > 0 && <p className="mt-4 rounded-lg border border-red-300 bg-red-50 p-4 text-red-900">Won't work with Vantis: {bad.map((d) => nameOf(d, 'have')).join(', ')}. You'll need to replace {bad.length > 1 ? 'these' : 'this'} first. Go back to add {bad.length > 1 ? 'them' : 'one'} to your order.</p>}
+      {shipping && pricing.discount && !discountFor(pricing, ordered(form)) && <p className="mt-4 rounded-xl border border-teal bg-teal-light p-5 text-ink">{pricing.discount.note}</p>}
       <p className="mt-5 rounded-xl bg-teal-wash p-5 text-lg font-semibold text-ink">Nothing to pay yet.</p>
     </div>
   )
@@ -391,10 +374,9 @@ function Review({ form, pricing, go }: { form: Form; pricing: Pricing; go: (s: n
       <Box title="Equipment" to={1}>
         {shown(form).map((d) => {
           const dev = form.devices[d]
-          if (d === 'pos_set') return <Row key={d} k="POS set" v={dev.choice === 'need' ? `I need the set (${money(pricing.equipment.pos_set)})` : 'I have my own'} />
           if (d === 'customer_display' && dev.choice !== 'have') return <Row key={d} k={DEVICE_NAMES[d]} v="No second screen" />
           const st = dev.choice === 'have' && answered(d, dev.answers) ? STATUS_LABEL[check(d, dev.answers).status] : ''
-          return <Row key={d} k={DEVICE_NAMES[d]} v={dev.choice === 'need' ? (d === 'barcode_scanner' || d === 'payment_terminal' ? `I need one (${money(pricing.equipment[d])})` : 'I don\'t have one. It comes in the POS set') : [`I have one${dev.makeModel.trim() ? `: ${dev.makeModel}` : ''}`, st, dev.details].filter((x) => x.trim()).join('. ')} />
+          return <Row key={d} k={nameOf(d, dev.choice)} v={d !== 'customer_display' && dev.choice === 'need' ? `I need one (${money(pricing.equipment[d])})` : [`I have one${dev.makeModel.trim() ? `: ${dev.makeModel}` : ''}`, st, dev.details].filter((x) => x.trim()).join('. ')} />
         })}
         <Row k="Registers" v={form.registers === '3' ? '3 or more' : form.registers} />
       </Box>

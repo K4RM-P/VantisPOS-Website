@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { check, QUESTIONS, answered, type OwnedId } from '../../src/lib/getvantis/compat'
-import { FALLBACK_PRICING as P, DEVICE_IDS, equipmentTotal, money, parsePricing, yearlySaving } from '../../src/lib/getvantis/pricing'
+import { check, QUESTIONS, answered } from '../../src/lib/getvantis/compat'
+import { FALLBACK_PRICING as P, DEVICE_IDS, equipmentTotal, money, parsePricing, yearlySaving, type DeviceId } from '../../src/lib/getvantis/pricing'
 import { filled } from './fixture'
 import { emptyForm, load, ordered, save, clear, STORAGE_KEY, withIntent } from '../../src/lib/getvantis/state'
 import { blocked, buildEstimate } from '../../src/lib/getvantis/estimate'
 import { buildPayload, formatPostal, mailto, readResponse, validate } from '../../src/lib/getvantis/submit'
 
-const s = (d: OwnedId, a: Record<string, string>) => check(d, a).status
+const s = (d: DeviceId, a: Record<string, string>) => check(d, a).status
 const good = { os: 'windows_11', ram: '8_or_more', storage: 'ssd', age: 'under_6' }
 const printer = { brand: 'epson_tm', type: 'thermal_80mm', connection: 'usb' }
 
 describe('compatibility', () => {
   it('computer', () => {
-    expect(s('pos_computer', good)).toBe('compatible')
-    for (const bad of [{ os: 'mac' }, { os: 'chromebook' }, { os: 'windows_7' }, { os: 'windows_8' }, { ram: 'under_8' }, { storage: 'hdd' }]) expect(s('pos_computer', { ...good, ...bad })).toBe('not_compatible')
-    for (const q of [{ os: 'windows_10_32bit' }, { age: '6_or_more' }, { ram: 'unsure' }]) expect(s('pos_computer', { ...good, ...q })).toBe('configure')
+    expect(s('pos_terminal', good)).toBe('compatible')
+    for (const bad of [{ os: 'mac' }, { os: 'chromebook' }, { os: 'windows_7' }, { os: 'windows_8' }, { ram: 'under_8' }, { storage: 'hdd' }]) expect(s('pos_terminal', { ...good, ...bad })).toBe('not_compatible')
+    for (const q of [{ os: 'windows_10_32bit' }, { age: '6_or_more' }, { ram: 'unsure' }]) expect(s('pos_terminal', { ...good, ...q })).toBe('configure')
   })
   it('printer', () => {
     expect(s('receipt_printer', printer)).toBe('compatible')
@@ -39,12 +39,12 @@ describe('compatibility', () => {
 describe('prices and estimate', () => {
   it('adds up in whole cents', () => {
     expect(yearlySaving(P)).toBe(16944)
-    expect(equipmentTotal(P)).toBe(224300)
+    expect(equipmentTotal(P)).toBe(229300)
     const a = buildEstimate(filled(), P)
-    expect(a.firstPaymentCents).toBe(296744)
+    expect(a.firstPaymentCents).toBe(301744)
     expect(a.recurring).toEqual({ plan: 'annual', amountCents: 72444, interval: 'year' })
     const m = buildEstimate(filled({ plan: 'monthly' }), P)
-    expect(m.firstPaymentCents).toBe(231749)
+    expect(m.firstPaymentCents).toBe(236749)
     expect(m.recurring).toEqual({ plan: 'monthly', amountCents: 7449, interval: 'month' })
   })
   it('a trial costs nothing now and shows what comes after', () => {
@@ -56,9 +56,8 @@ describe('prices and estimate', () => {
   })
   it('lists a device to configure at $0 and leaves one that works off', () => {
     const f = filled()
-    f.devices.pos_set.choice = 'have'
     f.devices.cash_drawer = { choice: 'have', answers: { connection: 'printer_cable' }, makeModel: '', details: '' }
-    f.devices.pos_computer = { choice: 'have', answers: good, makeModel: '', details: '' }
+    f.devices.pos_terminal = { choice: 'have', answers: good, makeModel: '', details: '' }
     f.devices.receipt_printer = { choice: 'have', answers: { ...printer, brand: 'other' }, makeModel: 'X', details: '' }
     const e = buildEstimate(f, P)
     expect(e.lineItems.find((l) => l.label === 'Your receipt printer')).toEqual({ label: 'Your receipt printer', amountCents: 0, note: 'Configured by Vantis, no charge' })
@@ -67,31 +66,42 @@ describe('prices and estimate', () => {
   })
   it('never adds tax', () => {
     const e = buildEstimate(filled(), P)
-    expect(e.lineItems.map((l) => l.amountCents)).toEqual([72444, 137400, 35000, 51900])
+    expect(e.lineItems.map((l) => l.amountCents)).toEqual([72444, 123900, 16800, 11700, 35000, 51900, -10000])
     expect(JSON.stringify(e)).not.toMatch(/HST/)
   })
-  it('orders one full set when some of their own parts are missing', () => {
+  it('takes $100 off only when the terminal, printer and drawer are all on the order', () => {
+    const line = { label: 'Complete set discount (terminal, printer and cash drawer)', amountCents: -10000 }
+    expect(buildEstimate(filled(), P).lineItems).toContainEqual(line)
+    for (const d of P.discount!.requires) {
+      const f = filled()
+      f.devices[d].choice = 'have'
+      const e = buildEstimate(f, P)
+      expect(e.lineItems.some((l) => l.amountCents < 0)).toBe(false)
+      expect(e.firstPaymentCents).toBe(301744 + 10000 - P.equipment[d])
+    }
     const f = filled()
-    f.devices.pos_set.choice = 'have'
-    f.devices.pos_computer = { choice: 'have', answers: { ...good, os: 'mac' }, makeModel: '', details: '' }
-    f.devices.receipt_printer = { choice: 'have', answers: printer, makeModel: '', details: '' }
-    f.devices.cash_drawer.choice = 'need'
-    expect(ordered(f)).toEqual(['pos_set', 'barcode_scanner', 'payment_terminal'])
-    expect(buildEstimate(f, P).firstPaymentCents).toBe(296744)
-    expect(blocked(f)).toEqual([]) // the set replaces the Mac
-    f.devices.cash_drawer = { choice: 'have', answers: { connection: 'printer_cable' }, makeModel: '', details: '' }
-    expect(ordered(f)).toEqual(['barcode_scanner', 'payment_terminal'])
-    expect(blocked(f)).toEqual(['pos_computer'])
+    f.devices.barcode_scanner.choice = f.devices.payment_terminal.choice = 'have'
+    expect(buildEstimate(f, P).lineItems).toContainEqual(line)
+    expect(buildEstimate(filled(), { ...P, discount: null }).firstPaymentCents).toBe(311744)
   })
-  it('formats money', () => { expect(money(291200)).toBe('$2,912'); expect(money(72444)).toBe('$724.44'); expect(money(296744)).toBe('$2,967.44') })
+  it('orders only what they need, and flags what will not work', () => {
+    const f = filled()
+    f.devices.pos_terminal = { choice: 'have', answers: { ...good, os: 'mac' }, makeModel: '', details: '' }
+    expect(ordered(f)).toEqual(['receipt_printer', 'cash_drawer', 'barcode_scanner', 'payment_terminal'])
+    expect(blocked(f)).toEqual(['pos_terminal'])
+  })
+  it('formats money', () => { expect(money(291200)).toBe('$2,912'); expect(money(72444)).toBe('$724.44'); expect(money(-10000)).toBe('-$100'); expect(money(301744)).toBe('$3,017.44') })
   it('reads the API and refuses half an answer', () => {
     const equipment = Object.fromEntries(DEVICE_IDS.map((d) => [d, { name: d, priceCents: 1000 }]))
     const plans = { annual: { perMonthCents: 6037, amountCents: 72444 }, monthly: { perMonthCents: 7449, amountCents: 7449 } }
-    const api = { plans, equipment, tax: { enabled: true, rate: 0.13 }, shippingNote: 'Ships from Ontario.', trialDays: 21 }
+    const api = { plans, equipment, discount: { ...P.discount, amountCents: 7500 }, tax: { enabled: true, rate: 0.13 }, shippingNote: 'Ships from Ontario.', trialDays: 21 }
     expect(parsePricing(api)).toMatchObject({ annualCents: 72444, monthlyCents: 7449, plusTax: false, shippingNote: 'Ships from Ontario.', trialDays: 21 })
     expect(parsePricing({ ...api, tax: { enabled: false } })?.plusTax).toBe(false)
     expect(parsePricing({ ...api, plans: Object.entries(plans).map(([id, v]) => ({ id, ...v })) })?.annualCents).toBe(72444)
     expect(parsePricing({ ...api, equipment: {} })).toBeNull()
+    expect(parsePricing(api)?.discount).toEqual({ ...P.discount, amountCents: 7500 })
+    expect(parsePricing({ ...api, discount: null })).toMatchObject({ discount: null })
+    for (const discount of [undefined, {}, { ...P.discount, requires: ['pos_set'] }, { ...P.discount, amountCents: '100' }]) expect(parsePricing({ ...api, discount })).toBeNull()
     expect(parsePricing('nope')).toBeNull()
   })
 })
@@ -103,26 +113,26 @@ const memory = (init: Record<string, string> = {}) => {
 describe('saved progress', () => {
   it('resumes, then clears', () => {
     const st = memory(), f = filled()
-    f.devices.pos_computer = { choice: 'have', answers: good, makeModel: 'Dell', details: '' }
+    f.devices.pos_terminal = { choice: 'have', answers: good, makeModel: 'Dell', details: '' }
     save(f, 3, st)
     expect(load(st)).toEqual({ form: f, step: 3 })
     clear(st)
     expect(load(st)).toBeNull()
   })
-  it('asks about equipment again when it was saved before the POS set', () => {
+  it('asks about equipment again when it was saved with older items', () => {
     const f = filled(), st = memory()
-    f.devices.pos_set.choice = ''
+    f.devices.pos_terminal.choice = ''
     save(f, 5, st)
     expect(load(st)!.step).toBe(1)
   })
   it('survives bad data and blocked storage', () => {
     expect(load(memory({ [STORAGE_KEY]: '{oops' }))).toBeNull()
     expect(load(memory({ [STORAGE_KEY]: 'null' }))).toBeNull()
-    const odd = load(memory({ [STORAGE_KEY]: JSON.stringify({ step: 99, form: { intent: 'buy', plan: 'x', registers: 7, pharmacy: null, devices: { pos_computer: { choice: 'have', answers: { os: 'beos' } } } } }) }))!
-    expect(odd.step).toBe(1)
+    const odd = load(memory({ [STORAGE_KEY]: JSON.stringify({ step: 99, form: { intent: 'buy', plan: 'x', registers: 7, pharmacy: null, devices: { pos_terminal: { choice: 'have', answers: { os: 'beos' } } } } }) }))!
+    expect(odd.step).toBe(5)
     expect(odd.form.plan).toBe('annual')
     expect(odd.form.pharmacy.province).toBe('ON')
-    expect(odd.form.devices.pos_computer.answers).toEqual({})
+    expect(odd.form.devices.pos_terminal.answers).toEqual({})
     const blocked = { getItem() { throw new Error() }, setItem() { throw new Error() }, removeItem() { throw new Error() } }
     expect(() => { save(emptyForm(), 1, blocked as never); clear(blocked as never) }).not.toThrow()
     expect(load(blocked as never)).toBeNull()
@@ -135,7 +145,7 @@ describe('sending', () => {
     expect(formatPostal('90210')).toBeNull()
     expect(validate(4, filled())).toEqual({})
     expect(Object.keys(validate(4, emptyForm()))).toEqual(expect.arrayContaining(['pharmacy.legalName', 'pharmacy.postalCode', 'contact.email', 'consent']))
-    expect(Object.keys(validate(1, emptyForm()))).toHaveLength(4)
+    expect(Object.keys(validate(1, emptyForm()))).toHaveLength(6)
   })
   it('builds the contract body', () => {
     const f = filled({ registers: '3' })
@@ -152,21 +162,19 @@ describe('sending', () => {
     f.contact.role = 'Pharmacist'
     f.setup.shippingSameAsPharmacy = false
     f.setup.shippingAddress = { street: '99 Dock Rd', unit: '', city: 'Ajax', province: 'ON', postalCode: 'L1S 1A1' }
-    f.devices.pos_set.choice = 'have'
-    f.devices.pos_computer.choice = f.devices.cash_drawer.choice = 'need'
     f.devices.receipt_printer = { choice: 'have', answers: printer, makeModel: 'TM-T20', details: 'Loud' }
     const url = mailto(f, P)
     expect(url.startsWith('mailto:vantispos@gmail.com?subject=')).toBe(true)
     const body = new URL(url).searchParams.get('body')!
-    for (const t of ['1234 Ontario Inc.', 'Maple & Main', '2-10 Main St, Markham, ON L3R 5B4', '905 555 0100', 'Sam Lee', 'sam@example.ca', 'Pharmacist', 'Mornings', 'Kroll', '99 Dock Rd', 'TM-T20', 'Loud', 'Line two & more?', 'about equipment', 'First payment: $2,967.44', 'No HST is added.']) expect(body).toContain(t)
+    for (const t of ['1234 Ontario Inc.', 'Maple & Main', '2-10 Main St, Markham, ON L3R 5B4', '905 555 0100', 'Sam Lee', 'sam@example.ca', 'Pharmacist', 'Mornings', 'Kroll', '99 Dock Rd', 'TM-T20', 'Loud', 'Line two & more?', 'about equipment', 'First payment: $2,949.44', 'No HST is added.']) expect(body).toContain(t)
   })
   it('uses the portal figures when complete, and only https trial links', () => {
     const f = filled()
-    const r = readResponse({ reference: 'VR-1', needsReview: true, estimate: { lineItems: [{ name: 'Everything', totalCents: 100 }], firstPaymentCents: 100 }, trialLink: 'javascript:alert(1)' }, f, P)!
+    const r = readResponse({ reference: 'VR-1', needsReview: true, estimate: { lineItems: [{ name: 'Everything', totalCents: 10100 }, { name: 'Discount', totalCents: -10000 }], firstPaymentCents: 100 }, trialLink: 'javascript:alert(1)' }, f, P)!
     expect(r.estimate.firstPaymentCents).toBe(100)
     expect(r.needsReview).toBe(true)
     expect(r.trialLink).toBeUndefined()
-    expect(readResponse({ reference: 'VR-1' }, f, P)!.estimate.firstPaymentCents).toBe(296744)
+    expect(readResponse({ reference: 'VR-1' }, f, P)!.estimate.firstPaymentCents).toBe(301744)
     expect(readResponse({ ok: true }, f, P)).toBeNull()
   })
 })

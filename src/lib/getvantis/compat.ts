@@ -5,9 +5,6 @@
  */
 import type { DeviceId } from './pricing'
 
-/** Everything a pharmacy can own. The POS set itself has no questions. */
-export type OwnedId = Exclude<DeviceId, 'pos_set'>
-
 export type Status = 'compatible' | 'configure' | 'not_compatible'
 export interface Result { status: Status; reason: string }
 export type Answers = Record<string, string>
@@ -21,8 +18,9 @@ export const STATUS_LABEL: Record<Status, string> = {
 export interface Question { id: string; label: string; options: { v: string; l: string }[]; when?: (a: Answers) => boolean }
 const unsure = { v: 'unsure', l: 'Not sure' }
 
-export const QUESTIONS: Record<OwnedId, Question[]> = {
-  pos_computer: [
+export const QUESTIONS: Record<DeviceId, Question[]> = {
+  // About the pharmacy's own computer
+  pos_terminal: [
     { id: 'os', label: 'Which system does it run?', options: [
       { v: 'windows_11', l: 'Windows 11' }, { v: 'windows_10', l: 'Windows 10 (64-bit)' }, { v: 'windows_10_32bit', l: 'Windows 10 (32-bit)' },
       { v: 'windows_8', l: 'Windows 8' }, { v: 'windows_7', l: 'Windows 7' }, { v: 'mac', l: 'Mac' }, { v: 'chromebook', l: 'Chromebook' }, unsure] },
@@ -57,8 +55,8 @@ export const QUESTIONS: Record<OwnedId, Question[]> = {
   ],
 }
 
-export const questionsFor = (d: OwnedId, a: Answers) => QUESTIONS[d].filter((q) => !q.when || q.when(a))
-export const answered = (d: OwnedId, a: Answers) => questionsFor(d, a).every((q) => a[q.id])
+export const questionsFor = (d: DeviceId, a: Answers) => QUESTIONS[d].filter((q) => !q.when || q.when(a))
+export const answered = (d: DeviceId, a: Answers) => questionsFor(d, a).every((q) => a[q.id])
 
 const ok = (reason: string): Result => ({ status: 'compatible', reason })
 const configure = (reason: string): Result => ({ status: 'configure', reason })
@@ -70,10 +68,10 @@ const INTEGRATED: Record<string, string> = {
 }
 
 /** A missing answer counts as "unsure". Rules run top to bottom and the first match wins. */
-export function check(device: OwnedId, answers: Answers): Result {
+export function check(device: DeviceId, answers: Answers): Result {
   const get = (k: string) => answers[k] || 'unsure'
   switch (device) {
-    case 'pos_computer': {
+    case 'pos_terminal': {
       const os = get('os'), ram = get('ram'), storage = get('storage'), age = get('age')
       if (os === 'mac') return no('Vantis runs on Windows, not on a Mac. We\'ll help you choose a Windows computer.')
       if (os === 'chromebook') return no('Vantis runs on Windows, not on a Chromebook. We\'ll help you choose a Windows computer.')

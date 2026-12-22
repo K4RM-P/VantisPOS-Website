@@ -6,9 +6,9 @@ import Faq from '../components/Faq.astro'
 import Cta from '../components/Cta.astro'
 import { bookProps } from '../lib/booking'
 import { pricing, included } from '../data/pricing'
-import { annualPerMonth, equipmentTotal, money, TAX_NOTE } from '../lib/getvantis/pricing'
-import { forSale } from '../data/equipment'
+import { annualPerMonth, DEVICE_NAMES, discountFor, EQUIPMENT_DETAIL, EQUIPMENT_IDS, equipmentTotal, money, TAX_NOTE } from '../lib/getvantis/pricing'
 import { faqGroups } from '../data/faq'
+const discount = discountFor(pricing, EQUIPMENT_IDS)
 const total = equipmentTotal(pricing) + pricing.annualCents
 const pricingFaq = faqGroups.find((g) => g.group === 'Plans and paying')!.items
 ---
@@ -32,14 +32,16 @@ const pricingFaq = faqGroups.find((g) => g.group === 'Plans and paying')!.items
     <div class="mx-auto max-w-5xl px-5 py-14 md:py-20">
       <h2 id="eq-h" class="text-3xl font-semibold text-ink">Need equipment? Add it to your order</h2>
       <p class="mt-3 max-w-2xl text-lg">Only what you need. Vantis works with a lot of the equipment pharmacies already own.</p>
+      {pricing.discount && <p class="mt-5 rounded-xl border border-teal bg-teal-light p-5 text-lg font-semibold text-ink">{pricing.discount.note}</p>}
       <table class="mt-8 w-full rounded-xl border border-slate-300 bg-white text-left">
         <caption class="sr-only">Vantis equipment prices</caption>
         <thead><tr class="border-b border-slate-200 text-sm text-slate-600"><th scope="col" class="px-5 py-3 font-semibold">Item</th><th scope="col" class="px-5 py-3 text-right font-semibold">Price</th></tr></thead>
         <tbody>
-          {forSale.map((e) => <tr class="border-b border-slate-200"><th scope="row" class="px-5 py-3 font-medium text-ink">{e.h}<span class="block text-sm font-normal text-slate-600">{e.short}</span></th><td class="num px-5 py-3 text-right font-medium text-ink">{money(pricing.equipment[e.id])}</td></tr>)}
+          {EQUIPMENT_IDS.map((d) => <tr class="border-b border-slate-200"><th scope="row" class="px-5 py-3 font-medium text-ink">{DEVICE_NAMES[d]}<span class="block text-sm font-normal text-slate-600">{EQUIPMENT_DETAIL[d]}</span></th><td class="num px-5 py-3 text-right font-medium text-ink">{money(pricing.equipment[d])}</td></tr>)}
+          {discount && <tr class="border-b border-slate-200"><th scope="row" class="px-5 py-3 font-medium text-ink">{discount.name}</th><td class="num px-5 py-3 text-right font-medium text-ink">{money(-discount.amountCents)}</td></tr>}
           <tr class="border-b border-slate-200"><th scope="row" class="px-5 py-3 font-medium text-ink">Vantis annual plan, first year</th><td class="num px-5 py-3 text-right font-medium text-ink">{money(pricing.annualCents)}</td></tr>
         </tbody>
-        <tfoot><tr class="text-lg text-ink"><th scope="row" class="px-5 py-4 font-semibold">All equipment, with your first year</th><td class="num px-5 py-4 text-right font-semibold">{money(total)}</td></tr></tfoot>
+        <tfoot><tr class="text-lg text-ink"><th scope="row" class="px-5 py-4 font-semibold">All five items, with your first year</th><td class="num px-5 py-4 text-right font-semibold">{money(total)}</td></tr></tfoot>
       </table>
       <p class="mt-4 text-sm">{TAX_NOTE} {pricing.shippingNote}</p>
       <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap"><a href="/get-vantis?intent=buy" class="btn btn-primary">Build your order</a><a href="/equipment" class="btn btn-secondary">See what works with Vantis</a><a {...bookProps('equipment')} class="btn btn-secondary">Book a call</a></div>

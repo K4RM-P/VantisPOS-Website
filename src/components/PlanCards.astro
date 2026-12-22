@@ -4,7 +4,7 @@ import { annualPerMonth, money, yearlySaving, TAX_NOTE } from '../lib/getvantis/
 export interface Props { actions?: boolean; heading?: 'h2' | 'h3' }
 const { actions = false, heading: H = 'h3' } = Astro.props
 const plans = [
-  { id: 'annual', name: 'Annual', price: annualPerMonth(pricing), sub: `Billed annually at ${money(pricing.annualCents)} a year.`, save: `Save ${money(yearlySaving(pricing))} a year against monthly.`, best: true },
+  { id: 'annual', name: 'Annual', price: annualPerMonth(pricing), sub: `Billed annually at ${money(pricing.annualCents)} a year.`, save: `Save ${money(yearlySaving(pricing))} a year compared with paying monthly.`, best: true },
   { id: 'monthly', name: 'Monthly', price: pricing.monthlyCents, sub: 'Billed every month.', save: '', best: false },
 ]
 ---

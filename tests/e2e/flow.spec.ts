@@ -35,8 +35,8 @@ async function pharmacy(page: Page) {
 
 test('buy: every step, needs review', async ({ page }, info) => {
   const { sent } = await mock(page, { body: { reference: 'VR-1042', intent: 'buy', needsReview: true, estimate: {
-    lineItems: [{ name: 'POS set', totalCents: 137400 }, { name: 'Barcode scanner', totalCents: 35000 }, { name: 'Payment terminal', totalCents: 51900 }, { name: 'Vantis subscription, first year', totalCents: 72444 }],
-    firstPaymentCents: 296744, recurring: { plan: 'annual', amountCents: 72444, interval: 'year' } } } })
+    lineItems: [{ name: 'Cash drawer', totalCents: 11700 }, { name: 'Barcode scanner', totalCents: 35000 }, { name: 'Payment terminal', totalCents: 51900 }, { name: 'Vantis subscription, first year', totalCents: 72444 }],
+    firstPaymentCents: 171044, recurring: { plan: 'annual', amountCents: 72444, interval: 'year' } } } })
   await page.goto('/get-vantis'); await ready(page)
   await shot(page, info, 'buy-0-start')
   await page.getByRole('button', { name: /Buy Vantis/ }).click()
@@ -44,17 +44,16 @@ test('buy: every step, needs review', async ({ page }, info) => {
 
   // Next with nothing answered: errors are shown and announced
   await next(page)
-  await expect(page.getByRole('alert')).toContainText('4 answers are missing')
+  await expect(page.getByRole('alert')).toContainText('6 answers are missing')
 
-  await device(page, 'pos_set').getByText('I have my own', { exact: true }).click()
-  const pc = device(page, 'pos_computer')
-  await pc.getByText('I have one', { exact: true }).click()
+  const pc = device(page, 'pos_terminal')
+  await pc.getByText('I have my own computer', { exact: true }).click()
   await pc.getByLabel('Which system does it run?').selectOption('mac')
   await pc.getByText('8 GB or more').click()
   await pc.getByText('SSD', { exact: true }).click()
   await pc.getByText('Under 6 years').click()
   await expect(pc.locator('[data-status]')).toContainText("Won't work with Vantis")
-  await expect(pc.getByRole('button', { name: 'Switch to the POS set' })).toBeVisible()
+  await expect(pc.getByRole('button', { name: 'Switch to "I need one"' })).toBeVisible()
   await pc.getByLabel('Which system does it run?').selectOption('windows_11')
   await expect(pc.locator('[data-status]')).toContainText('Works with Vantis')
 
@@ -65,9 +64,7 @@ test('buy: every step, needs review', async ({ page }, info) => {
   await pr.getByText('80 mm receipt roll').click()
   await pr.getByText('USB', { exact: true }).click()
   await expect(pr.locator('[data-status]')).toContainText("We'll configure it for you")
-  await device(page, 'cash_drawer').getByText("I don't have one", { exact: true }).click()
-  await expect(page.locator('[data-set-note]')).toContainText('$1,374')
-  for (const d of ['barcode_scanner', 'payment_terminal']) await device(page, d).getByText('I need one', { exact: true }).click()
+  for (const d of ['cash_drawer', 'barcode_scanner', 'payment_terminal']) await device(page, d).getByText('I need one', { exact: true }).click()
   await page.getByText('1', { exact: true }).click()
   await shot(page, info, 'buy-1-equipment')
   await next(page)
@@ -75,7 +72,7 @@ test('buy: every step, needs review', async ({ page }, info) => {
   await expect(page.getByRole('radio', { name: /Annual/ })).toBeChecked()
   await shot(page, info, 'buy-2-plan')
   await next(page)
-  await expect(page.locator('[data-total]')).toHaveText('$2,967.44')
+  await expect(page.locator('[data-total]')).toHaveText('$1,710.44')
   await expect(page.getByText('Configured by Vantis, no charge')).toBeVisible()
   await expect(page.getByText('Nothing to pay yet.')).toBeVisible()
   await shot(page, info, 'buy-3-estimate')
@@ -98,33 +95,40 @@ test('buy: every step, needs review', async ({ page }, info) => {
 
   await expect(page.locator('[data-done]')).toContainText('VR-1042')
   await expect(page.locator('[data-done]')).toContainText('confirm everything before you pay')
-  await expect(page.locator('[data-total]')).toHaveText('$2,967.44')
+  await expect(page.locator('[data-total]')).toHaveText('$1,710.44')
   await shot(page, info, 'buy-6-done')
   expect(sent).toHaveLength(1)
   expect(sent[0]).toMatchObject({ intent: 'buy', plan: 'annual', registers: 1, wantsCall: true, callTopic: 'demo', consent: true, company_website: '', pharmacy: { postalCode: 'L3R 5B4', province: 'ON' },
-    devices: { pos_computer: { choice: 'have', answers: { os: 'windows_11', ram: '8_or_more', storage: 'ssd', age: 'under_6' } }, receipt_printer: { makeModel: 'Star TSP143' }, cash_drawer: { choice: 'need' }, pos_set: { choice: 'have' }, customer_display: { choice: 'none' } } })
+    devices: { pos_terminal: { choice: 'have', answers: { os: 'windows_11', ram: '8_or_more', storage: 'ssd', age: 'under_6' } }, receipt_printer: { makeModel: 'Star TSP143' }, cash_drawer: { choice: 'need' }, customer_display: { choice: 'none' } } })
   expect(await page.evaluate(() => localStorage.getItem('vantis-get-v1'))).toBeNull()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
-test('everything from Vantis: the POS set, scanner and terminal', async ({ page }) => {
+test('everything from Vantis: $100 off the terminal, printer and drawer, and not with two', async ({ page }) => {
   await page.goto('/get-vantis?intent=buy'); await ready(page)
-  await device(page, 'pos_set').getByText('I need the set', { exact: true }).click()
-  await expect(device(page, 'pos_computer')).toHaveCount(0)
-  for (const d of ['barcode_scanner', 'payment_terminal']) await device(page, d).getByText('I need one', { exact: true }).click()
+  await expect(page.locator('[data-save]')).toHaveText('Buy the terminal, printer and cash drawer together and save $100.')
+  for (const d of ['pos_terminal', 'receipt_printer', 'cash_drawer', 'barcode_scanner', 'payment_terminal']) await device(page, d).getByText('I need one', { exact: true }).click()
+  await expect(device(page, 'customer_display')).toHaveCount(0)
   await page.getByText('1', { exact: true }).click()
   await next(page); await next(page)
-  await expect(page.locator('[data-total]')).toHaveText('$2,967.44')
+  await expect(page.locator('[data-total]')).toHaveText('$3,017.44')
+  await expect(page.locator('dl')).toContainText('Complete set discount (terminal, printer and cash drawer)-$100')
   await expect(page.getByText('Prices in CAD. No HST is added.')).toBeVisible()
+  await page.getByRole('button', { name: 'Back' }).click(); await page.getByRole('button', { name: 'Back' }).click()
+  await device(page, 'cash_drawer').getByText('I have one', { exact: true }).click()
+  await device(page, 'cash_drawer').getByText('Yes, with a phone-style cable').click()
+  await next(page); await next(page)
+  await expect(page.locator('[data-total]')).toHaveText('$3,000.44')
+  await expect(page.locator('dl')).not.toContainText('Complete set discount')
 })
 
 async function trialToReview(page: Page) {
   await page.goto('/get-vantis?intent=trial'); await ready(page)
-  const answers: [string, string, string][] = [['pos_computer', 'Which system does it run?', 'windows_10'], ['receipt_printer', 'Which brand is it?', 'epson_tm'], ['payment_terminal', 'Which provider is it from?', 'moneris']]
+  const answers: [string, string, string][] = [['pos_terminal', 'Which system does it run?', 'windows_10'], ['receipt_printer', 'Which brand is it?', 'epson_tm'], ['payment_terminal', 'Which provider is it from?', 'moneris']]
   for (const [d, l, v] of answers) await device(page, d).getByLabel(l).selectOption(v)
-  await device(page, 'pos_computer').getByText('8 GB or more').click()
-  await device(page, 'pos_computer').getByText('SSD', { exact: true }).click()
-  await device(page, 'pos_computer').getByText('Under 6 years').click()
+  await device(page, 'pos_terminal').getByText('8 GB or more').click()
+  await device(page, 'pos_terminal').getByText('SSD', { exact: true }).click()
+  await device(page, 'pos_terminal').getByText('Under 6 years').click()
   await device(page, 'receipt_printer').getByText('80 mm receipt roll').click()
   await device(page, 'receipt_printer').getByText('USB', { exact: true }).click()
   await device(page, 'barcode_scanner').getByText('USB', { exact: true }).click()

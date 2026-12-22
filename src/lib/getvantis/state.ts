@@ -1,5 +1,5 @@
 import { DEVICE_IDS, EQUIPMENT_IDS, type DeviceId, type EquipmentId, type PlanId } from './pricing'
-import type { Answers, OwnedId } from './compat'
+import type { Answers } from './compat'
 import { QUESTIONS } from './compat'
 
 export type Intent = 'buy' | 'trial'
@@ -36,20 +36,12 @@ export const emptyForm = (): Form => ({
   consent: false,
 })
 
-/** The parts of the POS set a pharmacy cannot do without. The customer display is optional. The portal applies the same rules. */
-export const SET_PARTS = ['pos_computer', 'receipt_printer', 'cash_drawer'] as const
-const isPart = (d: DeviceId) => d === 'customer_display' || (SET_PARTS as readonly string[]).includes(d)
-
-/** The cards that apply: the parts are asked about only when they use their own. */
-export const shown = (f: Form) => DEVICE_IDS.filter((d) => !isPart(d) || f.devices.pos_set.choice === 'have')
-/** The parts they said they do not have. */
-export const missingParts = (f: Form) => (f.devices.pos_set.choice === 'have' ? SET_PARTS.filter((d) => f.devices[d].choice === 'need') : [])
-/** What goes on the order. Parts come only as a set, so missing any of them orders one full set. */
-export const ordered = (f: Form): EquipmentId[] => EQUIPMENT_IDS.filter((d) => f.devices[d].choice === 'need' || (d === 'pos_set' && missingParts(f).length > 0))
-/** They have some of the parts and need others, so we talk it through before they pay. */
-export const partialSet = (f: Form) => { const n = missingParts(f).length; return n > 0 && n < SET_PARTS.length }
-/** The devices they own that apply, without the set itself. */
-export const owned = (f: Form) => shown(f).filter((d): d is OwnedId => d !== 'pos_set' && f.devices[d].choice === 'have')
+/** The cards that apply. A second screen only matters with their own computer. The portal applies the same rule. */
+export const shown = (f: Form) => DEVICE_IDS.filter((d) => d !== 'customer_display' || f.devices.pos_terminal.choice === 'have')
+/** What goes on the order: only what they need. */
+export const ordered = (f: Form): EquipmentId[] => EQUIPMENT_IDS.filter((d) => f.devices[d].choice === 'need')
+/** The devices they own that apply. */
+export const owned = (f: Form) => shown(f).filter((d) => f.devices[d].choice === 'have')
 
 /** Sets the intent. A trial starts with "I have one" on every card that has not been answered, except the optional customer display. */
 export function withIntent(f: Form, intent: Intent): Form {
@@ -94,12 +86,11 @@ export function load(s = store()): { form: Form; step: number } | null {
     for (const d of DEVICE_IDS) {
       const dev = form.devices[d]
       dev.choice = oneOf(dev.choice, d === 'customer_display' ? ['', 'have', 'none'] : ['', 'have', 'need'], '')
-      if (d === 'pos_set') continue
       const saved = (j.form.devices?.[d]?.answers ?? {}) as Answers
       dev.answers = Object.fromEntries(QUESTIONS[d].filter((q) => q.options.some((o) => o.v === saved[q.id])).map((q) => [q.id, saved[q.id]]))
     }
     const step = Number.isInteger(j.step) ? Math.min(LAST_STEP, Math.max(0, j.step)) : 0
-    // Saved before the POS set: ask about the equipment again.
-    return { form, step: !form.intent ? 0 : form.devices.pos_set.choice ? step : Math.min(1, step) }
+    // Saved when we sold different items: ask about the equipment again.
+    return { form, step: !form.intent ? 0 : form.devices.pos_terminal.choice ? step : Math.min(1, step) }
   } catch { return null }
 }

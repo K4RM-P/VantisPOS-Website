@@ -41,7 +41,7 @@ export const helpPages: HelpPage[] = [
     summary: 'What Vantis needs from your own computer, screens, printer, scanner, cash drawer, payment terminal and internet.',
     steps: equipment.map((e) => ({ h: e.h, p: [e.needs, e.note, e.recommended && `We recommend: ${e.recommended}`, e.wont && `Won't work: ${e.wont}`].filter(Boolean).join(' ') })),
     whatIf: [
-      { q: 'I ordered the POS set.', a: 'You can skip this page. The set meets everything here and comes set up to work with Vantis.' },
+      { q: 'I ordered from Vantis.', a: 'Anything you order from us already meets what is listed here.' },
       { q: 'I use a Mac.', a: 'Vantis runs on Windows only for now.' },
       { q: 'How do I check my computer?', a: 'In Windows, open Settings, then System, then About. It shows your Windows version, processor and memory.' },
       { q: 'My equipment is different.', a: 'We can often set Vantis up to work with it. Send us the make and model and we\'ll configure it for you, or let you know before you buy anything if it won\'t work.' },
@@ -134,7 +134,7 @@ export const helpPages: HelpPage[] = [
       { h: 'Choose your receipt printer', p: 'Open Settings, then Receipt Printer. Pick Network and enter the printer\'s address, or pick System and choose the printer from the list. Press the test button.', shot: { file: 'settings-printer', alt: 'The Receipt Printer card in Vantis Settings with Network Thermal selected, an IP address, port 9100 and a Test Network Printer button' } },
       { h: 'Test the scanner', p: 'Go to Checkout and scan any product. It should land in the cart. A scanner works like a very fast keyboard.', shot: { file: 'checkout-cart', alt: 'Vantis checkout with items in the cart, which is where a scanned item appears' } },
       { h: 'Card terminal', p: 'With most terminals, Vantis shows the exact amount to key in, and you confirm Approved or Declined. Square Terminal, Helcim Smart Terminal, Stripe Reader S700 and Clover can connect in Settings.' },
-      { h: 'Customer display', p: 'The POS set comes with a customer screen. With your own computer, connect any monitor that Windows sees as a second display. Then turn on the customer display in Settings. It shows your customer their items and the total.' },
+      { h: 'Customer display', p: 'The POS terminal from Vantis comes with a customer display. With your own computer, connect any monitor that Windows sees as a second display. Then turn on the customer display in Settings. It shows your customer their items and the total.' },
     ],
     whatIf: [
       { q: 'The printer prints nothing.', a: 'Check the address or the Windows printer name, then press the test button again. A receipt printer that is a label printer needs the label option.' },

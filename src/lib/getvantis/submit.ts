@@ -1,5 +1,5 @@
 import { SIGNUP_API, SUPPORT_EMAIL } from '../../config/site'
-import { DEVICE_NAMES, money, TAX_NOTE, type Pricing } from './pricing'
+import { DEVICE_NAMES, money, nameOf, TAX_NOTE, type Pricing } from './pricing'
 import { answered, check, questionsFor, STATUS_LABEL } from './compat'
 import { buildEstimate, type Estimate, type LineItem } from './estimate'
 import { shown, type Address, type Form } from './state'
@@ -27,9 +27,8 @@ export function validate(step: number, f: Form): Errors {
   if (step === 1) {
     for (const d of shown(f)) {
       const dev = f.devices[d]
-      if (d === 'pos_set') { if (!dev.choice) e['devices.pos_set.choice'] = 'POS set: choose "I need the set" or "I have my own".' }
-      else if (!dev.choice) { if (d !== 'customer_display') e[`devices.${d}.choice`] = `${DEVICE_NAMES[d]}: tell us if you have one.` }
-      else if (dev.choice === 'have') for (const q of questionsFor(d, dev.answers)) if (!dev.answers[q.id]) e[`devices.${d}.${q.id}`] = `${DEVICE_NAMES[d]}: ${q.label} "Not sure" is fine.`
+      if (!dev.choice) { if (d !== 'customer_display') e[`devices.${d}.choice`] = `${DEVICE_NAMES[d]}: tell us if you have one or need one.` }
+      else if (dev.choice === 'have') for (const q of questionsFor(d, dev.answers)) if (!dev.answers[q.id]) e[`devices.${d}.${q.id}`] = `${nameOf(d, dev.choice)}: ${q.label} "Not sure" is fine.`
     }
     if (!f.registers) e.registers = 'Choose how many registers you have.'
   }
@@ -58,7 +57,7 @@ export function buildPayload(f: Form, honeypot = '', turnstileToken = '') {
     plan: f.plan,
     devices: Object.fromEntries(shown(f).map((d) => {
       const dev = f.devices[d]
-      if (d === 'pos_set' || dev.choice !== 'have') return [d, { choice: d === 'customer_display' ? 'none' : dev.choice === 'have' ? 'have' : 'need', answers: {}, makeModel: '', details: '' }]
+      if (dev.choice !== 'have') return [d, { choice: d === 'customer_display' ? 'none' : 'need', answers: {}, makeModel: '', details: '' }]
       return [d, { choice: 'have', answers: Object.fromEntries(questionsFor(d, dev.answers).map((q) => [q.id, dev.answers[q.id] || 'unsure'])), makeModel: dev.makeModel.trim(), details: dev.details.trim() }]
     })),
     registers: Number(f.registers) || 1,
@@ -77,13 +76,13 @@ export interface Success { reference: string; estimate: Estimate; needsReview: b
 
 const cents = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0
 
-/** Uses the portal's figures when they are complete, and ours when they are not. */
+/** Uses the portal's figures (a discount line is negative) when they are complete, and ours when they are not. */
 export function readResponse(j: any, f: Form, p: Pricing): Success | null {
   if (!j || typeof j.reference !== 'string' || !j.reference) return null
   const estimate = buildEstimate(f, p)
   const raw: any[] = Array.isArray(j.estimate?.lineItems) ? j.estimate.lineItems : []
   const theirs = raw.map((l) => ({ label: l?.name ?? l?.label, amountCents: l?.totalCents ?? l?.amountCents }))
-  if (cents(j.estimate?.firstPaymentCents) && theirs.length && theirs.every((l) => typeof l.label === 'string' && cents(l.amountCents))) {
+  if (cents(j.estimate?.firstPaymentCents) && theirs.length && theirs.every((l) => typeof l.label === 'string' && Number.isInteger(l.amountCents))) {
     const free = estimate.lineItems.filter((l) => l.amountCents === 0 && !theirs.some((t) => t.amountCents === 0))
     const total = theirs.reduce((s, l) => s + l.amountCents, 0)
     estimate.lineItems = [...(theirs as LineItem[]), ...free]
@@ -121,11 +120,10 @@ export function summary(f: Form, p: Pricing): string {
   head('Equipment')
   for (const d of shown(f)) {
     const dev = f.devices[d]
-    if (d === 'pos_set') { L.push(`POS set: ${dev.choice === 'have' ? 'I have my own' : 'I need the set'}`); continue }
     if (d === 'customer_display' && dev.choice !== 'have') { L.push('Customer display: No second screen'); continue }
-    if (dev.choice !== 'have') { L.push(`${DEVICE_NAMES[d]}: ${d === 'barcode_scanner' || d === 'payment_terminal' ? 'I need one' : 'I don\'t have one'}`); continue }
+    if (dev.choice !== 'have') { L.push(`${DEVICE_NAMES[d]}: I need one`); continue }
     const bits = questionsFor(d, dev.answers).map((q) => q.options.find((o) => o.v === dev.answers[q.id])?.l).filter(Boolean)
-    L.push(`${DEVICE_NAMES[d]}: I have one${dev.makeModel.trim() ? ` (${dev.makeModel.trim()})` : ''}. ${bits.join(', ')}${answered(d, dev.answers) ? `. ${STATUS_LABEL[check(d, dev.answers).status]}` : ''}`)
+    L.push(`${nameOf(d, 'have')}: I have one${dev.makeModel.trim() ? ` (${dev.makeModel.trim()})` : ''}. ${bits.join(', ')}${answered(d, dev.answers) ? `. ${STATUS_LABEL[check(d, dev.answers).status]}` : ''}`)
     add('  Also', dev.details)
   }
   head('Estimate')

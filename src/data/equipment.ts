@@ -1,18 +1,17 @@
 import type { EquipmentId } from '../lib/getvantis/pricing'
 
 /** What Vantis sells, for /equipment and /pricing. */
-export const forSale: { id: EquipmentId; h: string; short: string; p: string; parts?: [string, string][] }[] = [
-  { id: 'pos_set', h: 'POS set', short: 'Dual-screen touchscreen terminal with customer display, receipt printer, cash drawer, keyboard and mouse',
-    p: 'Everything for one till, set up to work with Vantis. You plug it in and follow the setup.',
+export const forSale: { id: EquipmentId; p: string; parts?: [string, string][] }[] = [
+  { id: 'pos_terminal', p: 'The computer and both screens in one, set up to work with Vantis.',
     parts: [
       ['Cashier touchscreen', 'A 15.6" touchscreen with the computer built in: Intel Core i5, 16 GB of RAM, a 256 GB SSD and Windows 11 Pro.'],
-      ['Customer screen', 'An 11.6" screen that faces the counter, so customers see their items and the exact total.'],
-      ['Receipt printer', 'Prints on 80 mm thermal paper, so there is no ink to replace. Connects by USB or network cable.'],
-      ['Cash drawer', 'Plugs into the receipt printer and opens when you take cash.'],
+      ['Customer display', 'An 11.6" screen that faces the counter, so customers see their items and the exact total.'],
       ['Keyboard and mouse', 'Both wired, for typing and for work away from the touchscreen.'],
     ] },
-  { id: 'barcode_scanner', h: 'Barcode scanner', short: 'Reads regular and 2D codes', p: 'It plugs in by USB and reads regular barcodes and the square 2D codes on Rx labels.' },
-  { id: 'payment_terminal', h: 'Payment terminal', short: 'Square Terminal', p: 'Square Terminal. It connects to Vantis, so the amount is sent to it for you. The pharmacy opens its own free Square account.' },
+  { id: 'receipt_printer', p: 'Prints on 80 mm thermal paper, so there is no ink to replace. It connects by USB or network cable.' },
+  { id: 'cash_drawer', p: 'Plugs into the receipt printer and opens when you take cash.' },
+  { id: 'barcode_scanner', p: 'Plugs in by USB. It reads regular barcodes and the square 2D codes on Rx labels.' },
+  { id: 'payment_terminal', p: 'Square Terminal. It connects to Vantis, so the amount is sent to it for you. The pharmacy opens its own free Square account.' },
 ]
 
 // What a pharmacy's own equipment needs. One source for /equipment and /help/system-requirements, so they always match.
@@ -26,7 +25,7 @@ export const equipment: Item[] = [
     different: 'Tell us the make and model. We can check it and configure Vantis for it.' },
   { id: 'screen', h: 'Screen', needs: '1366 x 768 or larger.',
     different: 'Most screens from the last ten years are fine. Send us the model and we can configure Vantis for it.' },
-  { id: 'customer-display', h: 'Customer display (optional)', needs: 'Nothing. Vantis works with one screen.',
+  { id: 'customer-display', h: 'Second screen for the customer display (optional)', needs: 'Nothing. Vantis works with one screen.',
     recommended: 'A second screen that faces the customer. Any monitor Windows sees as a second display works.',
     different: 'Not sure if yours will work? Send us the model and we can check it.' },
   { id: 'printer', h: 'Receipt printer',

@@ -22,7 +22,8 @@ const items = [
       ))}
     </ul>
     <h2 class="mt-12 text-2xl font-semibold text-ink">Need equipment?</h2>
-    <p class="mt-3">Our POS set is {money(pricing.equipment.pos_set)}. It has a touchscreen terminal, a customer screen that faces the counter, a receipt printer, a cash drawer, and a keyboard and mouse, all set up to work with Vantis. A barcode scanner is {money(pricing.equipment.barcode_scanner)} and a Square Terminal is {money(pricing.equipment.payment_terminal)}. All three together are {money(equipmentTotal(pricing))}.</p>
+    <p class="mt-3">Buy only what you are missing. A POS terminal with a cashier touchscreen, customer display, keyboard and mouse is {money(pricing.equipment.pos_terminal)}. A receipt printer is {money(pricing.equipment.receipt_printer)}, a cash drawer is {money(pricing.equipment.cash_drawer)}, a barcode scanner is {money(pricing.equipment.barcode_scanner)} and a Square Terminal is {money(pricing.equipment.payment_terminal)}.</p>
+    {pricing.discount && <p class="mt-3 font-semibold text-ink">{pricing.discount.note} All five items come to {money(equipmentTotal(pricing))}.</p>}
     <p class="mt-2 text-sm">{TAX_NOTE}</p>
     <p class="mt-8 text-lg"><a class="link font-semibold" href="/equipment">See the full list of what Vantis needs, with prices</a></p>
     <div class="mt-8"><Different /></div>
