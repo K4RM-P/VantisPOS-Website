@@ -9,14 +9,12 @@ const items = [
   { icon: Users, h: 'Manager and cashier roles', p: 'Cashiers cannot open manager screens. Every refund, void and discount has a name and a time.' },
 ]
 ---
-<ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
+<ul class="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
   {items.map((i) => (
-    <li class="card p-6">
-      <div>
-        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-light text-teal-dark"><i.icon size={22} strokeWidth={1.75} aria-hidden="true" /></span>
-      </div>
-      <h3 class="mt-4 text-xl font-semibold text-ink">{i.h}</h3>
-      <p class="mt-2">{i.p}</p>
+    <li class="border-t border-slate-300 pt-6">
+      <i.icon size={26} strokeWidth={1.5} aria-hidden="true" className="text-teal-mid" />
+      <h3 class="t-item mt-4 text-night">{i.h}</h3>
+      <p class="mt-2 text-slate-600">{i.p}</p>
     </li>
   ))}
 </ul>

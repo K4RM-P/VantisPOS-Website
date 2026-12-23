@@ -9,29 +9,20 @@ const cols = [
 ]
 const legal = [{ href: '/privacy', label: 'Privacy' }, { href: '/terms', label: 'Terms' }]
 ---
-<footer class="border-t border-slate-200 bg-slate-50 pb-24 lg:pb-0">
-  <div class="mx-auto max-w-6xl px-5 py-12 grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-    <div>
-      <Logo size="sm" gradientId="vgF" />
-      <p class="mt-4 max-w-xs text-slate-600">Point of sale for independent pharmacies. Built in Canada.</p>
+<footer class="on-dark bg-night text-white/80">
+  <div class="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-5 py-16 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:py-20">
+    <div class="col-span-2 md:col-span-1">
+      <Logo dark gradientId="vgF" />
+      <p class="mt-4 max-w-xs">Point of sale for independent pharmacies. Built in Canada.</p>
       <p class="mt-3"><a href={`mailto:${CONTACT_EMAIL}`} class="tap link">{CONTACT_EMAIL}</a></p>
       {PHONE && <p><a href={`tel:${PHONE.replace(/[^+\d]/g, '')}`} class="tap link">{PHONE}</a></p>}
     </div>
-    {cols.map((c) => (
-      <nav aria-label={c.h}>
-        <h2 class="text-sm font-semibold text-ink !font-body !tracking-normal">{c.h}</h2>
-        <ul class="mt-2">{c.links.map((l) => <li><a href={l.href} class="tap text-slate-700 hover:text-ink hover:underline">{l.label}</a></li>)}</ul>
+    {[...cols, { h: 'Account', links: [...(PORTAL_URL ? [{ href: PORTAL_URL, label: 'Client login' }] : []), ...legal] }].map((c) => (
+      <nav aria-label={c.h === 'Account' ? 'Account and legal' : c.h}>
+        <h2 class="text-sm font-semibold text-white !font-body !tracking-normal">{c.h}</h2>
+        <ul class="mt-2">{c.links.map((l) => <li><a href={l.href} class="tap hover:text-white hover:underline md:!min-h-9">{l.label}</a></li>)}</ul>
       </nav>
     ))}
-    <nav aria-label="Account and legal">
-      <h2 class="text-sm font-semibold text-ink !font-body !tracking-normal">Account</h2>
-      <ul class="mt-2">
-        {PORTAL_URL && <li><a href={PORTAL_URL} class="tap text-slate-700 hover:text-ink hover:underline">Client login</a></li>}
-        {legal.map((l) => <li><a href={l.href} class="tap text-slate-700 hover:text-ink hover:underline">{l.label}</a></li>)}
-      </ul>
-    </nav>
   </div>
-  <div class="border-t border-slate-200">
-    <p class="mx-auto max-w-6xl px-5 py-5 text-sm text-slate-600">&copy; {year} Vantis. Markham, Ontario.</p>
-  </div>
+  <div class="mx-auto max-w-6xl px-5"><p class="border-t border-white/12 py-6 text-sm">&copy; {year} Vantis. Markham, Ontario.</p></div>
 </footer>

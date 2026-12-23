@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 export const inputCls = 'mt-1.5 block min-h-[48px] w-full rounded border bg-white px-3 text-base text-ink focus:border-teal-dark'
-const border = (err?: string) => (err ? 'border-red-700' : 'border-slate-400')
+const border = (err?: string) => (err ? 'border-red-700' : 'border-slate-500')
 export const idFor = (k: string) => `gv-${k.replace(/\./g, '-')}`
 
 export function FieldError({ k, err }: { k: string; err?: string }) {
@@ -29,7 +29,7 @@ export function Area({ k, label, value, onChange, optional, rows = 3 }: Base & {
   return (
     <div>
       <Label {...{ k, label, optional }} />
-      <textarea id={idFor(k)} rows={rows} value={value} maxLength={2000} onChange={(e) => onChange(e.target.value)} className={`${inputCls} py-2 border-slate-400`} />
+      <textarea id={idFor(k)} rows={rows} value={value} maxLength={2000} onChange={(e) => onChange(e.target.value)} className={`${inputCls} py-2 border-slate-500`} />
     </div>
   )
 }
@@ -54,7 +54,7 @@ export function Choices({ k, label, value, onChange, err, options, hideLabel, st
       <legend className={hideLabel ? 'sr-only' : 'font-semibold text-ink'}>{label}</legend>
       <div className={`${hideLabel ? '' : 'mt-2'} ${stretch ? 'grid grid-cols-2 gap-3' : 'flex flex-wrap gap-2'}`}>
         {options.map((o) => (
-          <label key={o.v} className={`relative flex min-h-[48px] cursor-pointer items-center justify-center rounded-lg border px-4 py-2 text-center font-medium transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal ${value === o.v ? 'border-teal-dark bg-teal-dark text-white' : `bg-white text-ink hover:border-teal-dark hover:bg-teal-wash ${err ? 'border-red-700' : 'border-slate-400'}`}`}>
+          <label key={o.v} className={`relative flex min-h-[48px] cursor-pointer items-center justify-center rounded-lg border px-4 py-2 text-center font-medium transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal ${value === o.v ? 'border-teal-dark bg-teal-dark text-white' : `bg-white text-ink hover:border-teal-dark hover:bg-teal-wash ${err ? 'border-red-700' : 'border-slate-500'}`}`}>
             <input type="radio" name={idFor(k)} value={o.v} checked={value === o.v} onChange={() => onChange(o.v)} aria-invalid={err ? true : undefined} className="absolute inset-0 cursor-pointer opacity-0" />
             {o.l}
           </label>

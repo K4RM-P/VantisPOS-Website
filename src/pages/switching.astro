@@ -2,20 +2,21 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import PageHeader from '../components/PageHeader.astro'
 import Steps from '../components/Steps.astro'
+import Actions from '../components/Actions.astro'
 import Cta from '../components/Cta.astro'
 const ready = ['A Windows 10 or 11 computer (64-bit) with 8 GB of RAM and an SSD', 'Your supplier catalogue file from McKesson or Kohl & Frisch', 'Your barcode scanner and receipt printer', 'A list of customer tab balances, if you want to carry them over', 'About 20 minutes']
 ---
 <BaseLayout title="Switching to Vantis" description="How switching to Vantis works: send your request, hear from us within one business day, pay by Interac e-Transfer, then download and set up Vantis in about 20 minutes." ogImage="switching">
-  <PageHeader eyebrow="Switching" title="How switching works" lead="Set it up yourself in about 20 minutes. Prefer a hand? Book a call and we'll walk you through it." />
-  <section class="mx-auto max-w-6xl px-5 py-14 md:py-20">
+  <PageHeader eyebrow="Switching" title="How switching works" lead="Set it up yourself in about 20 minutes. Prefer a hand? Book a call and we'll walk you through it."><Actions topic="setup" class="mt-9" /></PageHeader>
+  <section class="mx-auto max-w-6xl px-5 py-20 md:py-28">
     <Steps heading="h2" />
-    <p class="mt-8"><a href="/get-vantis" class="btn btn-primary">Get Vantis</a> <a href="/help/getting-started" class="tap link ml-4 font-semibold">Read the full guide</a></p>
+    <p class="mt-10"><a href="/help/getting-started" class="tap link font-semibold">Read the full guide</a></p>
   </section>
-  <section class="border-y border-slate-200 bg-slate-50">
-    <div class="mx-auto max-w-4xl px-5 py-14 md:py-20">
-      <h2 class="text-2xl md:text-3xl font-semibold text-ink">What to have ready</h2>
-      <ul class="mt-6 space-y-3">
-        {ready.map((r) => <li class="flex gap-3"><svg class="mt-1 h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.6 5.6 8.3 14 3.4 9.1" stroke="#085041" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>{r}</li>)}
+  <section class="bg-mist">
+    <div class="mx-auto max-w-6xl px-5 py-20 md:py-28">
+      <h2 class="t-section text-night">What to have ready</h2>
+      <ul class="mt-10 divide-y divide-slate-300 border-y border-slate-300 text-lg">
+        {ready.map((r) => <li class="flex gap-3 py-4"><svg class="mt-1.5 h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.6 5.6 8.3 14 3.4 9.1" stroke="#085041" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>{r}</li>)}
       </ul>
       <p class="mt-6">Not sure about any of these? <a class="link" href="/equipment">See what Vantis needs</a>, or tell us what you have and we will work it out with you.</p>
     </div>

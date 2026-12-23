@@ -1,24 +1,28 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import PageHeader from '../components/PageHeader.astro'
+import { ArrowRight } from 'lucide-react'
+import Cta from '../components/Cta.astro'
 import Steps from '../components/Steps.astro'
 import { PORTAL_URL } from '../config/site'
 import { bookProps } from '../lib/booking'
 ---
 <BaseLayout title="Get started" description="Get Vantis in four steps: send your request, hear from us within one business day, pay by Interac e-Transfer, then download and set up Vantis in about 20 minutes." ogImage="get-started">
-  <PageHeader eyebrow="Get started" title="Four steps. About 20 minutes of setup." lead="Set it up yourself in about 20 minutes. Prefer a hand? Book a call and we'll walk you through it." />
-  <section class="mx-auto max-w-6xl px-5 py-14 md:py-20">
+  <PageHeader eyebrow="Get started" title="Four steps. About 20 minutes of setup." lead="Set it up yourself in about 20 minutes. Prefer a hand? Book a call and we'll walk you through it.">
+    <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <a href="/get-vantis" class="btn btn-lg btn-primary">Get Vantis</a>
+      <a href="/get-vantis?intent=trial" class="btn btn-lg btn-secondary">Start a free trial</a>
+      <a {...bookProps('demo')} class="tap link justify-center font-semibold sm:ml-3">Book a call</a>
+    </div>
+    <p class="mt-4 text-slate-600">Already a client? <a href={PORTAL_URL} class="tap link font-semibold">Sign in</a></p>
+  </PageHeader>
+  <section class="mx-auto max-w-6xl px-5 py-20 md:py-28">
     <Steps heading="h2" />
-    <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-      <a href="/get-vantis" class="btn btn-primary btn-pill">Get Vantis</a>
-      <a href="/get-vantis?intent=trial" class="btn btn-secondary btn-pill">Start a free trial</a>
-      <a {...bookProps('demo')} class="btn btn-secondary btn-pill">Book a call</a>
-      <a href={PORTAL_URL} class="btn btn-secondary btn-pill">Already a client? Sign in</a>
-    </div>
-    <div class="mt-12 grid gap-6 md:grid-cols-3">
-      <a href="/help/getting-started" class="card p-5"><h2 class="text-lg font-semibold text-ink">Read the full guide</h2><p class="mt-1">From your request to your first sale.</p></a>
-      <a href="/help/system-requirements" class="card p-5"><h2 class="text-lg font-semibold text-ink">Check your computer</h2><p class="mt-1">Windows 10 or 11, 8 GB of RAM and an SSD.</p></a>
-      <a href="/help/get-help" class="card p-5"><h2 class="text-lg font-semibold text-ink">Need a hand?</h2><p class="mt-1">A setup call, or remote help.</p></a>
-    </div>
+    <ul class="mt-20 divide-y divide-slate-200 border-y border-slate-200 md:mt-28">
+      {[['/help/getting-started', 'Read the full guide', 'From your request to your first sale.'], ['/help/system-requirements', 'Check your computer', 'Windows 10 or 11, 8 GB of RAM and an SSD.'], ['/help/get-help', 'Need a hand?', 'A setup call, or remote help.']].map(([href, h, p]) => (
+        <li><a href={href} class="row-link flex items-center justify-between gap-6 py-6"><span class="grid flex-1 gap-x-8 gap-y-1 md:grid-cols-2"><span class="row-title t-item text-night">{h}</span><span class="text-slate-600">{p}</span></span><ArrowRight size={20} aria-hidden="true" className="row-arrow shrink-0 text-teal-mid" /></a></li>
+      ))}
+    </ul>
   </section>
+  <Cta topic="setup" />
 </BaseLayout>

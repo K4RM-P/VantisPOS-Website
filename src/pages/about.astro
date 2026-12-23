@@ -5,14 +5,13 @@ import Cta from '../components/Cta.astro'
 import Actions from '../components/Actions.astro'
 ---
 <BaseLayout title="About" description="Vantis is built in Canada by a small team in Markham, with help a call away." ogImage="about">
-  <PageHeader eyebrow="About" title="Built in Canada for the pharmacy down the street" />
-  <section class="mx-auto max-w-6xl px-5 py-14 md:py-20">
-    <div class="max-w-2xl space-y-5 text-lg">
+  <PageHeader eyebrow="About" title="Built in Canada for the pharmacy down the street"><Actions class="mt-9" /></PageHeader>
+  <section class="mx-auto max-w-6xl px-5 py-20 md:py-28">
+    <div class="max-w-3xl space-y-7 text-xl leading-relaxed md:text-2xl md:leading-relaxed">
       <p>We built Vantis after watching independent pharmacies fight their POS every day: tabs nobody could explain, catalogue updates that wiped out hand-set prices, reports that didn't match the till.</p>
       <p>We keep the work simple. Set it up yourself in about 20 minutes. Prefer a hand? Book a call and we'll walk you through it. When you reach out, you get the people who built it.</p>
       <p>We're based in Markham and we work with independent pharmacies across Ontario.</p>
       <p>Vantis covers the front store and customer credit. It does not handle prescription dispensing, and we will tell you that up front.</p>
-      <Actions />
     </div>
   </section>
   <Cta />

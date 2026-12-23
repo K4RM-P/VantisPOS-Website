@@ -1,6 +1,7 @@
 ---
 import { ChevronDown, X, Check } from 'lucide-react'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import PageHeader from '../../components/PageHeader.astro'
 import Annotated from '../../components/Annotated.astro'
 import FeatureIcon from '../../components/FeatureIcon.astro'
 import Cta from '../../components/Cta.astro'
@@ -15,77 +16,62 @@ const { f } = Astro.props
 const others = features.filter((x) => x.slug !== f.slug).slice(0, 3)
 ---
 <BaseLayout title={f.nav} description={f.seo} ogImage={f.slug}>
-  <section class="hero-bg relative overflow-hidden border-b border-slate-200">
-    <div class="blob right-[-8%] top-[-30%] h-[26rem] w-[26rem]" style="--c:111,227,188" aria-hidden="true"></div>
-    <div class="relative mx-auto max-w-6xl px-5 py-12 md:py-16">
-      <p class="eyebrow flex items-center gap-2"><FeatureIcon name={f.icon} size={18} />Features / {f.nav}</p>
-      <h1 class="mt-3 max-w-3xl text-4xl md:text-6xl font-semibold text-ink leading-[1.08]">{f.headline}</h1>
-      <p class="mt-5 max-w-2xl text-lg md:text-xl text-slate-700">{f.sentence}</p>
-      <Actions class="mt-7" />
-    </div>
-  </section>
+  <PageHeader eyebrow={`Features / ${f.nav}`} title={f.headline} lead={f.sentence}><Actions class="mt-9" /></PageHeader>
 
-  <section class="mx-auto max-w-6xl px-5 py-14 md:py-20">
-    <h2 class="mb-8 text-2xl md:text-3xl font-semibold text-ink">How it works</h2>
+  <section class="mx-auto max-w-6xl px-5 py-20 md:py-28">
+    <h2 class="t-section mb-10 text-night">How it works</h2>
     <Annotated f={f} />
   </section>
 
   {f.slug === 'checkout' && (
-    <section class="on-dark relative overflow-hidden bg-ink text-white">
-      <div class="blob left-[-10%] top-[10%] h-[30rem] w-[30rem]" style="--c:29,158,117" aria-hidden="true"></div>
-      <div class="relative mx-auto grid max-w-6xl items-start gap-10 px-5 py-14 md:grid-cols-[1fr_1.1fr] md:py-20">
+    <section class="night on-dark">
+      <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-[1fr_1.1fr] md:py-28 lg:gap-20">
         <div>
-          <h2 class="text-2xl md:text-3xl font-semibold text-white">Try a split sale</h2>
-          <p class="mt-3 text-lg text-white/85">Change an amount, add a second card, and watch each card's fee and the total update.</p>
+          <h2 class="t-section text-white">Try a split sale</h2>
+          <p class="t-lead mt-5 text-white/85">Change an amount, add a second card, and watch each card's fee and the total update.</p>
         </div>
         <SplitTender client:visible />
       </div>
     </section>
   )}
 
-  <section class="mx-auto max-w-6xl px-5 py-14 md:py-20">
-    <h2 class="text-2xl md:text-3xl font-semibold text-ink">Before and with Vantis</h2>
-    <div class="mt-8 grid gap-6 md:grid-cols-2" data-reveal="stagger">
-      <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6">
-        <h3 class="text-lg font-semibold text-slate-700">Before</h3>
-        <ul class="mt-4 space-y-3">
-          {f.before.map((b) => <li class="flex gap-3"><X size={20} className="mt-0.5 shrink-0 text-slate-500" aria-hidden="true" /><span>{b}</span></li>)}
+  <section class="mx-auto max-w-6xl px-5 py-20 md:py-28">
+    <h2 class="t-section text-night">Before and with Vantis</h2>
+    <div class="mt-12 grid gap-12 md:grid-cols-[1fr_1.4fr] md:gap-16">
+      <div class="border-t-2 border-slate-300 pt-6">
+        <h3 class="t-item text-slate-600">Before</h3>
+        <ul class="mt-5 space-y-4">
+          {f.before.map((b) => <li class="flex gap-3 text-slate-600"><X size={20} className="mt-0.5 shrink-0 text-slate-500" aria-hidden="true" /><span>{b}</span></li>)}
         </ul>
       </div>
-      <div class="card p-6">
-        <h3 class="text-lg font-semibold text-teal-dark">With Vantis</h3>
-        <ul class="mt-4 space-y-3">
-          {f.after.map((a) => <li class="flex gap-3"><Check size={20} className="mt-0.5 shrink-0 text-teal-dark" aria-hidden="true" /><span class="text-ink">{a}</span></li>)}
+      <div class="border-t-2 border-teal pt-6">
+        <h3 class="t-item text-teal-dark">With Vantis</h3>
+        <ul class="mt-5 space-y-4">
+          {f.after.map((a) => <li class="flex gap-3 text-lg text-night"><Check size={22} className="mt-0.5 shrink-0 text-teal-mid" aria-hidden="true" /><span>{a}</span></li>)}
         </ul>
       </div>
     </div>
-  </section>
-
-  {f.help && (
-    <section class="mx-auto max-w-4xl px-5 pb-10">
-      {f.help && <p><a class="link font-semibold" href={f.help.href}>{f.help.label}</a></p>}
-    </section>
-  )}
-
-  <section class="mx-auto max-w-4xl px-5 pb-14 md:pb-20">
-    <details class="tech rounded-xl border border-slate-300 bg-white px-5">
-      <summary class="text-lg font-semibold text-ink">Technical details<ChevronDown size={20} className="chev ml-auto transition-transform" aria-hidden="true" /></summary>
+    <details class="tech mt-16 border-y border-slate-300">
+      <summary class="!min-h-16 text-lg font-semibold text-night">Technical details<ChevronDown size={20} className="chev ml-auto transition-transform" aria-hidden="true" /></summary>
       <dl class="divide-y divide-slate-200 border-t border-slate-200 pb-2">
         {f.tech.map((d) => (
-          <div class="grid gap-2 py-4 md:grid-cols-[1fr_2fr] md:gap-8">
-            <dt class="font-semibold text-ink">{d.h}</dt>
+          <div class="grid gap-2 py-5 md:grid-cols-[1fr_2fr] md:gap-8">
+            <dt class="font-semibold text-night">{d.h}</dt>
             <dd>{d.p}</dd>
           </div>
         ))}
       </dl>
     </details>
+    {f.help && <p class="mt-5"><a class="tap link font-semibold" href={f.help.href}>{f.help.label}</a></p>}
   </section>
 
-  <section class="mx-auto max-w-6xl px-5 pb-14 md:pb-20">
-    <h2 class="text-xl font-semibold text-ink">More from Vantis</h2>
-    <ul class="mt-4 grid gap-4 md:grid-cols-3">
-      {others.map((o) => <li><a href={`/features/${o.slug}`} class="card flex h-full gap-3 p-4 font-semibold text-ink"><FeatureIcon name={o.icon} class="mt-0.5 shrink-0 text-teal-dark" /><span>{o.nav}<span class="mt-1 block text-sm font-normal text-slate-700">{o.headline}</span></span></a></li>)}
-    </ul>
+  <section class="bg-mist">
+    <div class="mx-auto max-w-6xl px-5 py-16 md:py-20">
+      <h2 class="t-sub text-night">More from Vantis</h2>
+      <ul class="mt-6 grid gap-x-10 md:grid-cols-3">
+        {others.map((o) => <li><a href={`/features/${o.slug}`} class="row-link flex h-full gap-4 border-t border-slate-300 py-5 text-night"><FeatureIcon name={o.icon} class="mt-0.5 shrink-0 text-teal-mid" /><span><span class="row-title font-semibold">{o.nav}</span><span class="mt-1 block text-slate-600">{o.headline}</span></span></a></li>)}
+      </ul>
+    </div>
   </section>
   <Cta />
 </BaseLayout>

@@ -10,50 +10,58 @@ import { DEVICE_NAMES, equipmentTotal, money, TAX_NOTE, trialNote } from '../lib
 ---
 <BaseLayout title="Equipment" description="Order a POS terminal, receipt printer, cash drawer, barcode scanner or payment terminal from Vantis, or use your own. See prices and what Vantis needs. Prices in CAD. No HST is added." ogImage="equipment">
   <PageHeader eyebrow="Equipment" title="Use what you have, or order from us" lead="See what we sell and what it costs, then what your own equipment needs to work with Vantis.">
-    <Actions topic="equipment" demo={false} class="mt-7" />
+    <Actions topic="equipment" demo={false} class="mt-9" />
+    <p class="mt-6 flex flex-wrap gap-x-7"><a class="tap link font-semibold" href="#order">Order from us</a><a class="tap link font-semibold" href="#your-own">Use your own equipment</a></p>
   </PageHeader>
-  <section class="mx-auto max-w-4xl px-5 py-14 md:py-20">
-    <h2 class="text-3xl font-semibold text-ink">Order from us</h2>
-    <p class="mt-3 text-lg">Add only what you need. You pay for equipment once.</p>
-    {pricing.discount && <p class="mt-6 rounded-xl border border-teal bg-teal-light p-6 text-xl font-semibold text-ink">{pricing.discount.note}</p>}
-    <div class="mt-6 space-y-6">
+  <section class="mx-auto max-w-6xl px-5 py-20 md:py-28">
+    <h2 id="order" class="t-section text-night">Order from us</h2>
+    <p class="t-lead mt-4 text-slate-600">Add only what you need. You pay for equipment once.</p>
+    {pricing.discount && <p class="mt-6 border-l-2 border-teal pl-5 text-lg font-semibold text-night">{pricing.discount.note}</p>}
+    <div class="mt-10 divide-y divide-slate-300 border-y border-slate-300">
       {forSale.map((e) => (
-        <article id={e.id.replace('_', '-')} class="scroll-mt-20 rounded-xl border border-slate-300 bg-white p-6 md:p-8">
-          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <h3 class="text-2xl font-semibold text-ink">{DEVICE_NAMES[e.id]}</h3>
-            <p><span class="font-display text-2xl font-semibold text-ink num">{money(pricing.equipment[e.id])}</span></p>
+        <article id={e.id.replace('_', '-')} class="grid grid-cols-[1fr_auto] gap-x-6 gap-y-3 py-8 md:grid-cols-[1fr_2fr_auto] md:gap-x-10">
+          <h3 class="t-sub text-night">{DEVICE_NAMES[e.id]}</h3>
+          <p class="num font-display text-[1.75rem] font-medium leading-tight tracking-tight text-night md:order-3">{money(pricing.equipment[e.id])}</p>
+          <div class="col-span-2 md:order-2 md:col-span-1">
+            <p class="text-lg text-slate-600">{e.p}</p>
+            {e.parts && (
+              <dl class="mt-5 space-y-4">
+                {e.parts.map(([k, v]) => <div><dt class="font-semibold text-night">{k}</dt><dd class="text-slate-600">{v}</dd></div>)}
+              </dl>
+            )}
           </div>
-          <p class="mt-2">{e.p}</p>
-          {e.parts && (
-            <dl class="mt-4 space-y-4">
-              {e.parts.map(([k, v]) => <div class="grid gap-1 md:grid-cols-[11rem_1fr] md:gap-6"><dt class="font-semibold text-ink">{k}</dt><dd>{v}</dd></div>)}
-            </dl>
-          )}
         </article>
       ))}
     </div>
-    <p class="mt-6 text-lg text-ink">All five together: <strong class="num">{money(equipmentTotal(pricing))}</strong>{pricing.discount && `, with ${money(pricing.discount.amountCents)} off`}.</p>
-    <p class="mt-2 text-sm">{TAX_NOTE} {pricing.shippingNote}</p>
-    <p class="mt-6 rounded-xl bg-teal-wash p-5 text-ink">{trialNote(pricing)}</p>
+    <div class="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div class="max-w-2xl">
+        <p class="t-sub font-display text-night">All five together: <strong class="num font-semibold">{money(equipmentTotal(pricing))}</strong>{pricing.discount && `, with ${money(pricing.discount.amountCents)} off`}.</p>
+        <p class="mt-3">{trialNote(pricing)}</p>
+        <p class="mt-3 text-sm">{TAX_NOTE} {pricing.shippingNote}</p>
+      </div>
+      <a href="/get-vantis?intent=buy" class="btn btn-lg btn-primary shrink-0">Build your order</a>
+    </div>
+  </section>
 
-    <h2 id="your-own" class="mt-16 scroll-mt-20 text-3xl font-semibold text-ink">Use your own equipment</h2>
-    <p class="mt-3 text-lg">Here is what Vantis needs from each piece. If something is missing, buy just that piece from us.</p>
-    <div class="mt-6"><Different /></div>
-    <div class="mt-6 space-y-6">
-      {equipment.map((e) => (
-        <article id={e.id} class="scroll-mt-20 rounded-xl border border-slate-300 bg-white p-6 md:p-8">
-          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <h3 class="text-2xl font-semibold text-ink">{e.h}</h3>
-          </div>
-          <dl class="mt-4 space-y-4">
-            {[['What Vantis needs', e.needs], ['What we recommend', e.recommended], ['Connects to Vantis', e.note], ["Won't work", e.wont], ['If yours is different', e.different]].filter(([, v]) => v).map(([k, v]) => (
-              <div class="grid gap-1 md:grid-cols-[11rem_1fr] md:gap-6"><dt class="font-semibold text-ink">{k}</dt><dd>{v}</dd></div>
-            ))}
-          </dl>
-        </article>
-      ))}
+  <section class="bg-mist">
+    <div class="mx-auto max-w-6xl px-5 py-20 md:py-28">
+      <h2 id="your-own" class="t-section text-night">Use your own equipment</h2>
+      <p class="t-lead mt-4 max-w-2xl text-slate-600">Here is what Vantis needs from each piece. If something is missing, buy just that piece from us.</p>
+      <div class="mt-8 max-w-3xl"><Different /></div>
+      <div class="mt-12 divide-y divide-slate-300 border-y border-slate-300">
+        {equipment.map((e) => (
+          <article id={e.id} class="grid gap-x-10 gap-y-4 py-8 md:grid-cols-[1fr_2.2fr]">
+            <h3 class="t-sub text-night">{e.h}</h3>
+            <dl class="space-y-4">
+              {[['What Vantis needs', e.needs], ['What we recommend', e.recommended], ['Connects to Vantis', e.note], ["Won't work", e.wont], ['If yours is different', e.different]].filter(([, v]) => v).map(([k, v]) => (
+                <div class="grid gap-x-6 sm:grid-cols-[10.5rem_1fr]"><dt class="font-semibold text-night">{k}</dt><dd>{v}</dd></div>
+              ))}
+            </dl>
+          </article>
+        ))}
+      </div>
+      <p class="mt-8"><a class="tap link font-semibold" href="/help/hardware-setup">How to set up your equipment</a></p>
     </div>
-    <p class="mt-8"><a class="link font-semibold" href="/help/hardware-setup">How to set up your equipment</a></p>
   </section>
   <Cta topic="equipment" />
 </BaseLayout>

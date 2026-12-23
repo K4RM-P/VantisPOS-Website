@@ -8,15 +8,17 @@ const plans = [
   { id: 'monthly', name: 'Monthly', price: pricing.monthlyCents, sub: 'Billed every month.', save: '', best: false },
 ]
 ---
-<div class="grid gap-6 md:grid-cols-2">
+<div class="grid overflow-hidden rounded-2xl border border-slate-300 bg-white md:grid-cols-2">
   {plans.map((p) => (
-    <div class:list={['relative flex flex-col rounded-xl bg-white p-6 md:p-8', p.best ? 'border-2 border-teal-dark shadow-[0_20px_40px_-28px_rgba(8,80,65,.5)]' : 'border border-slate-300']}>
-      {p.best && <span class="absolute -top-3 left-6 rounded-full bg-teal-dark px-3 py-1 text-xs font-bold text-white">Best value</span>}
-      <H class="text-2xl font-semibold text-ink">{p.name}</H>
-      <p class="mt-4"><span class="font-display text-5xl font-semibold text-ink num">{money(p.price)}</span> per month</p>
-      <p class="mt-2">{p.sub}</p>
-      {p.save && <p class="font-semibold text-teal-dark">{p.save}</p>}
-      {actions && <a href={`/get-vantis?intent=buy&plan=${p.id}`} class:list={['btn mt-6', p.best ? 'btn-primary' : 'btn-secondary']}>Get Vantis<span class="sr-only"> on the {p.name.toLowerCase()} plan</span></a>}
+    <div class:list={['flex flex-col p-7 md:p-10', p.best ? 'bg-teal-dark text-white on-dark' : 'text-slate-700']}>
+      <div class="flex items-center justify-between gap-3">
+        <H class:list={['t-sub', p.best ? 'text-white' : 'text-night']}>{p.name}</H>
+        {p.best && <span class="rounded-md bg-mint px-2.5 py-1 text-sm font-semibold text-night">Best value</span>}
+      </div>
+      <p class="mt-6 flex flex-wrap items-baseline gap-x-2"><span class:list={['font-display text-6xl font-medium leading-none tracking-tight num md:text-7xl', p.best ? 'text-white' : 'text-night']}>{money(p.price)}</span> per month</p>
+      <p class="mt-5">{p.sub}</p>
+      {p.save && <p class="font-semibold text-mint">{p.save}</p>}
+      {actions && <div class="mt-auto pt-8"><a href={`/get-vantis?intent=buy&plan=${p.id}`} class:list={['btn btn-lg w-full', p.best ? 'btn-mint' : 'btn-secondary']}>Get Vantis<span class="sr-only"> on the {p.name.toLowerCase()} plan</span></a></div>}
     </div>
   ))}
 </div>

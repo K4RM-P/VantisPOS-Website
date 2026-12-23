@@ -5,6 +5,10 @@ export default {
     extend: {
       colors: {
         ink: '#161B19',
+        // Brand ink and light, for dark bands and quiet backgrounds. `ink` stays as is: the testimonials use it.
+        night: '#06110E',
+        mist: '#F5F8F7',
+        mint: '#6FE3BC',
         slate: {
           50: '#F7F8F7',
           100: '#EEF1EF',

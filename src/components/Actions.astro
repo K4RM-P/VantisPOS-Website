@@ -1,13 +1,13 @@
 ---
-// The three main ways forward, used in heroes and at the foot of sections.
+// One main step, one other choice, then a quiet link. Used in page headers and the closing band.
 import { bookProps, type Topic } from '../lib/booking'
-export interface Props { topic?: Topic; demo?: boolean; trial?: boolean; dark?: boolean; class?: string }
-const { topic = 'demo', demo = true, trial = false, dark = false, class: cls = '' } = Astro.props
-const second = dark ? 'border border-white/35 text-white hover:bg-white/10' : 'btn-secondary'
+export interface Props { topic?: Topic; demo?: boolean; dark?: boolean; class?: string }
+const { topic = 'demo', demo = true, dark = false, class: cls = '' } = Astro.props
+const second = dark ? 'btn-ghost' : 'btn-secondary'
 ---
-<div class:list={['flex flex-col gap-3 sm:flex-row sm:flex-wrap', cls]}>
-  <a href="/get-vantis" class:list={['btn btn-pill', dark ? 'bg-[#6FE3BC] text-ink hover:bg-[#B9F3DF]' : 'btn-primary']}>Get Vantis</a>
-  {trial && <a href="/get-vantis?intent=trial" class:list={['btn btn-pill', second]}>Start a free trial</a>}
-  {demo && <a href="/demo" class:list={['btn btn-pill', second]}>Try the demo</a>}
-  <a {...bookProps(topic)} class:list={['btn btn-pill', second]}>Book a call</a>
+<div class:list={['flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center', cls]}>
+  <a href="/get-vantis" class:list={['btn btn-lg', dark ? 'btn-mint' : 'btn-primary']}>Get Vantis</a>
+  {demo
+    ? <><a href="/demo" class:list={['btn btn-lg', second]}>Try the demo</a><a {...bookProps(topic)} class="tap link justify-center font-semibold sm:ml-3">Book a call</a></>
+    : <a {...bookProps(topic)} class:list={['btn btn-lg', second]}>Book a call</a>}
 </div>

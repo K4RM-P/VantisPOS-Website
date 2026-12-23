@@ -3,29 +3,30 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import PageHeader from '../components/PageHeader.astro'
 import Cta from '../components/Cta.astro'
 import { bookProps, contactHref } from '../lib/booking'
+import { ArrowRight } from 'lucide-react'
 import { helpPages, helpGroups } from '../data/help'
 ---
 <BaseLayout title="Help centre" description="Step-by-step guides for getting started with Vantis: requirements, installing, your license key, catalogue, prices, hardware, backups, customers and getting help." ogImage="help">
   <PageHeader eyebrow="Help centre" title="How can we help?" lead="Guides for setting up and running Vantis. Search, or pick a topic.">
-    <form role="search" class="mt-6 max-w-xl" onsubmit="return false">
+    <form role="search" class="mt-9 max-w-2xl" onsubmit="return false">
       <label for="help-q" class="sr-only">Search help</label>
-      <input id="help-q" type="search" autocomplete="off" placeholder="Search, for example backups or printer" class="block min-h-[52px] w-full rounded-full border border-slate-400 bg-white px-5 text-base text-ink" />
+      <input id="help-q" type="search" autocomplete="off" placeholder="Try printer or backups" class="block min-h-[60px] w-full rounded-[10px] border border-slate-500 bg-white px-5 text-lg text-ink" />
     </form>
     <p class="mt-4">Rather talk to someone? <a class="link font-semibold" {...bookProps('setup')}>Book a call</a> or <a class="link font-semibold" href={contactHref('setup')}>contact us</a>.</p>
   </PageHeader>
-  <section class="mx-auto max-w-4xl px-5 py-12 md:py-16">
+  <section class="mx-auto max-w-6xl px-5 py-16 md:min-h-[32rem] md:py-24">
     <div id="help-results" aria-live="polite" hidden>
-      <h2 class="text-2xl font-semibold text-ink">Results</h2>
+      <h2 class="t-sub text-night">Results</h2>
       <ul id="help-list" class="mt-4 divide-y divide-slate-200 border-y border-slate-200"></ul>
       <p id="help-none" class="mt-4" hidden>Nothing found. Try another word, or <a class="link" href="/help/get-help">get help</a>.</p>
     </div>
-    <div id="help-groups" class="space-y-12">
+    <div id="help-groups" class="space-y-16">
       {helpGroups.map((g) => (
-        <div>
-          <h2 class="text-2xl font-semibold text-ink">{g}</h2>
-          <ul class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-x-12 gap-y-4 lg:grid-cols-[1fr_2.4fr]">
+          <h2 class="t-sub text-night">{g}</h2>
+          <ul class="divide-y divide-slate-200 border-y border-slate-200">
             {helpPages.filter((p) => p.group === g).map((p) => (
-              <li><a href={`/help/${p.slug}`} class="card flex h-full flex-col p-5"><span class="text-lg font-semibold text-ink">{p.title}</span><span class="mt-1">{p.summary}</span></a></li>
+              <li><a href={`/help/${p.slug}`} class="row-link flex items-center justify-between gap-6 py-5"><span><span class="row-title block text-lg font-semibold text-night">{p.title}</span><span class="mt-1 block text-slate-600">{p.summary}</span></span><ArrowRight size={20} aria-hidden="true" className="row-arrow shrink-0 text-teal-mid" /></a></li>
             ))}
           </ul>
         </div>
@@ -52,9 +53,9 @@ import { helpPages, helpGroups } from '../data/help'
       }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score)
       list.replaceChildren(...hits.map(({ p }) => {
         const li = document.createElement('li'), a = document.createElement('a')
-        a.href = `/help/${p.slug}`; a.className = 'block py-4 hover:bg-slate-50'
-        const h = document.createElement('span'); h.className = 'block text-lg font-semibold text-ink'; h.textContent = p.title
-        const d = document.createElement('span'); d.className = 'block text-slate-700'; d.textContent = p.summary
+        a.href = `/help/${p.slug}`; a.className = 'row-link block py-5'
+        const h = document.createElement('span'); h.className = 'row-title block text-lg font-semibold text-night'; h.textContent = p.title
+        const d = document.createElement('span'); d.className = 'mt-1 block text-slate-600'; d.textContent = p.summary
         a.append(h, d); li.append(a); return li
       }))
       res.hidden = false; groups.hidden = true; none.hidden = hits.length > 0

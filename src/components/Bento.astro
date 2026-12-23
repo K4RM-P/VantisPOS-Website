@@ -1,26 +1,28 @@
 ---
+// Every feature as a large, readable crop of the real screen. The first and last run full width.
 import { Picture } from 'astro:assets'
 import { ArrowRight } from 'lucide-react'
-import FeatureIcon from './FeatureIcon.astro'
 import { features } from '../data/features'
 import { screen } from '../lib/screens'
-const spans = ['md:col-span-2 md:row-span-2', '', '', '', '', '', '', 'md:col-span-2']
+export interface Props { heading?: 'h2' | 'h3' }
+const { heading: H = 'h3' } = Astro.props
 ---
-<ul class="grid gap-5 md:grid-cols-3" data-reveal="stagger">
+<ul class="grid gap-x-8 gap-y-14 md:grid-cols-2 md:gap-y-20">
   {features.map((f, i) => {
-    const big = i === 0
+    const wide = i === 0 || i === features.length - 1
     const img = screen(f.cardShot)
     return (
-      <li class={spans[i]}>
-        <a href={`/features/${f.slug}`} class="card group flex h-full flex-col overflow-hidden p-5 md:p-6 focus-visible:outline-offset-4">
-          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-light text-teal-dark"><FeatureIcon name={f.icon} /></span>
-          <h3 class:list={['mt-4 font-semibold text-ink', big ? 'text-3xl' : 'text-xl']}>{f.headline}</h3>
-          <p class:list={['mt-2', big ? 'text-lg max-w-md' : '']}>{f.sentence}</p>
-          <div class:list={['mt-5 flex-1 overflow-hidden rounded-lg border border-slate-200 bg-slate-100', big ? 'min-h-64 md:min-h-80' : 'min-h-40']}>
-            <Picture src={img} alt={f.cardAlt} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes={big ? '(min-width: 768px) 620px, 90vw' : '(min-width: 768px) 320px, 90vw'}
-              loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 scale-(--z) group-hover:scale-[calc(var(--z)*1.04)]" style={`object-position:${f.crop};transform-origin:${f.crop};--z:${f.zoom ?? 1.7}`} width={img.width} height={img.height} />
+      <li class:list={[wide && 'md:col-span-2']} data-reveal>
+        <a href={`/features/${f.slug}`} class:list={['row-link group block rounded-2xl focus-visible:outline-offset-8', wide && 'md:grid md:grid-cols-[1.75fr_1fr] md:items-center md:gap-12', i > 0 && wide && 'md:grid-cols-[1fr_1.75fr]!']}>
+          <div class:list={['crop aspect-[16/10]', i > 0 && wide && 'md:order-2']}>
+            <Picture src={img} alt={f.cardAlt} formats={['avif', 'webp']} widths={[640, 960, 1440, 1920]} quality={60} sizes={wide ? '(min-width: 768px) 1150px, 160vw' : '(min-width: 768px) 860px, 160vw'}
+              loading="lazy" decoding="async" style={`object-position:${f.crop};transform-origin:${f.crop};--z:${f.zoom ?? 1.7}`} width={img.width} height={img.height} />
           </div>
-          <span class="mt-4 inline-flex items-center gap-1 font-semibold text-teal-dark">See how it works<span class="sr-only">: {f.headline}</span><ArrowRight size={18} aria-hidden="true" className="transition-transform group-hover:translate-x-1" /></span>
+          <div class:list={['mt-6', wide && 'md:mt-0']}>
+            <H class:list={['row-title text-night', wide ? 't-section !text-[clamp(1.5rem,1.1rem+1.7vw,2.5rem)]' : 't-sub']}>{f.headline}</H>
+            <p class="mt-3 max-w-md text-lg text-slate-600">{f.sentence}</p>
+            <span class="mt-4 inline-flex items-center gap-1.5 font-semibold text-teal-dark">See how it works<span class="sr-only">: {f.nav}</span><ArrowRight size={18} aria-hidden="true" className="row-arrow" /></span>
+          </div>
         </a>
       </li>
     )

@@ -2,7 +2,7 @@
 import { DIFFERENT } from '../data/equipment'
 import { bookProps, contactHref } from '../lib/booking'
 ---
-<div class="rounded-xl bg-teal-wash p-5 md:p-6">
+<div class="border-l-2 border-teal pl-5">
   <p class="text-lg text-ink">{DIFFERENT}</p>
   <p class="mt-2 flex flex-wrap gap-x-6"><a class="tap link font-semibold" href="/get-vantis">Get Vantis</a><a class="tap link font-semibold" {...bookProps('equipment')}>Book a call</a><a class="tap link font-semibold" href={contactHref('equipment')}>Contact us</a></p>
 </div>

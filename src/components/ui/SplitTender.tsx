@@ -1,5 +1,4 @@
 import { useState, useId } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 
 type Kind = 'cash' | 'credit'
 interface Row { id: number; kind: Kind; value: string }
@@ -15,7 +14,6 @@ const surcharge = (cents: number) => Math.floor((cents * 2) / 100)
 
 export default function SplitTender() {
   const uid = useId()
-  const reduce = useReducedMotion()
   const [rows, setRows] = useState<Row[]>([
     { id: 1, kind: 'cash', value: '15.00' },
     { id: 2, kind: 'credit', value: '20.00' },
@@ -45,10 +43,9 @@ export default function SplitTender() {
   }
 
   const btn = 'inline-flex min-h-[44px] items-center rounded-lg border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/20 disabled:opacity-40 disabled:hover:bg-white/10'
-  const spring = reduce ? { duration: 0 } : { type: 'spring' as const, stiffness: 220, damping: 26 }
 
   return (
-    <div className="glass-dark rounded-2xl p-5 md:p-7 backdrop-blur-xl text-white">
+    <div className="rounded-2xl bg-white/[0.07] p-5 text-white ring-1 ring-white/15 md:p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <p className="text-sm font-semibold text-white/80">Example sale</p>
@@ -57,19 +54,18 @@ export default function SplitTender() {
         <p className="font-display text-3xl font-semibold num">{fmt(SALE_CENTS)}</p>
       </div>
 
-      <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label="Share of the sale paid" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
-        <motion.div className="h-full origin-left rounded-full bg-gradient-to-r from-[#1D9E75] to-[#6FE3BC]" initial={false} animate={{ scaleX: pct / 100 }} transition={spring} style={{ width: '100%' }} />
+      <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label="Share of the sale paid" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
+        <div className="h-full origin-left bg-mint transition-transform duration-300 ease-out" style={{ transform: `scaleX(${pct / 100})` }} />
       </div>
 
-      <ul className="mt-5 space-y-3">
-        <AnimatePresence initial={false}>
+      <ul className="mt-5">
           {rows.map((r, i) => {
             const cents = toCents(r.value)
             const fee = r.kind === 'credit' ? surcharge(cents) : 0
             const label = r.kind === 'cash' ? 'Cash' : `Credit card ${rows.slice(0, i + 1).filter((x) => x.kind === 'credit').length}`
             return (
-              <motion.li key={r.id} layout={!reduce} initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 24 }} transition={spring}
-                className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-xl bg-white/[0.06] p-3 sm:grid-cols-[7.5rem_9rem_1fr_auto]">
+              <li key={r.id}
+                className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-t border-white/15 py-3 sm:grid-cols-[7.5rem_9rem_1fr_auto]">
                 <label htmlFor={`${uid}-${r.id}`} className="font-semibold">{label}</label>
                 <div className="relative">
                   <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true">$</span>
@@ -83,10 +79,9 @@ export default function SplitTender() {
                   <button type="button" onClick={() => fill(r.id)} className="min-h-[44px] min-w-[44px] rounded px-2 text-sm font-semibold text-white underline underline-offset-4">Fill</button>
                   <button type="button" onClick={() => remove(r.id)} aria-label={`Remove ${label}`} className="min-h-[44px] min-w-[44px] rounded text-lg text-white/80 hover:text-white">&times;</button>
                 </span>
-              </motion.li>
+              </li>
             )
           })}
-        </AnimatePresence>
       </ul>
 
       <div className="mt-4 flex flex-wrap gap-2">

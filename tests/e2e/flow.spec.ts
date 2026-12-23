@@ -242,3 +242,28 @@ test('demo: the real one loads in the frame', async ({ page }, info) => {
   await expect(page.getByRole('link', { name: 'Open full screen' })).toBeVisible()
   await shot(page, info, 'demo-live')
 })
+
+test('quick fill sets every sold device, and the running total follows', async ({ page }) => {
+  await page.goto('/get-vantis?intent=buy'); await ready(page)
+  await page.getByRole('button', { name: 'I need all five' }).click()
+  for (const d of ['pos_terminal', 'receipt_printer', 'cash_drawer', 'barcode_scanner', 'payment_terminal']) await expect(device(page, d).getByRole('radio', { name: 'I need one' })).toBeChecked()
+  await expect(page.getByText('$2,293', { exact: true }).filter({ visible: true })).toHaveCount(1)
+  await device(page, 'pos_terminal').getByText('I have my own computer', { exact: true }).click()
+  await expect(page.getByText('$2,293', { exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'I have all five' }).click()
+  await expect(device(page, 'payment_terminal').getByRole('radio', { name: 'I have one' })).toBeChecked()
+})
+
+test('phone menu: opens, closes with Escape, and gives focus back', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile')
+  await page.goto('/')
+  const menu = page.getByRole('button', { name: 'Menu' })
+  await menu.focus(); await page.keyboard.press('Enter')
+  await expect(page.getByRole('navigation', { name: 'Mobile' })).toBeVisible()
+  await shot(page, info, 'menu')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: 'Features' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeFocused()
+  await expect(page.getByRole('navigation', { name: 'Mobile' })).toBeHidden()
+})

@@ -14,43 +14,47 @@ const pricingFaq = faqGroups.find((g) => g.group === 'Plans and paying')!.items
 ---
 <BaseLayout title="Pricing" description={`Vantis is ${money(annualPerMonth(pricing))} a month billed annually, or ${money(pricing.monthlyCents)} month to month. Everything is included. Try it free for ${pricing.trialDays} days on your own Windows computer. ${TAX_NOTE}`} ogImage="pricing">
   <PageHeader eyebrow="Pricing" title="Two plans. Everything included." lead="Set it up yourself in about 20 minutes. Prefer a hand? Book a call and we'll walk you through it.">
-    <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-      <a href="/get-vantis" class="btn btn-primary btn-pill">Get Vantis</a>
-      <a href="/get-vantis?intent=trial" class="btn btn-secondary btn-pill">Start with a {pricing.trialDays}-day free trial</a>
-      <a {...bookProps('demo')} class="btn btn-secondary btn-pill">Book a call</a>
+    <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <a href="/get-vantis" class="btn btn-lg btn-primary">Get Vantis</a>
+      <a href="/get-vantis?intent=trial" class="btn btn-lg btn-secondary">Start with a {pricing.trialDays}-day free trial</a>
+      <a {...bookProps('demo')} class="tap link justify-center font-semibold sm:ml-3">Book a call</a>
     </div>
-    <p class="mt-5 max-w-2xl">{trialNote(pricing)}</p>
+    <p class="mt-6 max-w-2xl text-slate-600">{trialNote(pricing)}</p>
   </PageHeader>
-  <section class="mx-auto max-w-5xl px-5 py-14 md:py-20" aria-label="Plans">
+  <section class="mx-auto max-w-6xl px-5 py-16 md:py-24" aria-label="Plans">
     <PlanCards actions heading="h2" />
-    <h2 class="mt-12 text-2xl font-semibold text-ink">Both plans include</h2>
-    <ul class="mt-5 grid gap-3 rounded-xl bg-teal-wash p-6 sm:grid-cols-2">
-      {included.map((i) => <li class="flex gap-2.5 text-ink"><svg class="mt-1 h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.6 5.6 8.3 14 3.4 9.1" stroke="#085041" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>{i}</li>)}
-    </ul>
-    <p class="mt-5">Want to look around first? <a class="link font-semibold" href="/demo">Try the demo</a> or <a class="link font-semibold" href="/features">see the features</a>.</p>
-  </section>
-  <section class="border-y border-slate-200 bg-slate-50" aria-labelledby="eq-h">
-    <div class="mx-auto max-w-5xl px-5 py-14 md:py-20">
-      <h2 id="eq-h" class="text-3xl font-semibold text-ink">Need equipment? Add it to your order</h2>
-      <p class="mt-3 max-w-2xl text-lg">Only what you need. Vantis works with a lot of the equipment pharmacies already own.</p>
-      {pricing.discount && <p class="mt-5 rounded-xl border border-teal bg-teal-light p-5 text-lg font-semibold text-ink">{pricing.discount.note}</p>}
-      <table class="mt-8 w-full rounded-xl border border-slate-300 bg-white text-left">
-        <caption class="sr-only">Vantis equipment prices</caption>
-        <thead><tr class="border-b border-slate-200 text-sm text-slate-600"><th scope="col" class="px-5 py-3 font-semibold">Item</th><th scope="col" class="px-5 py-3 text-right font-semibold">Price</th></tr></thead>
-        <tbody>
-          {EQUIPMENT_IDS.map((d) => <tr class="border-b border-slate-200"><th scope="row" class="px-5 py-3 font-medium text-ink">{DEVICE_NAMES[d]}<span class="block text-sm font-normal text-slate-600">{EQUIPMENT_DETAIL[d]}</span></th><td class="num px-5 py-3 text-right font-medium text-ink">{money(pricing.equipment[d])}</td></tr>)}
-          {discount && <tr class="border-b border-slate-200"><th scope="row" class="px-5 py-3 font-medium text-ink">{discount.name}</th><td class="num px-5 py-3 text-right font-medium text-ink">{money(-discount.amountCents)}</td></tr>}
-        </tbody>
-        <tfoot><tr class="text-lg text-ink"><th scope="row" class="px-5 py-4 font-semibold">All five items</th><td class="num px-5 py-4 text-right font-semibold">{money(total)}</td></tr></tfoot>
-      </table>
-      <p class="mt-4">With our POS terminal, your first payment is the equipment only. {subscriptionText(pricing)}</p>
-      <p class="mt-4 text-sm">{TAX_NOTE} {pricing.shippingNote}</p>
-      <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap"><a href="/get-vantis?intent=buy" class="btn btn-primary">Build your order</a><a href="/equipment" class="btn btn-secondary">See what works with Vantis</a><a {...bookProps('equipment')} class="btn btn-secondary">Book a call</a></div>
+    <div class="mt-16 grid gap-8 md:mt-24 lg:grid-cols-[1fr_2fr] lg:gap-16">
+      <div>
+        <h2 class="t-sub text-night">Both plans include</h2>
+        <p class="mt-3 text-slate-600">Want to look around first? <a class="link font-semibold" href="/demo">Try the demo</a> or <a class="link font-semibold" href="/features">see the features</a>.</p>
+      </div>
+      <ul class="grid gap-x-10 sm:grid-cols-2">
+        {included.map((i) => <li class="flex gap-3 border-t border-slate-200 py-3 text-night"><svg class="mt-1 h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.6 5.6 8.3 14 3.4 9.1" stroke="#085041" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>{i}</li>)}
+      </ul>
     </div>
   </section>
-  <section class="mx-auto max-w-4xl px-5 py-16 md:py-24">
-    <h2 class="text-3xl font-semibold text-ink">Pricing questions</h2>
-    <div class="mt-6"><Faq items={pricingFaq} /></div>
+  <section class="bg-mist" aria-labelledby="eq-h">
+    <div class="mx-auto max-w-6xl px-5 py-20 md:py-28">
+      <h2 id="eq-h" class="t-section max-w-2xl text-night">Need equipment? Add it to your order</h2>
+      <p class="t-lead mt-4 max-w-2xl text-slate-600">Only what you need. Vantis works with a lot of the equipment pharmacies already own.</p>
+      {pricing.discount && <p class="mt-6 border-l-2 border-teal pl-5 text-lg font-semibold text-night">{pricing.discount.note}</p>}
+      <table class="mt-10 w-full border-t border-slate-300 text-left">
+        <caption class="sr-only">Vantis equipment prices</caption>
+        <thead class="sr-only"><tr><th scope="col">Item</th><th scope="col">Price</th></tr></thead>
+        <tbody>
+          {EQUIPMENT_IDS.map((d) => <tr class="border-b border-slate-300"><th scope="row" class="py-4 pr-5 text-lg font-semibold text-night">{DEVICE_NAMES[d]}<span class="block text-base font-normal text-slate-600">{EQUIPMENT_DETAIL[d]}</span></th><td class="num py-4 text-right text-lg font-semibold text-night">{money(pricing.equipment[d])}</td></tr>)}
+          {discount && <tr class="border-b border-slate-300"><th scope="row" class="py-4 pr-5 font-medium text-teal-dark">{discount.name}</th><td class="num py-4 text-right text-lg font-semibold text-teal-dark">{money(-discount.amountCents)}</td></tr>}
+        </tbody>
+        <tfoot><tr class="text-night"><th scope="row" class="t-sub py-6 font-display">All five items</th><td class="num py-6 text-right font-display text-3xl font-medium">{money(total)}</td></tr></tfoot>
+      </table>
+      <p class="mt-2 max-w-3xl">With our POS terminal, your first payment is the equipment only. {subscriptionText(pricing)}</p>
+      <p class="mt-3 text-sm">{TAX_NOTE} {pricing.shippingNote}</p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"><a href="/get-vantis?intent=buy" class="btn btn-lg btn-primary">Build your order</a><a href="/equipment" class="btn btn-lg btn-secondary">See what works with Vantis</a><a {...bookProps('equipment')} class="tap link justify-center font-semibold sm:ml-3">Book a call</a></div>
+    </div>
+  </section>
+  <section class="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:py-28 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+    <h2 class="t-section text-night">Pricing questions</h2>
+    <Faq items={pricingFaq} />
   </section>
   <Cta topic="order" />
 </BaseLayout>

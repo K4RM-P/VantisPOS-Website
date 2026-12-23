@@ -7,10 +7,10 @@ import { faqGroups, allFaq } from '../data/faq'
 const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: allFaq.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })) }
 ---
 <BaseLayout title="Frequently asked questions" description="Answers on plans, the free trial, equipment, delivery, paying, switching, your data and support for independent pharmacies considering Vantis." ogImage="faq" jsonLd={[ld]}>
-  <PageHeader eyebrow="FAQ" title="Questions owners ask" lead="If yours is missing, contact us and we will answer it." />
-  <section class="mx-auto max-w-4xl space-y-14 px-5 py-14 md:py-20">
+  <PageHeader eyebrow="FAQ" title="Questions owners ask" lead="If yours is missing, contact us and we will answer it."><p class="mt-6"><a class="tap link font-semibold" href="/contact">Contact us</a></p></PageHeader>
+  <section class="mx-auto max-w-6xl space-y-20 px-5 py-20 md:py-28">
     {faqGroups.map((g) => (
-      <div><h2 class="mb-4 text-2xl font-semibold text-ink">{g.group}</h2><Faq items={g.items} /></div>
+      <div class="grid gap-x-12 gap-y-4 lg:grid-cols-[1fr_2.4fr]"><h2 class="t-sub text-night">{g.group}</h2><Faq items={g.items} /></div>
     ))}
   </section>
   <Cta />

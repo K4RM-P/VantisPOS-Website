@@ -2,7 +2,6 @@
 import '../styles/global.css'
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
-import MobileBar from '../components/MobileBar.astro'
 import { ClientRouter } from 'astro:transitions'
 import Seo from '../components/Seo.astro'
 import { ANALYTICS_SNIPPET, SITE_URL, CONTACT_EMAIL, SITE_NAME } from '../config/site'
@@ -17,9 +16,8 @@ export interface Props {
   noindex?: boolean
   jsonLd?: object[]
   preload?: string
-  mobileBar?: boolean
 }
-const { title, description, ogImage, noindex, jsonLd = [], preload, mobileBar = true } = Astro.props
+const { title, description, ogImage, noindex, jsonLd = [], preload } = Astro.props
 
 const org = {
   '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, url: SITE_URL,
@@ -46,7 +44,7 @@ const blocks = [...(isHome ? [org, app] : []), ...jsonLd]
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#085041" />
+    <meta name="theme-color" content="#ffffff" />
     <ClientRouter />
     <Seo title={title} description={description} ogImage={ogImage} noindex={noindex} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -65,7 +63,6 @@ const blocks = [...(isHome ? [org, app] : []), ...jsonLd]
     <Header transition:persist />
     <main id="main"><slot /></main>
     <Footer />
-    {mobileBar && <MobileBar />}
     <script src="../scripts/reveal.js"></script>
   </body>
 </html>
