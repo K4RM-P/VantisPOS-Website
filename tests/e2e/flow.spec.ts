@@ -15,6 +15,8 @@ async function mock(page: Page, reply: { status?: number; body?: Body } | 'netwo
   })
   return { sent }
 }
+const SOFTWARE = 'Then 14 days free. After that, $60.37/month billed annually ($724.44) or $74.49/month.'
+const EVERYTHING = 'You already have everything you need.'
 const device = (page: Page, id: string) => page.locator(`[data-device="${id}"]`)
 const next = (page: Page) => page.getByRole('button', { name: 'Next' }).click()
 const ready = (page: Page) => page.locator('[data-ready]').waitFor()
@@ -74,8 +76,9 @@ test('buy: every step, needs review', async ({ page }, info) => {
   await expect(page.getByRole('radio', { name: /Annual/ })).toBeChecked()
   await shot(page, info, 'buy-2-plan')
   await next(page)
-  await expect(page.locator('[data-total]')).toHaveText('$1,710.44')
+  await expect(page.locator('[data-total]')).toHaveText('$986')
   await expect(page.getByText('Configured by Vantis, no charge')).toBeVisible()
+  await expect(page.locator('[data-software]')).toContainText(SOFTWARE)
   await expect(page.getByText('Nothing to pay yet.')).toBeVisible()
   await shot(page, info, 'buy-3-estimate')
   await next(page)
@@ -97,7 +100,8 @@ test('buy: every step, needs review', async ({ page }, info) => {
 
   await expect(page.locator('[data-done]')).toContainText('VR-1042')
   await expect(page.locator('[data-done]')).toContainText('confirm everything before you pay')
-  await expect(page.locator('[data-total]')).toHaveText('$1,710.44')
+  await expect(page.locator('dl')).not.toContainText('subscription')
+  await expect(page.locator('[data-total]')).toHaveText('$986')
   await shot(page, info, 'buy-6-done')
   expect(sent).toHaveLength(1)
   expect(sent[0]).toMatchObject({ intent: 'buy', plan: 'annual', registers: 1, wantsCall: true, callTopic: 'demo', consent: true, company_website: '', pharmacy: { postalCode: 'L3R 5B4', province: 'ON' },
@@ -124,7 +128,7 @@ test('everything from Vantis: $100 off the terminal, printer and drawer, and not
   await expect(page.locator('dl')).not.toContainText('Complete set discount')
 })
 
-const FREE_DAYS = 'You get 14 free days after you buy your equipment. Your free days start when you set up Vantis on your new terminal, and your subscription starts after that.'
+const FREE_DAYS = 'You pay for your equipment first, then get 14 free days. They start when you first activate Vantis on your new terminal, and your subscription is due when they end.'
 test('needs our terminal: no trial choice, equipment-only first payment, and switching back brings the trial back', async ({ page }, info) => {
   const { sent } = await mock(page, { body: { reference: 'VR-3001', intent: 'buy', needsReview: false, estimate: { lineItems: [{ name: 'POS terminal', totalCents: 123900 }], firstPaymentCents: 123900, equipmentFirst: true, recurring: { plan: 'annual', amountCents: 72444, interval: 'year' } } } })
   await trialToReview(page)
@@ -145,21 +149,21 @@ test('needs our terminal: no trial choice, equipment-only first payment, and swi
   await page.getByRole('button', { name: 'Back' }).click()
   await page.getByRole('button', { name: /14-day free trial/ }).click()
   await next(page); await next(page)
-  await expect(page.getByText('Free for 14 days')).toBeVisible()
+  await expect(page.locator('[data-total]')).toHaveText('$0')
   await page.getByRole('button', { name: 'Back' }).click(); await page.getByRole('button', { name: 'Back' }).click()
   await device(page, 'pos_terminal').getByText('I need one', { exact: true }).click()
 
   await next(page); await next(page)
   await expect(page.locator('[data-total]')).toHaveText('$1,239')
   await expect(page.getByText('First payment, equipment only')).toBeVisible()
-  await expect(page.getByText('Subscription: first 14 days free, then $60.37/month billed annually ($724.44) or $74.49/month.')).toBeVisible()
-  await expect(page.getByText('Free for 14 days')).toHaveCount(0)
+  await expect(page.locator('[data-software]')).toContainText(SOFTWARE)
+  await expect(page.getByText(EVERYTHING)).toHaveCount(0)
   await shot(page, info, 'terminal-3-estimate')
   await next(page); await pharmacy(page); await next(page)
   await shot(page, info, 'terminal-5-review')
   expect(await page.locator('main').innerText()).not.toMatch(/not eligible|unavailable|free trial/i)
   await page.getByRole('button', { name: 'Send my request' }).click()
-  await expect(page.locator('[data-done]')).toContainText('Your 14 free days start then.')
+  await expect(page.locator('[data-done]')).toContainText('Your 14 free days start when you first activate Vantis.')
   await expect(page.locator('[data-total]')).toHaveText('$1,239')
   await shot(page, info, 'terminal-6-done')
   expect(sent[0]).toMatchObject({ intent: 'buy', devices: { pos_terminal: { choice: 'need' } } })
@@ -183,12 +187,16 @@ async function trialToReview(page: Page) {
 test('trial: trial link on the confirmation', async ({ page }, info) => {
   const { sent } = await mock(page, { body: { reference: 'VR-2001', intent: 'trial', needsReview: false, trialLink: 'https://vantis-portal.vercel.app/auth/start?t=abc', estimate: { lineItems: [{ name: 'Vantis subscription, first month', totalCents: 7449 }], firstPaymentCents: 7449, recurring: { plan: 'monthly', amountCents: 7449, interval: 'month' } } } })
   await trialToReview(page)
+  await expect(page.locator('[data-so-far]').filter({ visible: true })).toContainText(EVERYTHING)
+  await expect(page.locator('[data-so-far]').filter({ visible: true })).toContainText(SOFTWARE)
   await shot(page, info, 'trial-1-equipment')
   await next(page)
   await page.getByRole('radio', { name: /Monthly/ }).check()
   await next(page)
-  await expect(page.getByText('Free for 14 days')).toBeVisible()
-  await expect(page.locator('[data-total]')).toHaveText('$74.49')
+  await expect(page.locator('[data-total]')).toHaveText('$0')
+  await expect(page.getByText(EVERYTHING)).toBeVisible()
+  await expect(page.locator('[data-software]')).toContainText(SOFTWARE)
+  await expect(page.locator('[data-software]')).toContainText('$74.49 is due when they end')
   await shot(page, info, 'trial-3-estimate')
   await next(page)
   await pharmacy(page)
@@ -198,7 +206,9 @@ test('trial: trial link on the confirmation', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Return to review' }).click()
   await page.getByRole('button', { name: 'Start my free trial' }).click()
   await expect(page.getByRole('link', { name: 'Set up your account' })).toHaveAttribute('href', 'https://vantis-portal.vercel.app/auth/start?t=abc')
-  await expect(page.getByText('when the trial ends')).toBeVisible()
+  await expect(page.locator('[data-total]')).toHaveText('$0')
+  await expect(page.getByText(EVERYTHING)).toBeVisible()
+  await expect(page.getByText('when your free days end, if you decide to keep Vantis')).toBeVisible()
   await shot(page, info, 'trial-6-done')
   expect(sent[0]).toMatchObject({ intent: 'trial', plan: 'monthly' })
 })
@@ -213,7 +223,7 @@ for (const [name, reply] of [['network', 'network'], ['503', { status: 503 }], [
     await page.getByRole('button', { name: 'Start my free trial' }).click()
     await expect(page.getByText("We couldn't send your request. Email it to us instead.")).toBeVisible()
     const body = new URL((await page.getByRole('link', { name: 'Email my request' }).getAttribute('href'))!).searchParams.get('body')!
-    for (const t of ['1234 Ontario Inc.', 'Maple & Main', 'L3R 5B4', 'sam@example.ca', 'Kroll', 'Moneris']) expect(body).toContain(t)
+    for (const t of ['1234 Ontario Inc.', 'Maple & Main', 'L3R 5B4', 'sam@example.ca', 'Kroll', 'Moneris', 'First payment (equipment only): $0', EVERYTHING, SOFTWARE]) expect(body).toContain(t)
     if (name === '503') await shot(page, info, 'fail-5-fallback')
     await page.reload(); await ready(page)
     await expect(page.getByText('sam@example.ca')).toBeVisible()
@@ -224,6 +234,39 @@ test('contact form preselects the topic', async ({ page }, info) => {
   await page.goto('/contact?topic=equipment')
   await expect(page.getByLabel('What can we help with?')).toHaveValue('Help choosing equipment')
   await shot(page, info, 'contact')
+})
+
+for (const intent of ['buy', 'trial'] as const) test(`first payment is equipment only on the ${intent} path, whatever the plan`, async ({ page }) => {
+  await trialToReview(page)
+  if (intent === 'buy') { await page.goto('/get-vantis?intent=buy'); await ready(page) }
+  const cases: [string[], string][] = [[[], '$0'], [['receipt_printer'], '$168'], [['cash_drawer'], '$285'], [['pos_terminal'], '$1,424'], [['barcode_scanner', 'payment_terminal'], '$2,293']]
+  for (const [add, total] of cases) {
+    for (const d of add) await device(page, d).getByText('I need one', { exact: true }).click()
+    await expect(page.locator('[data-so-far]').filter({ visible: true })).toContainText(total)
+    await next(page)
+    for (const plan of [/Monthly/, /Annual/]) {
+      await page.getByRole('radio', { name: plan }).check()
+      await next(page)
+      await expect(page.locator('[data-total]')).toHaveText(total)
+      await expect(page.locator('[data-software]')).toContainText(SOFTWARE)
+      await expect(page.getByText(EVERYTHING)).toHaveCount(total === '$0' ? 1 : 0)
+      await page.getByRole('button', { name: 'Back' }).click()
+    }
+    await page.getByRole('button', { name: 'Back' }).click()
+  }
+})
+
+test('every page tells the same story', async ({ page }) => {
+  for (const path of ['/', '/pricing', '/equipment', '/get-started', '/help/getting-started']) {
+    await page.goto(path)
+    await expect(page.locator('main')).toContainText('Your first payment is only the equipment you order from us. If you already have everything, it is $0.')
+    await expect(page.locator('main')).toContainText(SOFTWARE)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+  await page.goto('/faq')
+  await expect(page.locator('main')).toContainText(SOFTWARE)
+  await page.goto('/terms')
+  await expect(page.locator('main')).toContainText('$724.44 a year on the annual plan, or $74.49 a month on the monthly plan')
 })
 
 const demo = 'https://vantis-demo.vercel.app/**'

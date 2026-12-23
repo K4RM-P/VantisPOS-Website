@@ -5,7 +5,7 @@ import { pricing } from '../data/pricing'
 import { annualPerMonth, money } from '../lib/getvantis/pricing'
 import { bookProps, contactHref } from '../lib/booking'
 ---
-<BaseLayout title="Get Vantis" description={`Buy Vantis from ${money(annualPerMonth(pricing))} a month, or try it free for ${pricing.trialDays} days on your own Windows computer. Check your equipment, see your price and send your request in a few minutes.`} ogImage="get-vantis">
+<BaseLayout title="Get Vantis" description={`Pay for equipment only, get ${pricing.trialDays} free days, then Vantis is from ${money(annualPerMonth(pricing))} a month. Check your equipment, see your price and send your request in a few minutes.`} ogImage="get-vantis">
   <section class="mx-auto min-h-[720px] max-w-6xl px-5 pb-16 pt-8 md:pb-24 md:pt-12">
     <div class="mb-8 md:mb-10">
       <h1 class="font-display text-2xl font-semibold text-night">Get Vantis</h1>

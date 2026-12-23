@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import Legal from '../components/Legal.astro'
 import { CONTACT_EMAIL } from '../config/site'
 import { pricing } from '../data/pricing'
+import { money } from '../lib/getvantis/pricing'
 ---
 <BaseLayout title="Terms of use" description="Plain-language terms for using this website and Vantis point-of-sale software. Draft, pending legal review." ogImage="home" noindex>
   <Legal title="Terms of use">
@@ -16,10 +17,10 @@ import { pricing } from '../data/pricing'
     <p>Vantis covers the front store and customer credit in a pharmacy. It does not handle prescription dispensing.</p>
     <h2>Subscriptions</h2>
     <p>Vantis is sold as a subscription, on an annual or a monthly plan. The annual plan is paid once a year in advance. The monthly plan is paid each month in advance. Prices are in Canadian dollars. No HST is added. We confirm your total before you pay.</p>
-    <p>You pay by Interac e-Transfer. Your subscription starts when your payment arrives and runs to the end of the period you paid for.</p>
-    <p>A free trial is for a pharmacy using its own Windows computer. It lasts {pricing.trialDays} days from the day Vantis is first activated, and costs nothing. It does not turn into a paid plan unless you choose one and pay.</p>
-    <p>If you buy our POS terminal, you pay for the equipment first. You then get {pricing.trialDays} free days from the day Vantis is first activated, and your subscription payment is due when they end.</p>
-    <p>If a subscription or trial ends, Vantis switches to read-only mode. Your data stays on your computer, and you can still look up records and back them up.</p>
+    <p>You pay by Interac e-Transfer. Your subscription starts when your subscription payment arrives and runs to the end of the period you paid for.</p>
+    <p>Your first payment is only for the equipment you order from us, less the set discount if it applies. If you order no equipment, it is $0. It never includes the subscription, whichever plan you pick.</p>
+    <p>Every pharmacy then gets {pricing.trialDays} free days, on its own Windows computer or on our terminal. They start on the day Vantis is first activated. Your subscription payment is due when they end: {money(pricing.annualCents)} a year on the annual plan, or {money(pricing.monthlyCents)} a month on the monthly plan. The free days do not turn into a paid plan unless you choose one and pay.</p>
+    <p>If a subscription ends, or your free days end and you have not paid, Vantis switches to read-only mode. Your data stays on your computer, and you can still look up records and back them up.</p>
     <p>To change or cancel a plan, contact Vantis.</p>
     <h2>Equipment</h2>
     <p>You can order a POS terminal, a receipt printer, a cash drawer, a barcode scanner and a payment terminal from Vantis with your subscription. Each is sold on its own. The POS terminal comes with a customer display, a keyboard and a mouse. {pricing.discount && `${pricing.discount.note} `}We confirm the items and the total before you pay.</p>

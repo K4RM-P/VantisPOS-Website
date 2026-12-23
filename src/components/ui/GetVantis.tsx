@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { DEVICE_NAMES, EQUIPMENT_IDS, annualPerMonth, discountFor, freeDaysText, money, nameOf, subscriptionText, TAX_NOTE, yearlySaving, type DeviceId, type Pricing } from '../../lib/getvantis/pricing'
+import { DEVICE_NAMES, EQUIPMENT_IDS, annualPerMonth, discountFor, FREE_DAYS_START, freeDaysText, money, nameOf, softwareText, TAX_NOTE, yearlySaving, type DeviceId, type Pricing } from '../../lib/getvantis/pricing'
 import { answered, check, questionsFor, STATUS_LABEL, type Status } from '../../lib/getvantis/compat'
-import { blocked, buildEstimate, type Estimate } from '../../lib/getvantis/estimate'
+import { blocked, buildEstimate, HAS_EVERYTHING, hasEverything, type Estimate } from '../../lib/getvantis/estimate'
 import { badComputer, clear, emptyForm, load, needsTerminal, onTrial, ordered, save, shown, withIntent, type Address, type Form, type Intent } from '../../lib/getvantis/state'
 import { formatPostal, mailto, PROVINCES, send, summary, validate, type Errors, type Success } from '../../lib/getvantis/submit'
 import { bookProps, contactHref, type Topic } from '../../lib/booking'
@@ -139,7 +139,13 @@ export default function GetVantis({ pricing }: { pricing: Pricing }) {
 
           {step > 0 && (
             <div className="sticky bottom-0 z-20 -mx-5 mt-10 border-t border-slate-200 bg-white px-5 py-3 md:mx-0 md:px-0 md:py-4">
-            {side && <p className="mb-2 flex items-baseline justify-between gap-4 text-sm text-slate-700 lg:hidden"><span>{totalLabel(est, trial)} so far</span><strong className="num text-lg text-night">{money(totalOf(est, trial))}</strong></p>}
+            {side && (
+              <div className="mb-2 text-sm text-slate-700 lg:hidden" data-so-far>
+                <p className="flex items-baseline justify-between gap-4"><span>First payment so far, equipment only</span><strong className="num text-lg text-night">{money(est.firstPaymentCents)}</strong></p>
+                {hasEverything(form) && <p className="font-semibold text-teal-dark">{HAS_EVERYTHING}</p>}
+                <p className="text-[0.8125rem] leading-snug">{softwareText(pricing)}</p>
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-3">
               <button type="button" onClick={() => go(step - 1)} className="btn btn-lg btn-secondary !px-5">Back</button>
               {step < 5 && <button type="button" onClick={() => next()} className="btn btn-lg btn-primary min-w-40 flex-1 sm:flex-none">Next</button>}
@@ -150,7 +156,7 @@ export default function GetVantis({ pricing }: { pricing: Pricing }) {
           )}
           <Talk topic={cur.topic} />
           </div>
-          {side && <SoFar {...{ est, trial }} />}
+          {side && <SoFar {...{ est, form, pricing }} />}
           </div>
         </>
       )}
@@ -158,19 +164,18 @@ export default function GetVantis({ pricing }: { pricing: Pricing }) {
   )
 }
 
-const totalOf = (e: Estimate, trial: boolean) => (trial ? (e.afterTrialCents ?? 0) : e.firstPaymentCents)
-const totalLabel = (e: Estimate, trial: boolean) => (trial ? 'First payment, after the trial' : e.equipmentFirst ? 'First payment, equipment' : 'First payment')
-
-function SoFar({ est, trial }: { est: Estimate; trial: boolean }) {
+function SoFar({ est, form, pricing }: { est: Estimate; form: Form; pricing: Pricing }) {
   return (
-    <aside className="hidden lg:block" aria-label="Your estimate so far">
+    <aside className="hidden lg:block" aria-label="Your estimate so far" data-so-far>
       <div className="sticky top-24 mt-10 rounded-2xl bg-mist p-6">
         <p className="font-semibold text-night">Your estimate so far</p>
-        <ul className="mt-3 divide-y divide-slate-300 border-y border-slate-300">
+        {est.lineItems.length > 0 && <ul className="mt-3 divide-y divide-slate-300 border-y border-slate-300">
           {est.lineItems.map((l) => <li key={l.label} className="flex justify-between gap-4 py-2.5 text-[0.9375rem]"><span>{l.label}</span><span className="num font-medium text-night">{money(l.amountCents)}</span></li>)}
-        </ul>
-        <p className="mt-4">{totalLabel(est, trial)}</p>
-        <p className="num font-display text-4xl font-medium tracking-tight text-night">{money(totalOf(est, trial))}</p>
+        </ul>}
+        <p className="mt-4">First payment, equipment only</p>
+        <p className="num font-display text-4xl font-medium tracking-tight text-night">{money(est.firstPaymentCents)}</p>
+        {hasEverything(form) && <p className="mt-1 font-semibold text-teal-dark">{HAS_EVERYTHING}</p>}
+        <div className="mt-4 border-t border-slate-300 pt-4 text-[0.9375rem]"><p className="font-semibold text-night">Vantis software</p><p className="mt-1">{softwareText(pricing)}</p></div>
         <p className="mt-4 text-sm">Nothing to pay today. Your answers are saved on this device.</p>
       </div>
     </aside>
@@ -190,12 +195,12 @@ function Start({ form, pricing, start }: { form: Form; pricing: Pricing; start: 
     <div className="grid gap-5 md:grid-cols-2">
       <button type="button" onClick={() => start('buy')} className={cls}>
         <span className="t-sub font-display text-night">Buy Vantis</span>
-        <span className="mt-2 flex-1">From {money(annualPerMonth(pricing))} a month. {TAX_NOTE} Use the equipment you have, or add what you need.</span>
+        <span className="mt-2 flex-1">Use the equipment you have, or add what you need. Your first payment is equipment only. {softwareText(pricing)} {TAX_NOTE}</span>
         <span className="btn btn-lg btn-primary mt-7 w-full">Build my order </span>
       </button>
       {needsTerminal(form) ? <FreeDays pricing={pricing} /> : <button type="button" onClick={() => start('trial')} className={cls}>
         <span className="t-sub font-display text-night">Start a {pricing.trialDays}-day free trial</span>
-        <span className="mt-2 flex-1">Use Vantis on your own Windows computer free for {pricing.trialDays} days, then choose a plan. You can add equipment when you buy.</span>
+        <span className="mt-2 flex-1">Use Vantis on your own Windows computer. If you need equipment, you pay for that first. {softwareText(pricing)}</span>
         <span className="btn btn-lg btn-secondary mt-7 w-full">Try it free</span>
       </button>}
     </div>
@@ -208,7 +213,7 @@ function Equipment({ form, patch, errors, pricing }: { form: Form; patch: Patch;
   const all = (choice: 'have' | 'need') => patch((f) => ({ ...f, devices: { ...f.devices, ...Object.fromEntries(EQUIPMENT_IDS.map((d) => [d, { ...f.devices[d], choice }])) } }))
   return (
     <div>
-      <p className="text-lg">{trial ? 'Tell us what you will use for the trial. You can order equipment later.' : 'Use what you have, and buy only what you need. If you use your own, we check it right away.'}</p>
+      <p className="text-lg">Use what you have, and buy only what you need. If you use your own, we check it right away.</p>
       {pricing.discount && <p className="mt-4 border-l-2 border-teal pl-4 font-semibold text-night" data-save>{pricing.discount.note}</p>}
       <p className="mt-3 text-sm">{TAX_NOTE}</p>
       {!trial && (
@@ -253,7 +258,7 @@ function DeviceCard({ d, form, patch, errors, pricing }: { d: DeviceId; form: Fo
         options={[{ v: 'have', l: pc ? 'I have my own computer' : 'I have one' }, sold ? { v: 'need', l: 'I need one' } : { v: 'none', l: 'No second screen' }]} />
       </div>
       {dev.choice === 'need' && sold && (
-        <p className="mt-4 text-ink"><strong className="num">{money(pricing.equipment[sold])}</strong>. {onTrial(form) ? 'You can order it when you buy.' : 'It works with Vantis.'}</p>
+        <p className="mt-4 text-ink"><strong className="num">{money(pricing.equipment[sold])}</strong>. It works with Vantis.</p>
       )}
       {dev.choice === 'have' && (
         <div className="mt-6 space-y-6 border-l-2 border-slate-200 pl-5">
@@ -291,7 +296,7 @@ function Plan({ form, patch, pricing }: { form: Form; patch: Patch; pricing: Pri
   return (
     <div>
       <fieldset>
-        <legend className="text-lg">{onTrial(form) ? `Nothing to pay for ${pricing.trialDays} days. Pick the plan you would like after that. You can change your mind.` : needsTerminal(form) ? `Both plans include everything. Pick the one you would like after your ${pricing.trialDays} free days.` : 'Both plans include everything.'}</legend>
+        <legend className="text-lg">{`Both plans include everything. Pick the one you would like after your ${pricing.trialDays} free days. It does not change your first payment.`}</legend>
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           {plans.map((o) => (
             <label key={o.v} className={`relative block cursor-pointer rounded-2xl border-2 bg-white p-6 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal ${form.plan === o.v ? 'border-teal-dark bg-mist' : 'border-slate-400 hover:border-teal'}`}>
@@ -311,17 +316,10 @@ function Plan({ form, patch, pricing }: { form: Form; patch: Patch; pricing: Pri
   )
 }
 
-function Lines({ estimate, trial, pricing }: { estimate: Estimate; trial: boolean; pricing: Pricing }) {
-  const total = trial ? (estimate.afterTrialCents ?? 0) : estimate.firstPaymentCents
+function Lines({ estimate, form, pricing }: { estimate: Estimate; form: Form; pricing: Pricing }) {
+  const { plan, amountCents } = estimate.recurring
   return (
     <>
-      {trial && (
-        <div className="mb-7 border-l-2 border-teal pl-4">
-          <p className="t-sub font-display text-night">Free for {pricing.trialDays} days</p>
-          <p className="mt-1">Here is what you would pay if you buy after the trial.</p>
-        </div>
-      )}
-      {estimate.equipmentFirst && <div className="mb-5"><FreeDays pricing={pricing} /></div>}
       <dl className="border-t border-slate-300">
         {estimate.lineItems.map((l) => (
           <div key={l.label} className="flex justify-between gap-4 border-b border-slate-300 py-3.5">
@@ -329,11 +327,17 @@ function Lines({ estimate, trial, pricing }: { estimate: Estimate; trial: boolea
             <dd className="num font-medium text-ink">{money(l.amountCents)}</dd>
           </div>
         ))}
-        <div className="flex justify-between gap-4 items-baseline py-5 text-lg font-semibold text-night">
-          <dt>{trial ? 'First payment after the trial' : estimate.equipmentFirst ? 'First payment, equipment only' : 'First payment'}</dt><dd className="num font-display text-4xl font-medium tracking-tight" data-total>{money(total)}</dd>
+        <div className="flex justify-between gap-4 items-baseline pt-5 text-lg font-semibold text-night">
+          <dt>First payment, equipment only</dt><dd className="num font-display text-4xl font-medium tracking-tight" data-total>{money(estimate.firstPaymentCents)}</dd>
         </div>
       </dl>
-      <p className="mt-2">{estimate.equipmentFirst ? subscriptionText(pricing) : `Then ${money(estimate.recurring.amountCents)} a ${estimate.recurring.interval}.`} {TAX_NOTE}</p>
+      {estimate.firstPaymentCents === 0 && hasEverything(form) && <p className="mt-1 text-lg font-semibold text-teal-dark">{HAS_EVERYTHING}</p>}
+      <div className="mt-6 rounded-2xl bg-mist p-5" data-software>
+        <p className="font-semibold text-night">Vantis software</p>
+        <p className="mt-1">{softwareText(pricing)}</p>
+        <p className="mt-2">{FREE_DAYS_START} You picked the {plan} plan, so {money(amountCents)} is due when they end.</p>
+      </div>
+      <p className="mt-4 text-sm">{TAX_NOTE}</p>
     </>
   )
 }
@@ -344,7 +348,7 @@ function EstimateStep({ form, pricing }: { form: Form; pricing: Pricing }) {
   const shipping = ordered(form).length > 0
   return (
     <div>
-      <Lines estimate={est} trial={onTrial(form)} pricing={pricing} />
+      <Lines estimate={est} form={form} pricing={pricing} />
       {shipping && pricing.shippingNote && <p className="mt-2">{pricing.shippingNote}</p>}
       {Number(form.registers) > 1 && <p className="mt-2">This covers equipment for one register. We'll go over the others with you.</p>}
       {bad.length > 0 && <p className="mt-4 rounded-lg border border-red-300 bg-red-50 p-4 text-red-900">Won't work with Vantis: {bad.map((d) => nameOf(d, 'have')).join(', ')}. You'll need to replace {bad.length > 1 ? 'these' : 'this'} first. Go back to add {bad.length > 1 ? 'them' : 'one'} to your order.</p>}
@@ -433,7 +437,7 @@ function Review({ form, pricing, go }: { form: Form; pricing: Pricing; go: (s: n
   )
   return (
     <div className="space-y-8">
-      <Box title="Request" to={0}><Row k="You chose" v={onTrial(form) ? `${pricing.trialDays}-day free trial` : needsTerminal(form) ? `Buy equipment first, then ${pricing.trialDays} free days` : 'Buy Vantis'} /></Box>
+      <Box title="Request" to={0}><Row k="You chose" v={onTrial(form) ? `${pricing.trialDays}-day free trial` : 'Buy Vantis'} /></Box>
       <Box title="Equipment" to={1}>
         {shown(form).map((d) => {
           const dev = form.devices[d]
@@ -452,7 +456,7 @@ function Review({ form, pricing, go }: { form: Form; pricing: Pricing; go: (s: n
         <Row k="Shipping" v={s.shippingSameAsPharmacy ? 'Same as the pharmacy' : addr(s.shippingAddress)} /><Row k="Notes" v={s.notes} />
         <Row k="Call" v={form.wantsCall ? `Yes: ${CALL_TOPICS.find((t) => t.v === form.callTopic)?.l}` : 'No'} />
       </Box>
-      <section aria-label="Estimate"><Lines estimate={buildEstimate(form, pricing)} trial={onTrial(form)} pricing={pricing} /></section>
+      <section aria-label="Estimate"><Lines estimate={buildEstimate(form, pricing)} form={form} pricing={pricing} /></section>
       <p className="text-lg font-semibold text-teal-dark">Nothing to pay yet.</p>
     </div>
   )
@@ -478,17 +482,12 @@ function Failed({ form, pricing }: { form: Form; pricing: Pricing }) {
 function Done({ done, form, pricing, heading }: { done: Success; form: Form; pricing: Pricing; heading: React.RefObject<HTMLHeadingElement | null> }) {
   const trial = onTrial(form)
   const ships = ordered(form).length > 0
-  const next = needsTerminal(form) ? [
+  const next = [
     'We review your request and contact you within one business day.',
     'We email you a link to your Vantis account.',
-    'You pay for your equipment by Interac e-Transfer, and we ship it to you.',
-    `You set up Vantis on your new terminal. Your ${pricing.trialDays} free days start then.`,
-    'Your subscription payment is due when your free days end.',
-  ] : [
-    'We review your request and contact you within one business day.',
-    'We email you a link to your Vantis account.',
-    trial ? 'You pay by Interac e-Transfer when the trial ends, if you decide to keep Vantis.' : 'You pay by Interac e-Transfer.',
-    `You create your license key, download Vantis and set it up.${ships ? ' We ship the equipment you ordered to you.' : ''}`,
+    ...(ships ? ['You pay for your equipment by Interac e-Transfer, and we ship it to you.'] : []),
+    `You create your license key, download Vantis and set it up. Your ${pricing.trialDays} free days start when you first activate Vantis.`,
+    `Your subscription is due when your free days end${trial ? ', if you decide to keep Vantis' : ''}. You pay by Interac e-Transfer.`,
   ]
   return (
     <div data-done className="max-w-3xl">
@@ -503,7 +502,7 @@ function Done({ done, form, pricing, heading }: { done: Success; form: Form; pri
         </div>
       )}
       <h3 className="t-sub mt-14 text-night">Your estimate</h3>
-      <div className="mt-4"><Lines estimate={done.estimate} trial={trial} pricing={pricing} /></div>
+      <div className="mt-4"><Lines estimate={done.estimate} form={form} pricing={pricing} /></div>
       <h3 className="t-sub mt-14 text-night">What happens next</h3>
       <ol className="mt-5 divide-y divide-slate-200 border-y border-slate-200">
         {next.map((t, i) => <li key={t} className="flex gap-4 py-4"><span className="num flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-dark font-bold text-white" aria-hidden="true">{i + 1}</span><span className="pt-0.5 text-ink">{t}</span></li>)}

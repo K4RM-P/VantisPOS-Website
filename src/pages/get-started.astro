@@ -6,14 +6,17 @@ import Cta from '../components/Cta.astro'
 import Steps from '../components/Steps.astro'
 import { PORTAL_URL } from '../config/site'
 import { bookProps } from '../lib/booking'
+import { pricing } from '../data/pricing'
+import { priceNote } from '../lib/getvantis/pricing'
 ---
-<BaseLayout title="Get started" description="Get Vantis in four steps: send your request, hear from us within one business day, pay by Interac e-Transfer, then download and set up Vantis in about 20 minutes." ogImage="get-started">
+<BaseLayout title="Get started" description="Get Vantis in four steps: send your request, hear from us within one business day, pay for any equipment by Interac e-Transfer, then download and set up Vantis in about 20 minutes." ogImage="get-started">
   <PageHeader eyebrow="Get started" title="Four steps. About 20 minutes of setup." lead="Set it up yourself in about 20 minutes. Prefer a hand? Book a call and we'll walk you through it.">
     <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
       <a href="/get-vantis" class="btn btn-lg btn-primary">Get Vantis</a>
       <a href="/get-vantis?intent=trial" class="btn btn-lg btn-secondary">Start a free trial</a>
       <a {...bookProps('demo')} class="tap link justify-center font-semibold sm:ml-3">Book a call</a>
     </div>
+    <p class="mt-6 max-w-2xl text-slate-600">{priceNote(pricing)}</p>
     <p class="mt-4 text-slate-600">Already a client? <a href={PORTAL_URL} class="tap link font-semibold">Sign in</a></p>
   </PageHeader>
   <section class="mx-auto max-w-6xl px-5 py-20 md:py-28">

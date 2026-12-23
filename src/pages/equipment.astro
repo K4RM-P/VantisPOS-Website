@@ -6,7 +6,7 @@ import Different from '../components/Different.astro'
 import Cta from '../components/Cta.astro'
 import { equipment, forSale } from '../data/equipment'
 import { pricing } from '../data/pricing'
-import { DEVICE_NAMES, equipmentTotal, money, TAX_NOTE, trialNote } from '../lib/getvantis/pricing'
+import { DEVICE_NAMES, equipmentTotal, money, priceNote, TAX_NOTE } from '../lib/getvantis/pricing'
 ---
 <BaseLayout title="Equipment" description="Order a POS terminal, receipt printer, cash drawer, barcode scanner or payment terminal from Vantis, or use your own. See prices and what Vantis needs. Prices in CAD. No HST is added." ogImage="equipment">
   <PageHeader eyebrow="Equipment" title="Use what you have, or order from us" lead="See what we sell and what it costs, then what your own equipment needs to work with Vantis.">
@@ -36,7 +36,7 @@ import { DEVICE_NAMES, equipmentTotal, money, TAX_NOTE, trialNote } from '../lib
     <div class="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
       <div class="max-w-2xl">
         <p class="t-sub font-display text-night">All five together: <strong class="num font-semibold">{money(equipmentTotal(pricing))}</strong>{pricing.discount && `, with ${money(pricing.discount.amountCents)} off`}.</p>
-        <p class="mt-3">{trialNote(pricing)}</p>
+        <p class="mt-3">{priceNote(pricing)}</p>
         <p class="mt-3 text-sm">{TAX_NOTE} {pricing.shippingNote}</p>
       </div>
       <a href="/get-vantis?intent=buy" class="btn btn-lg btn-primary shrink-0">Build your order</a>

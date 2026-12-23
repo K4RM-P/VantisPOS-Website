@@ -1,8 +1,8 @@
 import { SIGNUP_API, SUPPORT_EMAIL } from '../../config/site'
-import { DEVICE_NAMES, money, nameOf, subscriptionText, TAX_NOTE, type Pricing } from './pricing'
+import { DEVICE_NAMES, money, FREE_DAYS_START, nameOf, softwareText, TAX_NOTE, type Pricing } from './pricing'
 import { answered, check, questionsFor, STATUS_LABEL } from './compat'
-import { buildEstimate, type Estimate, type LineItem } from './estimate'
-import { badComputer, needsTerminal, onTrial, shown, type Address, type Form } from './state'
+import { buildEstimate, HAS_EVERYTHING, hasEverything, type Estimate, type LineItem } from './estimate'
+import { badComputer, onTrial, shown, type Address, type Form } from './state'
 
 export const PROVINCES = [['ON', 'Ontario'], ['AB', 'Alberta'], ['BC', 'British Columbia'], ['MB', 'Manitoba'], ['NB', 'New Brunswick'], ['NL', 'Newfoundland and Labrador'], ['NS', 'Nova Scotia'], ['NT', 'Northwest Territories'], ['NU', 'Nunavut'], ['PE', 'Prince Edward Island'], ['QC', 'Quebec'], ['SK', 'Saskatchewan'], ['YT', 'Yukon']] as const
 
@@ -76,20 +76,25 @@ export interface Success { reference: string; estimate: Estimate; needsReview: b
 
 const cents = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0
 
-/** Uses the portal's figures (a discount line is negative) when they are complete, and ours when they are not. */
+/** Older portal versions add the subscription to the first payment. That line is never shown as part of it. */
+const isSubscription = (l: any) => l?.kind === 'subscription' || /subscription|\b(annual|monthly) plan\b/i.test(`${l?.key ?? ''} ${l?.name ?? l?.label ?? ''}`)
+
+/** Uses the portal's equipment lines (a discount line is negative) when they add up to its total, and ours when they do not. */
 export function readResponse(j: any, f: Form, p: Pricing): Success | null {
   if (!j || typeof j.reference !== 'string' || !j.reference) return null
   const estimate = buildEstimate(f, p)
-  const raw: any[] = Array.isArray(j.estimate?.lineItems) ? j.estimate.lineItems : []
-  const theirs = raw.map((l) => ({ label: l?.name ?? l?.label, amountCents: l?.totalCents ?? l?.amountCents }))
-  if (cents(j.estimate?.firstPaymentCents) && theirs.length && theirs.every((l) => typeof l.label === 'string' && Number.isInteger(l.amountCents))) {
+  const raw: any[] | null = Array.isArray(j.estimate?.lineItems) ? j.estimate.lineItems : null
+  const all = (raw ?? []).map((l) => ({ label: l?.name ?? l?.label, amountCents: l?.totalCents ?? l?.amountCents, software: isSubscription(l) }))
+  const sum = (ls: { amountCents: number }[]) => ls.reduce((s, l) => s + l.amountCents, 0)
+  const theirs: LineItem[] = all.filter((l) => !l.software).map(({ label, amountCents }) => ({ label, amountCents }))
+  const readable = raw !== null && all.every((l) => typeof l.label === 'string' && Number.isInteger(l.amountCents))
+  // A total that is more than its lines could hide the subscription, so it is not used.
+  if (readable && sum(all) === j.estimate.firstPaymentCents && cents(sum(theirs))) {
     const free = estimate.lineItems.filter((l) => l.amountCents === 0 && !theirs.some((t) => t.amountCents === 0))
-    const total = theirs.reduce((s, l) => s + l.amountCents, 0)
-    estimate.lineItems = [...(theirs as LineItem[]), ...free]
-    if (onTrial(f)) estimate.afterTrialCents = total
-    else estimate.firstPaymentCents = j.estimate.firstPaymentCents
-    if (cents(j.estimate.recurring?.amountCents)) estimate.recurring.amountCents = j.estimate.recurring.amountCents
+    estimate.lineItems = [...theirs, ...free]
+    estimate.firstPaymentCents = sum(theirs)
   }
+  if (cents(j.estimate?.recurring?.amountCents)) estimate.recurring.amountCents = j.estimate.recurring.amountCents
   const trialLink = typeof j.trialLink === 'string' && /^https:\/\//.test(j.trialLink) ? j.trialLink : undefined
   return { reference: j.reference, estimate, needsReview: j.needsReview === true, trialLink }
 }
@@ -114,8 +119,7 @@ export function summary(f: Form, p: Pricing): string {
   const L: string[] = []
   const add = (k: string, v: string) => { if (v.trim()) L.push(`${k}: ${v.trim()}`) }
   const head = (h: string) => L.push('', h.toUpperCase())
-  const trial = onTrial(f), equipmentFirst = needsTerminal(f)
-  L.push(trial ? `Request: ${p.trialDays}-day free trial` : equipmentFirst ? `Request: Equipment first, then ${p.trialDays} free days` : 'Request: Buy Vantis')
+  L.push(onTrial(f) ? `Request: ${p.trialDays}-day free trial` : 'Request: Buy Vantis')
   L.push(`Plan: ${f.plan === 'annual' ? `Annual, ${money(p.annualCents)} a year` : `Monthly, ${money(p.monthlyCents)} a month`}`)
   add('Registers', f.registers === '3' ? '3 or more' : f.registers)
   head('Equipment')
@@ -130,9 +134,9 @@ export function summary(f: Form, p: Pricing): string {
   }
   head('Estimate')
   for (const l of est.lineItems) L.push(`${l.label}: ${money(l.amountCents)}`)
-  L.push(trial ? `First payment after the trial: ${money(est.afterTrialCents ?? 0)}` : `First payment${equipmentFirst ? ' (equipment only)' : ''}: ${money(est.firstPaymentCents)}`)
-  if (equipmentFirst) L.push(subscriptionText(p))
-  L.push(TAX_NOTE)
+  L.push(`First payment (equipment only): ${money(est.firstPaymentCents)}`)
+  if (hasEverything(f)) L.push(HAS_EVERYTHING)
+  L.push('', 'VANTIS SOFTWARE', `${softwareText(p)} ${FREE_DAYS_START}`, TAX_NOTE)
   head('Pharmacy')
   add('Legal name', f.pharmacy.legalName); add('Pharmacy', f.pharmacy.pharmacyName); add('Banner', f.pharmacy.banner)
   L.push(`Address: ${oneLine(f.pharmacy)}`); add('Phone', f.pharmacy.phone)

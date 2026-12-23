@@ -1,5 +1,5 @@
 import { pricing } from './pricing'
-import { annualPerMonth, money, TAX_NOTE, trialNote, yearlySaving } from '../lib/getvantis/pricing'
+import { annualPerMonth, FIRST_PAYMENT_TEXT, FREE_DAYS_START, money, priceNote, TAX_NOTE, yearlySaving } from '../lib/getvantis/pricing'
 
 export interface QA { q: string; a: string; help?: { href: string; label: string } }
 export interface FaqGroup { group: string; items: QA[] }
@@ -28,11 +28,12 @@ export const faqGroups: FaqGroup[] = [
     { q: 'Does Vantis handle prescriptions?', a: 'No. Vantis covers the front store and customer credit. Prescription dispensing stays in the software you already use for it.' },
   ]},
   { group: 'Plans and paying', items: [
-    { q: 'What does Vantis cost?', a: `The annual plan is ${money(annualPerMonth(pricing))} a month, billed annually at ${money(pricing.annualCents)}. The monthly plan is ${money(pricing.monthlyCents)} a month. ${TAX_NOTE}`, help: { href: '/pricing', label: 'See pricing' } },
+    { q: 'What does Vantis cost?', a: `The annual plan is ${money(annualPerMonth(pricing))} a month, billed annually at ${money(pricing.annualCents)}. The monthly plan is ${money(pricing.monthlyCents)} a month. Everyone gets ${pricing.trialDays} free days first. ${TAX_NOTE}`, help: { href: '/pricing', label: 'See pricing' } },
+    { q: 'What is my first payment?', a: `${priceNote(pricing)} The plan you pick does not change your first payment.`, help: { href: '/get-vantis', label: 'See your price' } },
     { q: 'What is the difference between the plans?', a: `Only how you pay. Both include every feature, updates and support. The annual plan saves you ${money(yearlySaving(pricing))} a year.` },
-    { q: 'How does the free trial work?', a: `${trialNote(pricing)} The ${pricing.trialDays} days start when you first activate Vantis, not when you sign up. On your own computer, there is nothing to pay unless you choose a plan. With our terminal, you pay for the equipment first, and your subscription starts after your free days.`, help: { href: '/get-vantis?intent=trial', label: 'Start a free trial' } },
-    { q: 'How do I pay?', a: 'By Interac e-Transfer. We send you the details. If your bank limits how much you can send at once, you can pay in parts.' },
-    { q: 'What happens after I send my request?', a: 'We review it and contact you within one business day. Then we email a link to your Vantis account. You pay by Interac e-Transfer, create your license key, download Vantis and set it up. If you ordered equipment, we ship it to you. With our POS terminal, the first payment is the equipment only.' },
+    { q: 'How does the free trial work?', a: `Everyone gets ${pricing.trialDays} free days, on your own Windows computer or on our terminal. ${FREE_DAYS_START} That is not when you sign up or when your equipment arrives. If you order equipment, you pay for that first. Your subscription is due when your free days end, if you decide to keep Vantis.`, help: { href: '/get-vantis?intent=trial', label: 'Start a free trial' } },
+    { q: 'How do I pay?', a: `By Interac e-Transfer. We send you the details. ${FIRST_PAYMENT_TEXT} Your subscription is due when your ${pricing.trialDays} free days end. If your bank limits how much you can send at once, you can pay in parts.` },
+    { q: 'What happens after I send my request?', a: 'We review it and contact you within one business day. Then we email a link to your Vantis account. If you ordered equipment, you pay for it by Interac e-Transfer and we ship it to you. Then you create your license key, download Vantis and set it up. Your subscription is due when your free days end.' },
     { q: 'Is there a setup fee?', a: 'No. Set it up yourself in about 20 minutes. Prefer a hand? Book a call and we\'ll walk you through it.' },
     { q: 'Can I cancel?', a: 'Contact us and we will go through it with you. Your data lives on your own computer, so your records and backups stay with you.' },
   ]},

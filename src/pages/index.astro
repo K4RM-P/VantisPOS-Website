@@ -14,7 +14,7 @@ import { Picture } from 'astro:assets'
 import { faqGroups } from '../data/faq'
 import PlanCards from '../components/PlanCards.astro'
 import { pricing } from '../data/pricing'
-import { trialNote } from '../lib/getvantis/pricing'
+import { priceNote } from '../lib/getvantis/pricing'
 import { bookProps } from '../lib/booking'
 import { screen } from '../lib/screens'
 import { YOUTUBE_VIDEO_ID } from '../config/site'
@@ -145,7 +145,7 @@ const faq = faqGroups.flatMap((g) => g.items).filter((i) => ['How long does swit
   <section class="bg-mist">
     <div class="mx-auto max-w-6xl px-5 py-24 md:py-36">
       <h2 class="t-section text-night">Simple pricing</h2>
-      <p class="t-lead mt-4 max-w-2xl text-slate-600">Two plans, and both include everything. {trialNote(pricing)}</p>
+      <p class="t-lead mt-4 max-w-2xl text-slate-600">Two plans, and both include everything. {priceNote(pricing)}</p>
       <div class="mt-12"><PlanCards /></div>
       <div class="mt-8 flex flex-col gap-3 sm:flex-row"><a href="/get-vantis" class="btn btn-lg btn-primary">Get Vantis</a><a href="/pricing" class="btn btn-lg btn-secondary">See pricing and equipment</a></div>
     </div>

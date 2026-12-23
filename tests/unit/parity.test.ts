@@ -1,16 +1,17 @@
-// Compares our compatibility rules with the portal's own code, for every possible answer. Skipped when the portal repo is not here.
+// Compares our rules with the portal's own code, for every possible answer. Reads the portal's equipment-first worktree, or the folder in
+// VANTIS_PORTAL_DIR (relative to ~/Developer, or absolute). Skipped when it is not on this computer.
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { resolve } from 'node:path'
 import { expect, it } from 'vitest'
 import { check, QUESTIONS, type Answers } from '../../src/lib/getvantis/compat'
-import { DEVICE_IDS, EQUIPMENT_IDS, FALLBACK_PRICING, freeDaysText, subscriptionText } from '../../src/lib/getvantis/pricing'
+import { DEVICE_IDS, EQUIPMENT_IDS, FALLBACK_PRICING } from '../../src/lib/getvantis/pricing'
 import { buildPayload, readResponse } from '../../src/lib/getvantis/submit'
 import { buildEstimate } from '../../src/lib/getvantis/estimate'
 import { needsTerminal, ordered, type Device } from '../../src/lib/getvantis/state'
 import { filled } from './fixture'
 
-const file = ['portal-master', 'vantis-portal'].map((r) => join(homedir(), 'Developer', r, 'src/lib/compatibility.ts')).find(existsSync)
+const file = [resolve(homedir(), 'Developer', process.env.VANTIS_PORTAL_DIR || 'vantis-portal-equipment-first', 'src/lib/compatibility.ts')].find(existsSync)
 
 it.skipIf(!file)('matches the portal for every combination of answers', async () => {
   const portal = await import(/* @vite-ignore */ file!)
@@ -27,6 +28,10 @@ it.skipIf(!file)('matches the portal for every combination of answers', async ()
   expect(n).toBeGreaterThan(500)
 })
 
+type Line = { kind: string; totalCents: number }
+/** The portal's equipment and discount. Older portal versions also put the subscription on the same quote. */
+const equipmentCents = (q: { line_items: Line[] }) => q.line_items.filter((l) => l.kind !== 'subscription').reduce((s, l) => s + l.totalCents, 0)
+
 const lib = file && file.replace(/compatibility\.ts$/, '')
 it.skipIf(!lib || !existsSync(`${lib}sales/schema.ts`))('sends a body the portal accepts, with the same prices and total', async () => {
   const { signupSchema } = await import(/* @vite-ignore */ `${lib}sales/schema.ts`)
@@ -38,11 +43,10 @@ it.skipIf(!lib || !existsSync(`${lib}sales/schema.ts`))('sends a body the portal
     const quote = pricing.buildQuote(plan, EQUIPMENT_IDS.map((d) => pricing.equipmentLine(d)))
     const p = FALLBACK_PRICING
     const ours = buildEstimate(f, p), read = readResponse({ reference: 'VREQ-2345', estimate: pricing.toEstimate(quote) }, f, p)!.estimate
-    expect(ours.firstPaymentCents).toBe(quote.first_payment_cents)
-    expect(ours.equipmentFirst).toBe(pricing.isEquipmentFirst(quote))
-    expect(subscriptionText(p)).toBe(pricing.subscriptionText(p.trialDays))
-    expect(freeDaysText(p)).toBe(pricing.freeDaysText(p.trialDays))
-    expect([read.firstPaymentCents, read.afterTrialCents, read.recurring]).toEqual([ours.firstPaymentCents, ours.afterTrialCents, ours.recurring])
+    expect(ours.firstPaymentCents).toBe(equipmentCents(quote))
+    expect([p.annualCents, p.monthlyCents]).toEqual([pricing.PLANS.annual.amountCents, pricing.PLANS.monthly.amountCents])
+    expect(p.equipment).toEqual(Object.fromEntries(EQUIPMENT_IDS.map((d) => [d, pricing.EQUIPMENT[d].priceCents])))
+    expect([read.firstPaymentCents, read.recurring]).toEqual([ours.firstPaymentCents, ours.recurring])
   }
 })
 
@@ -65,9 +69,11 @@ it.skipIf(!lib || !existsSync(`${lib}sales/schema.ts`))('orders the same equipme
     const need = EQUIPMENT_IDS.filter((d) => theirs[d]?.choice === 'need')
     expect(need).toEqual(ordered(f))
     const quote = pricing.buildQuote('annual', need.map((d) => pricing.equipmentLine(d))), ours = buildEstimate(f, FALLBACK_PRICING)
-    expect(ours.afterTrialCents ?? ours.firstPaymentCents).toBe(quote.first_payment_cents)
-    // Both sides agree on who gets a free trial
-    expect(needsTerminal(f)).toBe(!pricing.canTrial(quote))
-    expect(buildPayload(f).intent).toBe(pricing.canTrial(quote) ? 'trial' : 'buy')
+    expect(ours.firstPaymentCents).toBe(equipmentCents(quote))
+    expect(readResponse({ reference: 'VREQ-2345', estimate: pricing.toEstimate(quote) }, f, FALLBACK_PRICING)!.estimate.firstPaymentCents).toBe(ours.firstPaymentCents)
+    // Both sides agree on which orders are saved as a purchase. Older portal versions only have canTrial.
+    const terminal = pricing.hasOurTerminal ? pricing.hasOurTerminal(quote.line_items) : !pricing.canTrial(quote)
+    expect(needsTerminal(f)).toBe(terminal)
+    expect(buildPayload(f).intent).toBe(terminal ? 'buy' : 'trial')
   }
 })

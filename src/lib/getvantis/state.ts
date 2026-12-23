@@ -39,8 +39,8 @@ export const emptyForm = (): Form => ({
 /** Their own computer cannot run Vantis. */
 export const badComputer = (f: Form) => f.devices.pos_terminal.choice === 'have' && check('pos_terminal', f.devices.pos_terminal.answers).status === 'not_compatible'
 /**
- * They need our terminal: they picked it, or their computer cannot run Vantis. They pay for equipment first, then get their free days.
- * This alone decides who gets a free trial. The portal applies the same rule.
+ * They need our terminal: they picked it, or their computer cannot run Vantis.
+ * This alone decides who is offered the free trial path. The first payment and the free days are the same either way.
  */
 export const needsTerminal = (f: Form) => f.devices.pos_terminal.choice === 'need' || badComputer(f)
 /** On the free trial path. `intent` keeps what they picked, so the trial comes back if they switch to their own computer. */

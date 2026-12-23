@@ -67,12 +67,15 @@ export const discountFor = (p: Pricing, ids: readonly EquipmentId[]) => (p.disco
 /** One of everything, with the discount taken off. */
 export const equipmentTotal = (p: Pricing) => EQUIPMENT_IDS.reduce((s, d) => s + p.equipment[d], 0) - (discountFor(p, EQUIPMENT_IDS)?.amountCents ?? 0)
 export const TAX_NOTE = 'Prices in CAD. No HST is added.'
-/** Who gets a free trial, for page copy. */
-export const trialNote = (p: Pricing) => `Try Vantis free for ${p.trialDays} days on your own Windows computer. Need our terminal? You get ${p.trialDays} free days after your equipment arrives and you set up Vantis.`
+/** The rule for everyone: equipment first, then free days, then the subscription. */
+export const FIRST_PAYMENT_TEXT = 'Your first payment is only the equipment you order from us. If you already have everything, it is $0.'
+/** The software price. Always shown near the first payment, so $0 never reads as free forever. */
+export const softwareText = (p: Pricing) => `Then ${p.trialDays} days free. After that, ${money(annualPerMonth(p))}/month billed annually (${money(p.annualCents)}) or ${money(p.monthlyCents)}/month.`
+export const FREE_DAYS_START = 'Your free days start when you first activate Vantis.'
+/** The whole rule in one paragraph, for page copy. */
+export const priceNote = (p: Pricing) => `${FIRST_PAYMENT_TEXT} ${softwareText(p)} ${FREE_DAYS_START}`
 /** Shown in place of the free trial when they need our terminal. */
-export const freeDaysText = (p: Pricing) => `You get ${p.trialDays} free days after you buy your equipment. Your free days start when you set up Vantis on your new terminal, and your subscription starts after that.`
-/** What comes after an equipment-only first payment. The portal has the same line. */
-export const subscriptionText = (p: Pricing) => `Subscription: first ${p.trialDays} days free, then ${money(annualPerMonth(p))}/month billed annually (${money(p.annualCents)}) or ${money(p.monthlyCents)}/month.`
+export const freeDaysText = (p: Pricing) => `You pay for your equipment first, then get ${p.trialDays} free days. They start when you first activate Vantis on your new terminal, and your subscription is due when they end.`
 
 type Obj = Record<string, unknown>
 const obj = (v: unknown): Obj => (v && typeof v === 'object' ? (v as Obj) : {})
